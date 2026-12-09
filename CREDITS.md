@@ -22,3 +22,8 @@
 
 ## 其他既有素材
 art/t、art/s、art/g、art/i、snd、soldier.glb 為專案原有素材，來源未在此記錄。
+
+## 士兵模型（soldier.glb）
+外觀網格與貼圖來源：[Grab3D「Soldier」](https://grab3d.com/models/characters/soldier/)，授權 **CC0**。
+已在 Blender 中擺成 T 字姿勢、減面到約 1.25 萬三角形、貼圖縮成 1024px，並把權重綁到原本的 Mixamo 骨架與動作（Idle/Walk/Run），所以遊戲裡的動作與命中判定不變。
+soldier_lod.json 為用 meshoptimizer 重新產生的遠距簡化索引。
