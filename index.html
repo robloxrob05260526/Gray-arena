@@ -4914,7 +4914,7 @@ function freshSave(){const sm=mkIt('smg');sm.att={optic:mkIt('rd')};const s={mon
  ['gren','gren','stim','vg','comp','band','band','med','ammo','ammo','screw','battery','hdd'].forEach(k=>autoPlace(s.stash,mkIt(k)));autoPlace(s.pack,mkIt('band'));return s}
 let S=null;if(KEY){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}}
 if(S&&S.owner&&S.owner!==HQUID)S=null;// 存檔屬於別的帳號就丟掉
-if(!S||!S.stash||!S.eq)S=freshSave();S.owner=HQUID;if(S.set&&S.set.arv!==2){S.set.autoRes=false;S.set.arv=2}S.set=Object.assign({sens:1,adsS:.9,scopeS:.75,adsMode:'tap',autoAds:true,assist:true,rim:true,q:'high',rp:.85,autoRes:false,arv:2,ol:true,hfov:90},S.set||{});if(!S.safe)S.safe=gridNew(2,1);if(!S.v13){S.v13=1;if(touchDev)S.set.rp=1}if(!S.v12){S.v12=1;if(touchDev){if(S.set.q==='high'||S.set.q==='ultra')S.set.q='mid'}}if(!S.v11){S.v11=1;if(S.set.ol==='red')S.set.ol=true}if(!S.v10){S.v10=1;S.set.rp=.85;S.set.autoRes=true;if(touchDev&&S.set.q==='low')S.set.q='mid'}if(!S.v9){S.v9=1;if(S.set.ol===true)S.set.ol='red';if(!S.set.hfov)S.set.hfov=90}if(!S.v8){S.v8=1;['ifak','pain','energy','x3','hstock','laser'].forEach(k=>autoPlace(S.stash,mkIt(k)))}if(!S.v7){S.v7=1;if(touchDev&&(S.set.q==='high'||S.set.q==='ultra'))S.set.q='mid'}if(!S.v6){S.v6=1;S.set.autoAds=true;S.set.assist=true;if(S.set.q==='mid'&&!touchDev)S.set.q='high'}if(!S.v14){S.v14=1;if(touchDev){if(S.set.q==='high'||S.set.q==='ultra')S.set.q='mid';S.set.autoRes=true}}if(!S.v5){S.v5=1;['gren','gren','stim'].forEach(k=>autoPlace(S.stash,mkIt(k)))}
+if(!S||!S.stash||!S.eq)S=freshSave();S.owner=HQUID;if(S.set&&S.set.arv!==2){S.set.autoRes=false;S.set.arv=2}S.set=Object.assign({sens:1,adsS:.9,scopeS:.75,adsMode:'tap',autoAds:true,assist:true,rim:true,q:'high',rp:.85,autoRes:false,arv:2,ol:true,hfov:90,fps:'auto',perf:false},S.set||{});if(!S.safe)S.safe=gridNew(2,1);if(!S.v13){S.v13=1;if(touchDev)S.set.rp=1}if(!S.v12){S.v12=1;if(touchDev){if(S.set.q==='high'||S.set.q==='ultra')S.set.q='mid'}}if(!S.v11){S.v11=1;if(S.set.ol==='red')S.set.ol=true}if(!S.v10){S.v10=1;S.set.rp=.85;S.set.autoRes=true;if(touchDev&&S.set.q==='low')S.set.q='mid'}if(!S.v9){S.v9=1;if(S.set.ol===true)S.set.ol='red';if(!S.set.hfov)S.set.hfov=90}if(!S.v8){S.v8=1;['ifak','pain','energy','x3','hstock','laser'].forEach(k=>autoPlace(S.stash,mkIt(k)))}if(!S.v7){S.v7=1;if(touchDev&&(S.set.q==='high'||S.set.q==='ultra'))S.set.q='mid'}if(!S.v6){S.v6=1;S.set.autoAds=true;S.set.assist=true;if(S.set.q==='mid'&&!touchDev)S.set.q='high'}if(!S.v14){S.v14=1;if(touchDev){if(S.set.q==='high'||S.set.q==='ultra')S.set.q='mid';S.set.autoRes=true}}if(!S.v5){S.v5=1;['gren','gren','stim'].forEach(k=>autoPlace(S.stash,mkIt(k)))}
 [S.stash,S.pack,S.safe].concat(Object.values(S.eq)).forEach(x=>{if(!x)return;(x.items||[x]).forEach(i=>{if(i&&i.id>=uid)uid=i.id+1})});
 // ================= 段位（排位分）=================
 // 每局依表現加減段位分；段位越高，AI 玩家與敵兵的技術值（sk）越高：命中、反應、瞄準速度、視野、爆頭率都跟著 sk 走
@@ -5537,12 +5537,17 @@ const TREES=[];{const inRect=(x,z,r)=>r.some(q=>x>q[0]&&x<q[1]&&z>q[2]&&z<q[3]);
   im.count=n;im.receiveShadow=true;scene.add(im)})}
 // 效能：把大範圍 InstancedMesh 切成空間區塊，自己做視錐＋距離剔除（r128 的 InstancedMesh 只用單一包圍球，會整片畫或整片消失）
 const FOLI=[];window.FOLI=FOLI;STC.forEach(m=>FOLI.push(m));
+const _irS=new THREE.Sphere();
+// 分塊 InstancedMesh 的射線檢測：先測整塊包圍球，再用單一實例的小包圍球（避免每個實例都做三角形測試）
+function chunkRaycast(rc,out){_irS.copy(this.userData.fs).applyMatrix4(this.matrixWorld);if(!rc.ray.intersectsSphere(_irS))return;if(rc.ray.origin.distanceTo(_irS.center)-_irS.radius>rc.far)return;
+ const g=this.geometry,bs=g.boundingSphere,bb=g.boundingBox;g.boundingSphere=this.userData.ls;g.boundingBox=null;
+ try{THREE.InstancedMesh.prototype.raycast.call(this,rc,out)}finally{g.boundingSphere=bs;g.boundingBox=bb}}
 function splitInst(im,cell,maxD,shadowKeep){if(!im||!im.parent)return;const par=im.parent,n=im.count,M=new THREE.Matrix4(),P=new THREE.Vector3(),Qd=new THREE.Quaternion(),Sd=new THREE.Vector3(),C=new THREE.Color(),B={};
  im.geometry.computeBoundingSphere();const gr=im.geometry.boundingSphere.radius;
  for(let i=0;i<n;i++){im.getMatrixAt(i,M);M.decompose(P,Qd,Sd);const k=Math.floor(P.x/cell)+','+Math.floor(P.z/cell);(B[k]||(B[k]=[])).push(i)}
  for(const k in B){const ids=B[k],cg=new THREE.BufferGeometry();cg.index=im.geometry.index;for(const a in im.geometry.attributes)cg.attributes[a]=im.geometry.attributes[a];cg.groups=im.geometry.groups;const c=new THREE.InstancedMesh(cg,im.material,ids.length);c.customDepthMaterial=im.customDepthMaterial;c.castShadow=im.castShadow;c.receiveShadow=im.receiveShadow;c.renderOrder=im.renderOrder;c.frustumCulled=true;
   const bb=new THREE.Box3();ids.forEach((id,j)=>{im.getMatrixAt(id,M);c.setMatrixAt(j,M);if(im.instanceColor){im.getColorAt(id,C);c.setColorAt(j,C)}M.decompose(P,Qd,Sd);const r=gr*Math.max(Sd.x,Sd.y,Sd.z);bb.expandByPoint(P.clone().addScalar(r));bb.expandByPoint(P.clone().addScalar(-r))});
-  c.userData.fs=bb.getBoundingSphere(new THREE.Sphere());cg.boundingSphere=c.userData.fs;cg.boundingBox=bb;c.userData.maxD=maxD||0;c.userData.shK=!!shadowKeep;par.add(c);FOLI.push(c);if(window.TREEMESH&&window.TREEMESH.includes(im))window.TREEMESH.push(c)}
+  c.userData.fs=bb.getBoundingSphere(new THREE.Sphere());c.userData.ls=im.geometry.boundingSphere.clone();c.raycast=chunkRaycast;cg.boundingSphere=c.userData.fs;cg.boundingBox=bb;c.userData.maxD=maxD||0;c.userData.shK=!!shadowKeep;par.add(c);FOLI.push(c);if(window.TREEMESH&&window.TREEMESH.includes(im))window.TREEMESH.push(c)}
  par.remove(im);if(window.TREEMESH){const j=window.TREEMESH.indexOf(im);if(j>=0)window.TREEMESH.splice(j,1)}}
 function foliageCull(){if(!FOLI.length)return;const cx=cam.position.x,cz=cam.position.z;
  for(const c of FOLI){if(c.userData.off){c.visible=false;continue}if(!c.userData.maxD){c.visible=true;continue}const s=c.userData.fs,dx=s.center.x-cx,dz=s.center.z-cz;c.visible=Math.sqrt(dx*dx+dz*dz)-s.radius<(window.DUEL?Math.min(150,c.userData.maxD):c.userData.maxD)}}
@@ -6372,8 +6377,8 @@ function openSettings(){const s=S.set;const seg=(t,opts)=>`<div class="seg" data
   <span>瞄準輔助</span>${seg('assist',[[true,'開'],[false,'關']])}<span>視角上下反轉</span>${seg('invY',[[false,'關'],[true,'開']])}
   <span>傷害數字</span>${seg('dmgNum',[[false,'關（三角洲）'],[true,'開']])}</div><p class="empty-d" style="text-align:left;margin:8px 0 0">開鏡時按住開鏡鈕或射擊鈕直接滑動就能轉視角。</p>`,
   gfx:`<div class="setg"><span>畫質</span><div class="seg" data-t="q">${[['low','低'],['mid','中'],['high','高'],['ultra','極致']].map(([v,l])=>`<button data-v="${v}" class="${s.q===v?'on':''}">${l}</button>`).join('')}</div><span></span>
-  <span>渲染解析度</span>${seg('rp',[['0.5','省電'],['0.7','均衡'],['0.85','清晰'],['1','原生']])}<span>卡頓自動降解析</span>${seg('autoRes',[[true,'開'],[false,'關（畫面優先）']])}<span>敵人輪廓光</span>${seg('rim',[[true,'開'],[false,'關']])}<span>遠距敵人描邊</span>${seg('ol',[[true,'深色'],[false,'關']])}</div>${rng('hfov',70,110,5,'視野範圍（水平°）')}<button class="dbtn" data-a="fs" style="width:100%;margin-top:8px">全螢幕</button>
-  <p class="empty-d" style="text-align:left;margin:8px 0 0;line-height:1.6">低：無陰影、無後製（最省電）<br>中：陰影＋色彩分級、銳化<br>高：高解析陰影＋泛光＋多重取樣抗鋸齒<br>極致：最高解析度與陰影（建議高階手機／電腦）<br>視野範圍：數字越小，遠方的人和物體越大（預設 90）<br>渲染解析度：以手機螢幕原生解析度為準，「原生」最清晰、最耗電；目前實際渲染 <b id="curRes"></b><br>卡頓自動降解析：開＝卡的時候最多暫降到 85%；關＝永遠維持設定的解析度<br>遠距敵人描邊：遠處敵人加細深色外框，與背景分離<br>敵人輪廓光：遠處敵人外緣加亮、不被霧淡化，較容易發現（輪廓光設定需重新進入戰局生效）</p>`,
+  <span>渲染解析度</span>${seg('rp',[['0.5','省電'],['0.7','均衡'],['0.85','清晰'],['1','原生']])}<span>卡頓自動降解析</span>${seg('autoRes',[[true,'開'],[false,'關（畫面優先）']])}<span>幀率上限</span>${seg('fps',[['auto','自動'],['90','90'],['60','60'],['45','45 省電']])}<span>效能數據</span>${seg('perf',[[false,'關'],[true,'顯示']])}<span>敵人輪廓光</span>${seg('rim',[[true,'開'],[false,'關']])}<span>遠距敵人描邊</span>${seg('ol',[[true,'深色'],[false,'關']])}</div>${rng('hfov',70,110,5,'視野範圍（水平°）')}<button class="dbtn" data-a="fs" style="width:100%;margin-top:8px">全螢幕</button>
+  <p class="empty-d" style="text-align:left;margin:8px 0 0;line-height:1.6">低：無陰影、無後製（最省電）<br>中：陰影＋色彩分級、銳化<br>高：高解析陰影＋泛光＋多重取樣抗鋸齒<br>極致：最高解析度與陰影（建議高階手機／電腦）<br>視野範圍：數字越小，遠方的人和物體越大（預設 90）<br>渲染解析度：以手機螢幕原生解析度為準，「原生」最清晰、最耗電；目前實際渲染 <b id="curRes"></b><br>幀率上限：自動＝先跑 90，撐不住時改鎖 60 或 45，讓畫面節奏穩定不忽快忽慢；手動可固定（45 最省電、最不燙）<br>效能數據：右上角顯示幀率、最慢一幀、繪製次數，方便回報卡頓<br>卡頓自動降解析：開＝卡的時候最多暫降到 85%；關＝永遠維持設定的解析度<br>遠距敵人描邊：遠處敵人加細深色外框，與背景分離<br>敵人輪廓光：遠處敵人外緣加亮、不被霧淡化，較容易發現（輪廓光設定需重新進入戰局生效）</p>`,
   touch:`<div class="setg">${rng('btnOp',.3,1,.05,'按鍵透明度')}${rng('stickS',.7,1.5,.05,'搖桿大小')}</div>
   <button class="dbtn pri" data-a="lay" style="width:100%;margin-top:10px">自訂按鍵位置與大小</button><button class="dbtn" data-a="layR" style="width:100%;margin-top:6px">恢復預設配置</button>
   <p class="empty-d" style="text-align:left;margin:8px 0 0">進入編輯後：拖曳按鍵改位置、點選按鍵後用滑桿調大小，也可隱藏不需要的按鍵。</p>`,
@@ -6391,7 +6396,7 @@ function openSettings(){const s=S.set;const seg=(t,opts)=>`<div class="seg" data
   if(b.dataset.a==='keyR'){s.keys=Object.assign({},DEFKEYS);save();updHint();el.remove();openSettings();return}
   if(b.dataset.kb){bindKey(b);return}
   if(!b.parentNode.dataset.t)return;const t=b.parentNode.dataset.t,v=b.dataset.v;
-  s[t]=v==='true'?true:v==='false'?false:v;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));save();if(t==='q'){QS=null;QApplied=null;applyQuality()}if(t==='rp'||t==='autoRes'){DRS=1;setPR()}if(t==='ol'){olSet()}})}
+  s[t]=v==='true'?true:v==='false'?false:v;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));save();if(t==='q'){QS=null;QApplied=null;applyQuality()}if(t==='rp'||t==='autoRes'){DRS=1;setPR()}if(t==='ol'){olSet()}if(t==='fps'){AUTOFPS=0;PACE.n=0}if(t==='perf')perfUI()})}
 function bindKey(b){const a=b.dataset.kb;b.textContent='按下新按鍵…';b.classList.add('wait');
  const done=k=>{removeEventListener('keydown',kd,true);removeEventListener('mousedown',md,true);b.classList.remove('wait');if(k){const old=S.set.keys[a];for(const o in S.set.keys)if(o!==a&&S.set.keys[o]===k&&!(['sprint','hold'].includes(o)&&['sprint','hold'].includes(a)))S.set.keys[o]=old;S.set.keys[a]=k;save();updHint()}
   document.querySelectorAll('.kb').forEach(x=>x.textContent=kLabel(S.set.keys[x.dataset.kb]))};
@@ -6766,7 +6771,7 @@ function applyQuality(){const q=QS||S.set.q;if(q===QApplied)return;QApplied=q;co
 function showScreen(s){SCREEN=s;$('hub').classList.toggle('hidden',s!=='hub');$('game').classList.toggle('hidden',s!=='raid');$('result').classList.toggle('hidden',s!=='result');setWind(s==='raid')}
 const RAID=1500,EXHOLD=5;let cullT=0;
 function startRaid(){const e=S.eq;if(!e.main&&!e.side){htoast('請先裝備武器');return}if(typeof duelWalls==='function')duelWalls(false);
- QS=null;resToast=0;DRS=1;QApplied=null;applyQuality();MODE='normal';startWind();
+ QS=null;resToast=0;DRS=1;QApplied=null;applyQuality();MODE='normal';startWind();AUTOFPS=0;PACE.n=0;perfUI();
  clearEnemies();crates.splice(fixedCrates);if(typeof spawnVaults==='function')spawnVaults();
  crates.forEach(c=>{c.grid=null;c.searchQ=null;c.open=0;c.aiLooted=0;c.looted=0;c.bot=null;if(c.lidP)c.lidP.rotation.x=0;if(c.door)c.door.rotation.y=0;if(c.drawer)c.drawer.position.z=c.drawerZ});ACT=null;HANDS.visible=false;GRN.forEach(g=>scene.remove(g.m));GRN.length=0;
  const sec=!TUT&&rkHi();// 高段位：敵兵配置加強
@@ -6928,9 +6933,26 @@ let footT=0;function alertNearFoot(){footT-=1;if(footT>0)return;footT=30;EN.forE
 // 遠方交火環境音
 let ambT=25;function ambient(dt){ambT-=dt;if(ambT>0)return;ambT=rnd(25,50);const pan=rnd(-1,1),n=rnd(3,8)|0;for(let i=0;i<n;i++)setTimeout(()=>{if(running)gunSnd('enemy',.35,pan,1)},i*rnd(90,160)+rnd(0,400))}
 let fpsAcc=0,fpsN=0,fpsLowT=0,fpsMax=30;const QDOWN={ultra:'high',high:'mid',mid:'low'};
-function loop(t){requestAnimationFrame(loop);if(touchDev&&t-last<10)return;if(touchDev&&SCREEN==='hub'&&!hubDrag&&hubPtr.size===0&&Math.abs(opRotV)<.02&&t-last<30)return;const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
+// 幀率節奏：以螢幕更新間隔為單位鎖定幀率，避免 90Hz 下 11ms/22ms 交錯造成的頓挫
+let AUTOFPS=0;const PACE={vs:16.7,raf:0,next:0,acc:0,n:0,miss:0};
+function paceCap(){const f=S.set.fps;if(f&&f!=='auto')return +f;if(!touchDev)return 0;return AUTOFPS||90}
+function paceSkip(t){const d=t-PACE.raf;PACE.raf=t;if(d>3&&d<PACE.vs*1.5)PACE.vs+=(d-PACE.vs)*.05;
+ const cap=paceCap();if(!cap||1000/cap<=PACE.vs*1.15){PACE.next=t;return false}const T=1000/cap;
+ if(t<PACE.next-PACE.vs*.5)return true;PACE.next=t-PACE.next>T?t+T:PACE.next+T;return false}
+function paceAuto(dt){if(!touchDev||(S.set.fps&&S.set.fps!=='auto'))return;const cap=AUTOFPS||90,eff=Math.max(1000/cap,PACE.vs);
+ PACE.acc+=dt;PACE.n++;if(dt*1000>eff*1.4)PACE.miss++;if(PACE.acc<3)return;const miss=PACE.miss/PACE.n;PACE.acc=0;PACE.n=0;PACE.miss=0;
+ if(miss>.12){const nx=cap>60?60:cap>45?45:0;if(nx){AUTOFPS=nx;if(S.set.perf)console.log('[pace] lock',nx,'miss',miss.toFixed(2))}}}
+// 效能數據（設定→畫面→效能數據）
+const PERF={el:null,ft:[],acc:0,cpu:0,cpuN:0};
+function perfUI(){if(/[?&]perf=1/.test(location.search))S.set.perf=true;if(S.set.perf&&!PERF.el){const d=document.createElement('div');d.id='perfHud';d.style.cssText='position:fixed;right:max(8px,env(safe-area-inset-right));top:4px;z-index:9999;background:#000a;color:#cfe;font:600 11px/1.35 monospace;padding:3px 7px;border-radius:4px;pointer-events:none;white-space:pre';document.body.appendChild(d);PERF.el=d;R.info.autoReset=false}
+ else if(!S.set.perf&&PERF.el){PERF.el.remove();PERF.el=null;R.info.autoReset=true}}
+function perfTick(dt,cpu){if(!PERF.el)return;PERF.ft.push(dt*1000);PERF.cpu+=cpu;PERF.cpuN++;PERF.acc+=dt;const ri=R.info.render;PERF.calls=ri.calls;PERF.tris=ri.triangles;R.info.reset();
+ if(PERF.acc<.5)return;const a=PERF.ft,n=a.length,avg=a.reduce((x,y)=>x+y,0)/n,mx=Math.max(...a),cap=paceCap();
+ PERF.el.textContent=`${(1000/avg).toFixed(0)} FPS  最慢 ${mx.toFixed(0)}ms  CPU ${(PERF.cpu/PERF.cpuN).toFixed(1)}ms\n繪製 ${PERF.calls}  三角 ${(PERF.tris/1000).toFixed(0)}k  ${R.domElement.width}×${R.domElement.height}\n${QS||S.set.q}${QS?'(降)':''}  上限 ${cap||'無'}  螢幕 ${(1000/PACE.vs).toFixed(0)}Hz`;
+ PERF.ft=[];PERF.acc=0;PERF.cpu=0;PERF.cpuN=0}
+function loop(t){requestAnimationFrame(loop);if(paceSkip(t))return;if(touchDev&&SCREEN==='hub'&&!hubDrag&&hubPtr.size===0&&Math.abs(opRotV)<.02&&t-last<30)return;const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
  if(SCREEN==='raid'&&running&&!PAUSED&&dt>0){fpsAcc+=dt;fpsN++;if(fpsAcc>=1){const fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0;fpsMax=Math.max(fps,fpsMax*.995);const thr=Math.min(40,fpsMax*.8);fpsLowT=fps<thr?fpsLowT+1:0;const auto=S.set.autoRes===true,cq=QS||S.set.q;if(auto&&fps>fpsMax*.95&&fps>thr+8&&DRS<1){DRS=Math.min(1,DRS+.05);setPR()}if(auto&&fpsLowT>=2&&DRS>.86){DRS=Math.max(.85,DRS-.05);setPR();fpsLowT=0}else if(auto&&fpsLowT>=4&&QDOWN[cq]){QS=QDOWN[cq];QApplied=null;applyQuality();fpsLowT=0}}}
- if(SCREEN==='raid'&&running){if(!PAUSED){update(dt);if(TUT&&running)tutTick(dt);else ambient(dt)}if(running)renderRaid()}
+ if(SCREEN==='raid'&&running){const c0=performance.now();if(!PAUSED){update(dt);if(TUT&&running)tutTick(dt);else ambient(dt);paceAuto(dt)}if(running)renderRaid();perfTick(dt,performance.now()-c0)}
  else if(SCREEN==='hub'){hubFrame(dt);R.shadowMap.autoUpdate=true;R.setRenderTarget(null);R.clear();R.render(hubScene,hubCam)}}
 // 啟動
 LP.set(14,'載入幹員模型中…');LP.sec('SECTOR 07 · 載入幹員');
@@ -7455,7 +7477,8 @@ function warmShaders(){try{
  add(new THREE.Mesh(new THREE.BoxGeometry(.01,.01,.01),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false})));
  [true,false].forEach(fg=>add(new THREE.Mesh(new THREE.BoxGeometry(.01,.01,.01),new THREE.MeshBasicMaterial({color:0xffcf5a,transparent:true,depthWrite:false,fog:fg,side:THREE.DoubleSide}))));
  if(typeof decal==='function'&&typeof DEC!=='undefined'){const pt=cam.position.clone().add(new THREE.Vector3(0,0,-5)),nr=new THREE.Vector3(0,0,1);['c','m','w'].forEach(k=>decal(pt,nr,k))}
- R.compile(scene,cam);if(typeof DEC!=='undefined')DEC.forEach(m=>m.visible=false);if(typeof vmScene!=='undefined'){const vh=[];vmScene.traverse(o=>{if(!o.visible&&o!==vmScene){vh.push(o);o.visible=true}});const rt=new THREE.WebGLRenderTarget(8,8,{encoding:THREE.sRGBEncoding}),prev=R.getRenderTarget();R.setRenderTarget(rt);R.render(vmScene,vmCam);R.setRenderTarget(prev);rt.dispose();vh.forEach(o=>o.visible=false)}
+ R.compile(scene,cam);try{const TX=new Set();scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>{for(const k in m){const v=m[k];if(v&&v.isTexture&&!v.isRenderTargetTexture&&v.image)TX.add(v)}})});TX.forEach(t=>R.initTexture(t))}catch(e){}try{const rt=new THREE.WebGLRenderTarget(4,4),pv=R.getRenderTarget(),sv=[],au=R.shadowMap.autoUpdate,nu=R.shadowMap.needsUpdate;FOLI.forEach(c=>{if(!c.userData.off&&!c.visible){c.visible=true;sv.push(c)}});const fc=[];scene.traverse(o=>{if(o.frustumCulled&&(o.isMesh||o.isPoints||o.isLine)){o.frustumCulled=false;fc.push(o)}});
+ R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=false;R.setRenderTarget(rt);R.render(scene,cam);R.setRenderTarget(pv);rt.dispose();fc.forEach(o=>o.frustumCulled=true);sv.forEach(c=>c.visible=false);R.shadowMap.autoUpdate=au;R.shadowMap.needsUpdate=nu}catch(e){console.warn('warm',e)}if(typeof DEC!=='undefined')DEC.forEach(m=>m.visible=false);if(typeof vmScene!=='undefined'){const vh=[];vmScene.traverse(o=>{if(!o.visible&&o!==vmScene){vh.push(o);o.visible=true}});const rt=new THREE.WebGLRenderTarget(8,8,{encoding:THREE.sRGBEncoding}),prev=R.getRenderTarget();R.setRenderTarget(rt);R.render(vmScene,vmCam);R.setRenderTarget(prev);rt.dispose();vh.forEach(o=>o.visible=false)}
  dm.forEach(o=>{scene.remove(o);if(o.material)o.material.dispose&&o.material!==undefined&&!Object.values(partMats).includes(o.material)&&o.material.dispose()});hid.forEach(o=>o.visible=false)
 }catch(e){console.warn('warmShaders',e)}}
 
