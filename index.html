@@ -4893,8 +4893,7 @@ function itVal(it){const d=DEF[it.k];if(d.t==='loot')return it.v;if(it.att){let 
 const sellVal=it=>DEF[it.k].t==='loot'?itVal(it):Math.round(itVal(it)*.7);
 const itR=it=>DEF[it.k].r;
 const pickW=w=>{let r=Math.random()*w.reduce((a,b)=>a+b);for(let i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return 0};
-const ZW={normal:{out:[55,34,9,2,0,0],off:[22,40,28,8,2,0],up:[8,30,34,20,7,1],lab:[0,10,40,35,13,2],body:[40,40,16,3,1,0]},
- secret:{out:[34,38,20,6,2,0],off:[10,32,34,16,7,1],up:[2,20,34,26,14,4],lab:[0,4,28,38,23,7],body:[20,40,26,10,4,0]}};
+const ZW={normal:{out:[55,34,9,2,0,0],off:[22,40,28,8,2,0],up:[8,30,34,20,7,1],lab:[0,10,40,35,13,2],body:[40,40,16,3,1,0]}};
 
 // 網格
 const gridNew=(w,h)=>({w,h,items:[]});
@@ -4917,6 +4916,27 @@ let S=null;if(KEY){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}}
 if(S&&S.owner&&S.owner!==HQUID)S=null;// 存檔屬於別的帳號就丟掉
 if(!S||!S.stash||!S.eq)S=freshSave();S.owner=HQUID;if(S.set&&S.set.arv!==2){S.set.autoRes=false;S.set.arv=2}S.set=Object.assign({sens:1,adsS:.9,scopeS:.75,adsMode:'tap',autoAds:true,assist:true,rim:true,q:'high',rp:.85,autoRes:false,arv:2,ol:true,hfov:90},S.set||{});if(!S.safe)S.safe=gridNew(2,1);if(!S.v13){S.v13=1;if(touchDev)S.set.rp=1}if(!S.v12){S.v12=1;if(touchDev){if(S.set.q==='high'||S.set.q==='ultra')S.set.q='mid'}}if(!S.v11){S.v11=1;if(S.set.ol==='red')S.set.ol=true}if(!S.v10){S.v10=1;S.set.rp=.85;S.set.autoRes=true;if(touchDev&&S.set.q==='low')S.set.q='mid'}if(!S.v9){S.v9=1;if(S.set.ol===true)S.set.ol='red';if(!S.set.hfov)S.set.hfov=90}if(!S.v8){S.v8=1;['ifak','pain','energy','x3','hstock','laser'].forEach(k=>autoPlace(S.stash,mkIt(k)))}if(!S.v7){S.v7=1;if(touchDev&&(S.set.q==='high'||S.set.q==='ultra'))S.set.q='mid'}if(!S.v6){S.v6=1;S.set.autoAds=true;S.set.assist=true;if(S.set.q==='mid'&&!touchDev)S.set.q='high'}if(!S.v14){S.v14=1;if(touchDev){if(S.set.q==='high'||S.set.q==='ultra')S.set.q='mid';S.set.autoRes=true}}if(!S.v5){S.v5=1;['gren','gren','stim'].forEach(k=>autoPlace(S.stash,mkIt(k)))}
 [S.stash,S.pack,S.safe].concat(Object.values(S.eq)).forEach(x=>{if(!x)return;(x.items||[x]).forEach(i=>{if(i&&i.id>=uid)uid=i.id+1})});
+// ================= 段位（排位分）=================
+// 每局依表現加減段位分；段位越高，AI 玩家與敵兵的技術值（sk）越高：命中、反應、瞄準速度、視野、爆頭率都跟著 sk 走
+// 同一局裡技術值有高有低（平均值 ± 浮動），所以有菜鳥也有高手
+const RANKS=[
+ {n:'新兵',p:0,c:'#9a9d8c',bot:.42,npc:.72},
+ {n:'列兵',p:300,c:'#b98a5a',bot:.52,npc:.78},
+ {n:'下士',p:700,c:'#c9ccd2',bot:.62,npc:.85},
+ {n:'中士',p:1200,c:'#e2c25a',bot:.72,npc:.92},
+ {n:'上尉',p:1800,c:'#5ec8c0',bot:.82,npc:1},
+ {n:'少校',p:2500,c:'#7aa8ff',bot:.92,npc:1.07},
+ {n:'上校',p:3300,c:'#c58cff',bot:1.02,npc:1.13},
+ {n:'灰區傳奇',p:4200,c:'#ff6a5a',bot:1.12,npc:1.2}];
+if(!S.rk||typeof S.rk.p!=='number')S.rk={p:0,best:0,last:0};S.mode='normal';
+const rkIdx=p=>{let i=0;for(let k=0;k<RANKS.length;k++)if(p>=RANKS[k].p)i=k;return i};
+const rkOf=p=>RANKS[rkIdx(p)];
+const rkHi=()=>rkIdx(S.rk.p)>=5;// 少校以上：敵兵配置加強（重甲、精英更多）
+function rkSkill(p,kind){const r=rkOf(p),m=kind==='npc'?r.npc:r.bot,sp=kind==='npc'?.15:.22;return +clamp(m+(Math.random()*2-1)*sp,.3,1.3).toFixed(2)}
+function rkSkillTxt(sk){return sk<.55?'菜鳥':sk<.75?'普通':sk<.95?'老手':sk<1.12?'高手':'頂尖'}
+function rkDelta(ok,kills,bv,why){const i=rkIdx(S.rk.p);if(ok)return Math.round(35+kills*8+Math.min(45,bv/4000));return Math.round(kills*6-(why==='失蹤'?32:24)-i*6)}
+function rkApply(d){const i0=rkIdx(S.rk.p);S.rk.p=Math.max(0,Math.round(S.rk.p+d));S.rk.last=d;S.rk.best=Math.max(S.rk.best||0,S.rk.p);
+ try{if(window.NET&&NET.auth&&NET.auth.uid)NET.db.put('users/'+NET.auth.uid+'/rk',S.rk.p).catch(()=>{})}catch(e){}return rkIdx(S.rk.p)-i0}
 const save=()=>{if(!KEY||S.owner!==HQUID)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{if(window.cloudSaveHook)window.cloudSaveHook()}catch(e){}};
 
 // ================= 音效 =================
@@ -5779,7 +5799,7 @@ function spawnEnemy(x,z,o){o=o||{};const elite=!!o.elite,wpn=o.wpn||(elite?'erif
  const gm=wpn==='dmr'?'dmr':wpn==='smg'?'smg':'rifle';let h=makeSoldier(kind,gm);if(!h){h=boxHuman({elite,gun:gm})}
  h.g.position.set(x,o.y||0,z);scene.add(h.g);
  const e=Object.assign(h,{elite,wpn,W:EW[wpn],hp:elite?240:kind==='armored'?115:100,ap:elite?110:kind==='armored'?55:0,st:'patrol',wp:[],wi:0,cd:0,burst:0,react:0,aim:0,lastSeen:null,losT:Math.random()*.2,sees:false,lostT:0,lookT:0,sus:0,dead:false,deadT:0,
-  speed:elite?3.1:2.8,path:null,pathT:0,pathGoal:null,pi:0,face:o.face!==undefined?o.face:Math.random()*6.28,walk:0,moving:0,strafe:1,strT:0,ping:0,flinch:0,name:o.sniper?'狙擊手':elite?'重甲兵':kind==='armored'?'傭兵':'民兵',zone:o.zone,stat:!!o.sniper,stepA:0,animT:0,aimPitch:0,y0:o.y||0});
+  sk:o.sk||+((typeof TUT!=='undefined'&&TUT?.6:rkSkill(S.rk.p,'npc'))+(elite?.08:0)).toFixed(2),speed:elite?3.1:2.8,path:null,pathT:0,pathGoal:null,pi:0,face:o.face!==undefined?o.face:Math.random()*6.28,walk:0,moving:0,strafe:1,strT:0,ping:0,flinch:0,name:o.sniper?'狙擊手':elite?'重甲兵':kind==='armored'?'傭兵':'民兵',zone:o.zone,stat:!!o.sniper,stepA:0,animT:0,aimPitch:0,y0:o.y||0});
  if(!e.stat){const rad=o.zone==='out'?9:3.5;for(let i=0;i<3;i++){for(let k=0;k<8;k++){const a=Math.random()*6.283,r=1.5+Math.random()*rad,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r,c=ci(px,pz);if(c>=0&&!blocked[c]){e.wp.push({x:px,z:pz});break}}}}
  e.wp.push({x,z});e.g.rotation.y=e.face;e.parts.forEach(m=>m.userData.e=e);aiInit(e,o);if(typeof indoorAll==='function')indoorAll(e.g);EN.push(e)}
 function clearEnemies(){EN.forEach(e=>{scene.remove(e.g);if(e.H)e.parts.forEach(m=>scene.remove(m))});EN.length=0}
@@ -5788,25 +5808,25 @@ function go(e,tx,tz,spd,dt){if(e.stat){e.moving=0;return 0}const p=e.g.position,
  if(!lineClear(p.x,p.z,tx,tz)){e.pathT-=dt;if(!e.path||e.pathT<=0||!e.pathGoal||Math.hypot(e.pathGoal.x-tx,e.pathGoal.z-tz)>2){e.path=astar(p.x,p.z,tx,tz);e.pathGoal={x:tx,z:tz};e.pathT=.9;e.pi=0}
   if(!e.path||!e.path.length){e.moving=0;return 0}while(e.pi<e.path.length-1&&Math.hypot(e.path[e.pi].x-p.x,e.path[e.pi].z-p.z)<.6)e.pi++;wx=e.path[e.pi].x;wz=e.path[e.pi].z}else e.path=null;
  const dx=wx-p.x,dz=wz-p.z,dd=Math.hypot(dx,dz)||1,st=Math.min(dd,spd*dt);p.x+=dx/dd*st;p.z+=dz/dd*st;collide(p,.35);e.moving=spd;e.face=Math.atan2(dx,dz);return d}
-const visR=e=>(e.stat?52:e.elite?32:26)*(P.crouch?.68:1)*(e.st==='combat'||e.st==='chase'?1.35:1)*(inside(P.pos.x,P.pos.z)&&!inside(e.g.position.x,e.g.position.z)?.7:1);
+const visR=e=>(e.stat?52:e.elite?32:26)*(.8+.2*(e.sk||1))*(P.crouch?.68:1)*(e.st==='combat'||e.st==='chase'?1.35:1)*(inside(P.pos.x,P.pos.z)&&!inside(e.g.position.x,e.g.position.z)?.7:1);
 function canSee(e,dist,dx,dz){const range=visR(e);if(dist>range||P.dead)return false;
  if(dist>5){const ry=e.g.rotation.y,dot=(dx*Math.sin(ry)+dz*Math.cos(ry))/dist;if(dot<(e.st==='patrol'?(e.stat?.4:.55):-.3))return false}
  V1.set(e.g.position.x,e.y0+1.65,e.g.position.z);V2.copy(P.eyePos).sub(V1);V2.y-=.1;const d=V2.length();V2.normalize();RC.set(V1,V2);RC.far=d;return !rayHitsWalls()}
 function eShoot(e,dist){if(e.dummy)return;const rel=angD(heading(),Math.atan2(e.g.position.x-P.pos.x,-(e.g.position.z-P.pos.z)));
  gunSnd(e.W.snd,clamp(1.05-dist/60,.1,1),Math.sin(rel),clamp(dist/70,0,1));e.ping=1.6*OPK('ping');e.flash=.05;
  e.g.updateMatrixWorld(true);e.muz.getWorldPosition(V1);emit('spark',V1,2);
- const ch=e.W.acc*(.3+.7*e.aim)*clamp(1-dist/(e.W.rng*1.15),.05,1)*(dist<8?1.15:1)*(P.vel.length()>2?.72:1)*(P.crouch?.8:1)*(P.ground?1:.6)*(Math.abs(P.lean)>.5?.8:1)*(e.moving>2?(e.elite?.9:.72):1);const hit=Math.random()<ch;
+ const ch=e.W.acc*(.3+.7*e.aim)*clamp(1-dist/(e.W.rng*1.15),.05,1)*(dist<8?1.15:1)*(P.vel.length()>2?.72:1)*(P.crouch?.8:1)*(P.ground?1:.6)*(Math.abs(P.lean)>.5?.8:1)*(e.moving>2?(e.elite?.9:.72):1)*(e.sk||1);const hit=Math.random()<ch;
  V2.set(P.pos.x+(hit?0:rnd(-1.6,1.6)),P.y+(hit?1.2:rnd(.4,2.4)),P.pos.z+(hit?0:rnd(-1.6,1.6)));tracer(V1,V2,0xffa070,3,e.wpn==='dmr'?600:420);
- if(hit){const hd=Math.random()<(e.wpn==='dmr'?.3:.14);hurtPlayer(e.W.dmg,e,hd,{who:e.name||'敵方士兵',npc:1,w:({smg:'衝鋒槍',rifle:'步槍',erifle:'精英步槍',dmr:'精確射手步槍'})[e.wpn]||'步槍',head:hd,ds:Math.round(dist)})}else{if(dist<35&&Math.random()<.6)sfx.whiz(Math.sin(rel));if(dist<70)showDir(e.g.position,true)}}
+ if(hit){const hd=Math.random()<(e.wpn==='dmr'?.3:.14)*(e.sk||1);hurtPlayer(e.W.dmg,e,hd,{who:e.name||'敵方士兵',npc:1,w:({smg:'衝鋒槍',rifle:'步槍',erifle:'精英步槍',dmr:'精確射手步槍'})[e.wpn]||'步槍',head:hd,ds:Math.round(dist)})}else{if(dist<35&&Math.random()<.6)sfx.whiz(Math.sin(rel));if(dist<70)showDir(e.g.position,true)}}
 function eUpdate(e,dt){
  if(e.dead){if(e.deadT<1.6){e.deadT+=dt;updDeath(e,dt)}return}
  const p=P.pos,dx=p.x-e.g.position.x,dz=p.z-e.g.position.z,dist=Math.hypot(dx,dz);e.moving=0;
  e.losT-=dt;if(e.losT<=0){e.losT=.18;e.sees=canSee(e,dist,dx,dz)}
- if(e.sees&&e.st!=='combat'&&e.st!=='chase'){const r=visR(e),mv=P.vel.length();e.sus=Math.min(1,e.sus+dt*(.25+1.6*Math.max(0,1-dist/r))*(mv>4?1.5:mv>.5?1:.55)*(P.lastFire<1.2?3:1)*(e.st==='alert'||e.st==='search'?1.8:1)*(e.elite?1.35:1));
-  if(e.sus>.45){e.face=Math.atan2(dx,dz)}if(e.sus>=1){e.st='combat';e.react=e.elite?.75:e.stat?1.2:1.05;e.aim=0}}
+ if(e.sees&&e.st!=='combat'&&e.st!=='chase'){const r=visR(e),mv=P.vel.length();e.sus=Math.min(1,e.sus+dt*(.25+1.6*Math.max(0,1-dist/r))*(mv>4?1.5:mv>.5?1:.55)*(P.lastFire<1.2?3:1)*(e.st==='alert'||e.st==='search'?1.8:1)*(e.elite?1.35:1)*(.7+.3*(e.sk||1)));
+  if(e.sus>.45){e.face=Math.atan2(dx,dz)}if(e.sus>=1){e.st='combat';e.react=(e.elite?.75:e.stat?1.2:1.05)/(e.sk||1);e.aim=0}}
  else if(!e.sees)e.sus=Math.max(0,e.sus-dt*.18);
- if(e.sees&&e.st==='combat'){e.lastSeen={x:p.x,z:p.z};e.lostT=0;e.aim=Math.min(1,e.aim+dt/(e.stat?3:2.6))}else e.aim=Math.max(0,e.aim-dt*.5);
- if(e.sees&&e.st==='chase'){e.st='combat';e.react=.5}
+ if(e.sees&&e.st==='combat'){e.lastSeen={x:p.x,z:p.z};e.lostT=0;e.aim=Math.min(1,e.aim+dt/(e.stat?3:2.6)*(e.sk||1))}else e.aim=Math.max(0,e.aim-dt*.5);
+ if(e.sees&&e.st==='chase'){e.st='combat';e.react=.5/(e.sk||1)}
  if(e.st==='patrol'&&e.sus>.45){}else if(e.st==='patrol'){if(e.stat){e.face+=Math.sin(elapsed*.4+e.g.position.x)*dt*.5}else if(go(e,e.wp[e.wi].x,e.wp[e.wi].z,e.speed*.48,dt)<.7)e.wi=(e.wi+1)%e.wp.length}
  else if(e.st==='alert'){if(e.stat){e.lookT+=dt;if(e.lastSeen)e.face=Math.atan2(e.lastSeen.x-e.g.position.x,e.lastSeen.z-e.g.position.z);if(e.lookT>8){e.st='patrol';e.lookT=0}}
   else if(!e.lastSeen||go(e,e.lastSeen.x,e.lastSeen.z,e.speed*.75,dt)<1.3){startSearch(e)}}
@@ -5964,7 +5984,7 @@ const dirEls=[];for(let i=0;i<6;i++){const d=document.createElement('div');d.cla
 function showDir(pos,miss){let o=dirEls.find(x=>x.t>0&&x.src===pos);if(!o){o=dirEls[dirI++%dirEls.length];o.miss=!!miss}else if(!miss)o.miss=false;o.src=pos;o.t=Math.max(o.t,miss?1.1:2.2);o.d.classList.toggle('miss',o.miss)}
 let hmT=0,kbT=0;
 function hitMark(kind){const h=$('hitm');h.className=kind||'';h.style.opacity=1;hmT=kind==='kill'?.4:.14}
-function killBanner(e,head){kbT=1.6;$('killbn').innerHTML=`擊倒 ${e.name}${head?'<small>爆頭</small>':''}`;
+function killBanner(e,head){kbT=1.6;$('killbn').innerHTML=`擊倒 ${e.name}${e.sk!=null?`<small style="opacity:.75">${rkSkillTxt(e.sk)}</small>`:''}${head?'<small>爆頭</small>':''}`;
  const f=document.createElement('div');f.innerHTML=`你 <b>${esc(DEF[GN_().k].n)}</b> 擊倒 ${e.name}${head?'（爆頭）':''}`;$('feed').prepend(f);setTimeout(()=>f.remove(),4000);while($('feed').children.length>4)$('feed').lastChild.remove()}
 const DN=[];function dmgNum(pt,d,cls){const el=document.createElement('div');el.className='dn'+(cls?' '+cls:'');el.textContent=d;$('dmgs').appendChild(el);DN.push({el,p:pt.clone(),t:.7,ox:rnd(-12,12)});if(DN.length>14){const o=DN.shift();o.el.remove()}}
 function toast(m){const d=document.createElement('div');d.textContent=m;$('toast').appendChild(d);setTimeout(()=>d.remove(),2400);while($('toast').children.length>3)$('toast').firstChild.remove()}
@@ -6257,12 +6277,18 @@ function slotHTML([k,label,wide]){const it=S.eq[k];if(!it)return `<button class=
 function renderDeploy(){$('slots').innerHTML=SLOTS.map(slotHTML).join('');
  const [w,h]=packDims();$('packTitle').textContent=`${S.eq.bag?DEF[S.eq.bag.k].n:'口袋'}（${w}×${h}，攜帶入局）`;$('packGrid').innerHTML=gridHTML(S.pack,'pack',{c:'var(--hc)'});$('safeGrid').innerHTML=gridHTML(S.safe,'safe',{c:'var(--hc)'});
  const ev=eqValue();$('eqVal').textContent='¥ '+fmt(ev);
- const req=20000;$('modes').innerHTML=`<button class="mode${S.mode==='normal'?' on':''}" data-m="normal"><b>常規</b><small>無門檻・適合跑刀</small></button><button class="mode${S.mode==='secret'?' on':''}${ev<req?' lock':''}" data-m="secret"><b>機密</b><small>裝備 ≥ ¥${kfmt(req)}・爆率高</small></button>`;
- const hasGun=S.eq.main||S.eq.side;$('go').disabled=!hasGun||(S.mode==='secret'&&ev<req);$('goSub').textContent=!hasGun?'請先裝備武器':S.mode==='secret'?(ev<req?'裝備價值不足':'機密模式・精英更多'):'常規模式・15 分鐘'}
+ const ri=rkIdx(S.rk.p),R0=RANKS[ri],nx=RANKS[ri+1],pc=nx?(S.rk.p-R0.p)/(nx.p-R0.p)*100:100,ls=S.rk.last;
+ $('modes').innerHTML=`<button class="mode on" data-rk="1" style="grid-column:1/-1"><b style="color:${R0.c}">段位・${R0.n}</b><small>${fmt(S.rk.p)} 分${nx?`・下一段「${nx.n}」${fmt(nx.p)} 分`:'・已是最高段位'}${ls?`・上局 ${ls>0?'+':''}${ls}`:''}</small><div class="mbar"><i style="width:${pc}%;background:${R0.c}"></i></div><small>對手強度：AI 玩家平均「${rkSkillTxt(R0.bot)}」水準・點此看段位表</small></button>`;
+ const hasGun=S.eq.main||S.eq.side;$('go').disabled=!hasGun;$('goSub').textContent=!hasGun?'請先裝備武器':`${R0.n}段位・15 分鐘`}
 $('slots').addEventListener('click',e=>{const sm=e.target.closest('[data-smith]');if(sm){openSmith(S.eq[sm.dataset.smith]);return}const b=e.target.closest('[data-slot]');if(!b)return;openPick(b.dataset.slot)});
 $('packGrid').addEventListener('click',e=>{const t=e.target.closest('[data-id]');if(!t)return;const it=S.pack.items.find(i=>i.id==t.dataset.id);if(!it)return;if(moveItem(it,S.pack,S.stash)){sfx.ui();save();refreshHub()}else htoast('倉庫空間不足')});
 $('safeGrid').addEventListener('click',e=>{const t=e.target.closest('[data-id]');if(!t)return;const it=S.safe.items.find(i=>i.id==t.dataset.id);if(!it)return;if(moveItem(it,S.safe,S.stash)){sfx.ui();save();refreshHub()}else htoast('倉庫空間不足')});
-$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='secret'&&eqValue()<20000){htoast('機密模式需要攜帶裝備價值 ¥20,000 以上');return}S.mode=b.dataset.m;save();sfx.ui();renderDeploy()});
+$('modes').addEventListener('click',e=>{if(!e.target.closest('[data-rk]'))return;sfx.ui();const cur=rkIdx(S.rk.p);
+ const el=modal(`<div class="ph" style="padding:0 0 4px"><h2>段位表</h2><span>目前 ${fmt(S.rk.p)} 分・最高 ${fmt(S.rk.best||0)} 分</span></div>
+ <p style="color:var(--mut);font-size:12px;margin:4px 0 8px">撤離成功加分（擊倒、帶出價值越多加越多），陣亡或失蹤扣分（段位越高扣越多）。段位越高，同局 AI 玩家和敵兵越強：命中率、反應速度、瞄準速度、視野都會提升；少校以上敵兵會多出重甲兵與精英。</p>
+ ${RANKS.map((r,i)=>`<div class="kv" style="${i===cur?'background:rgba(255,255,255,.06);':''}padding:6px 4px"><b style="color:${r.c}">${i===cur?'▶ ':''}${r.n}</b><span>${fmt(r.p)} 分・AI 玩家「${rkSkillTxt(r.bot)}」</span></div>`).join('')}
+ <button class="dbtn" data-x="1" style="width:100%;margin-top:10px">關閉</button>`);
+ el.addEventListener('click',ev=>{const b=ev.target.closest('button');if(ev.target===el||(b&&b.dataset.x))el.remove()})});
 function openPick(slot){const label=SLOTS.find(s=>s[0]===slot)[1];const list=S.stash.items.filter(i=>DEF[i.k].slot===slot).sort((a,b)=>itVal(b)-itVal(a));
  const el=modal(`<div class="ph" style="padding:0 0 4px"><h2>選擇${label}</h2><span>倉庫中有 ${list.length} 件</span></div>${S.eq[slot]?`<button class="prow" data-un="1"><b>卸下目前的 ${esc(DEF[S.eq[slot].k].n)}</b><span>放回倉庫</span></button>`:''}
  ${list.map(it=>{const d=DEF[it.k];return `<button class="prow" data-id="${it.id}"><div class="ic t${d.r}" style="position:relative;border:1px solid">${ii(d)}</div><b>${esc(d.n)}</b><span>${d.dur?`耐久 ${Math.round(it.dur)}/${d.dur}・`:''}¥ ${fmt(itVal(it))}</span></button>`}).join('')||'<p class="empty-d" style="margin:14px 0">倉庫裡沒有可用的裝備，到交易行購買。</p>'}
@@ -6587,11 +6613,11 @@ function applyQuality(){const q=QS||S.set.q;if(q===QApplied)return;QApplied=q;co
  [scene,hubScene,vmScene].forEach(s=>s.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)}));resize()}
 function showScreen(s){SCREEN=s;$('hub').classList.toggle('hidden',s!=='hub');$('game').classList.toggle('hidden',s!=='raid');$('result').classList.toggle('hidden',s!=='result');setWind(s==='raid')}
 const RAID=900,EXHOLD=5;let cullT=0;
-function startRaid(){const e=S.eq;if(!e.main&&!e.side){htoast('請先裝備武器');return}if(!TUT&&S.mode==='secret'&&eqValue()<20000){htoast('裝備價值不足以進入機密模式');return}
- QS=null;resToast=0;DRS=1;QApplied=null;applyQuality();MODE=S.mode;startWind();
+function startRaid(){const e=S.eq;if(!e.main&&!e.side){htoast('請先裝備武器');return}
+ QS=null;resToast=0;DRS=1;QApplied=null;applyQuality();MODE='normal';startWind();
  clearEnemies();crates.splice(fixedCrates);if(typeof spawnVaults==='function')spawnVaults();
  crates.forEach(c=>{c.grid=null;c.searchQ=null;c.open=0;c.aiLooted=0;c.looted=0;c.bot=null;if(c.lidP)c.lidP.rotation.x=0;if(c.door)c.door.rotation.y=0;if(c.drawer)c.drawer.position.z=c.drawerZ});ACT=null;HANDS.visible=false;GRN.forEach(g=>scene.remove(g.m));GRN.length=0;
- const sec=MODE==='secret';
+ const sec=!TUT&&rkHi();// 高段位：敵兵配置加強
  if(!TUT){[[-28,-22],[28,-2],[15,38],[-50,15],[44,24],[-12,-44]].forEach((p,i)=>spawnEnemy(p[0],p[1],{zone:'out',armored:sec&&i%2===0}));
  [[3,-70],[30,-80],[-28,-74],[-20,76],[10,79],[30,92],[74,-30],[82,-2],[90,-46],[-80,-22],[-72,42]].forEach((p,i)=>spawnEnemy(p[0],p[1],{zone:'out',armored:(sec&&i%2===0)||i===4}));
  [[-40,88],[72,30],[84,26],[-80,12]].forEach((p,i)=>spawnEnemy(p[0],p[1],{zone:'off',elite:i===1||(sec&&i===0),armored:sec}));
@@ -6608,15 +6634,16 @@ function startRaid(){const e=S.eq;if(!e.main&&!e.side){htoast('請先裝備武�
  $('arB').style.display=e.armor?'':'none';$('hmB').style.display=e.helmet?'':'none';$('swB').classList.toggle('hidden',P.guns.length<2);$('feed').innerHTML='';
  showScreen('raid');setInv(false);resize();updBag();updAmmo();firing=false;running=true;last=performance.now();if(!TUT)S.raids++;save();mech('raise');
  if(typeof warmShaders==='function')warmShaders();
- if(!TUT)toast(sec?'機密行動開始：精英加強，注意高處狙擊手':'行動開始：點左上小地圖看全圖，搜物資後走進綠色光柱撤離')}
+ if(!TUT)toast(sec?`${rkOf(S.rk.p).n}段位：敵兵精英與重甲加強，注意高處狙擊手`:'行動開始：點左上小地圖看全圖，搜物資後走進綠色光柱撤離')}
 function endRaid(ok,why){if(TUT){tutEnd(ok);return}running=false;fireEnd();if(document.pointerLockElement)document.exitPointerLock();setInv(false);
  const t=elapsed,brought=ok?P.bag.items.slice():[],bv=brought.reduce((s,i)=>s+itVal(i),0)+gVal(S.safe);let lostV=0;
  if(ok){S.ext++;S.pack=gridNew(...packDims())}else{for(const k in S.eq)if(S.eq[k]){lostV+=itVal(S.eq[k]);S.eq[k]=null}lostV+=gVal(P.bag);S.pack=gridNew(2,1)}
- stashOverflow(brought);S.kills+=P.kills;if(typeof metaEv==='function')metaEv('end',{ok,bv,kills:P.kills,secret:MODE==='secret',items:brought.concat(S.safe.items)});save();
+ stashOverflow(brought);S.kills+=P.kills;const rd=rkDelta(ok,P.kills,bv,why),rup=rkApply(rd);if(typeof metaEv==='function')metaEv('end',{ok,bv,kills:P.kills,items:brought.concat(S.safe.items)});save();
  $('rTitle').innerHTML=ok?'<span class="ok">撤離成功</span>':`<span class="no">${why}</span>`;
  $('rSub').textContent=ok?'背包物資已存入倉庫，裝備保留；安全箱物品留在安全箱。':(why==='失蹤'?'時間到了還沒撤離。':'你倒下了。')+'身上裝備與背包全部遺失'+(S.safe.items.length?'，安全箱物品保留。':'。');
+ if(rup)$('rSub').textContent+=rup>0?` 段位晉升為「${rkOf(S.rk.p).n}」！`:` 段位降為「${rkOf(S.rk.p).n}」。`;
  {const o=$('rKill');if(o)o.remove();const dc=$('dcause');if(dc)dc.style.display='none';if(!ok&&why!=='失蹤'&&P.killer){const d=document.createElement('div');d.id='rKill';d.style.cssText='position:relative;z-index:9;max-width:440px;margin:10px auto 0;padding:10px 14px;background:#2a1713;border:1px solid #6b3a2c;border-radius:8px;color:#f0efe4;line-height:1.6';d.innerHTML='<div style="font-size:12px;color:#c9a89c;margin-bottom:2px">死因</div>'+deathHtml(P.killer,0);$('rSub').after(d)}}
- const figs=[['帶出價值','¥ '+fmt(bv)],ok?['裝備價值',`¥ ${fmt(eqValue())}`]:['損失裝備','¥ '+fmt(lostV)],['擊殺',P.kills],['造成傷害',Math.round(P.dmgDealt)],['存活時間',`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`]];
+ const figs=[['帶出價值','¥ '+fmt(bv)],ok?['裝備價值',`¥ ${fmt(eqValue())}`]:['損失裝備','¥ '+fmt(lostV)],['擊殺',P.kills],['段位分',(rd>0?'+':'')+rd],['造成傷害',Math.round(P.dmgDealt)],['存活時間',`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`]];
  $('rFigs').innerHTML=figs.map(f=>`<div class="fig2"><span>${f[0]}</span><b class="num">${f[1]}</b></div>`).join('');
  $('rItems').innerHTML=brought.concat(S.safe.items).sort((a,b)=>itVal(b)-itVal(a)).map(it=>{const d=DEF[it.k];return `<div class="ritem t${d.r}">${ii(d)}<b>${esc(d.n)}</b><span>${kfmt(itVal(it))}</span></div>`}).join('')||'<p style="color:var(--mut);margin:0">這局沒有帶出任何物資。</p>';
  showScreen('result');if(typeof resultFX==='function')resultFX(ok,bv)}
@@ -6779,7 +6806,7 @@ const TOUR=[
  {sel:'#slots',page:'pDeploy',t:'配裝欄',b:'主武器、副武器、頭盔、護甲、背包。點欄位就能從倉庫換裝備；槍可以按「改槍」裝瞄具、握把、彈匣等配件。<br><b>注意：這些裝備帶進場，倒下就會遺失。</b>裝備越好越安全，但損失也越大。'},
  {sel:'#packGrid',page:'pDeploy',t:'背包',b:'背包裡的東西會一起帶進場，例如繃帶、醫療包、手雷。場內搜到的物資也放這裡，撤離成功才會存進倉庫。背包越大，能帶回的東西越多。'},
  {sel:'#safeGrid',page:'pDeploy',t:'安全箱',b:'安全箱的物品<b>就算倒下也不會遺失</b>，只有 2 格。場內搜到小而值錢的東西（金條、晶片），優先放進安全箱。'},
- {sel:'#modes',page:'pDeploy',t:'行動模式',b:'<b>常規</b>：適合練習與累積資金。<br><b>機密</b>：需要較高的裝備價值才能進，敵人更強，但高價值物資更多。'},
+ {sel:'#modes',page:'pDeploy',t:'段位',b:'每局依表現加減<b>段位分</b>：撤離成功、擊倒越多加越多，陣亡會扣分。<br>段位越高，配到的 AI 玩家和敵兵越強（命中、反應都更好）。'},
  {sel:'#go',page:'pDeploy',t:'開始行動',b:'準備好就按這裡進場。一局 15 分鐘，時間到還沒撤離算「失蹤」，一樣會遺失裝備。<br>每局地圖上有 2 個金色的<b>高級物資點</b>（高級保險箱），刷在建築物裡；打開全圖點金色標記就能導航過去。'},
  {sel:'#stashGrid',page:'pStash',t:'倉庫',b:'點物品可以看詳情、裝備、改槍、放入背包或安全箱，也可以直接出售換資金。'},
  {sel:'#mrows',page:'pMarket',t:'交易行',b:'裝備壞了、子彈藥品不夠，都在這裡補。建議每局都帶一點治療品。'},
@@ -6906,7 +6933,7 @@ const OPK=k=>{const o=OPS[S.op]||OPS.egret;return o.m[k]!==undefined?o.m[k]:(k==
 
 // ---------- 存檔欄位 ----------
 S.op=S.op&&OPS[S.op]?S.op:'egret';
-S.st=Object.assign({kills:S.kills||0,heads:0,ext:S.ext||0,opens:0,vaults:0,heals:0,best:0,bestKills:0,secretExt:0,opsExt:{}},S.st||{});
+S.st=Object.assign({kills:S.kills||0,heads:0,ext:S.ext||0,opens:0,vaults:0,heals:0,best:0,bestKills:0,opsExt:{}},S.st||{});
 S.codex=S.codex||{};S.ach=S.ach||{};
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 
@@ -6936,7 +6963,7 @@ const ACH=[
  ['v1','開箱手','打開第一個高級保險箱',()=>S.st.vaults>=1,3000],
  ['v10','保險箱專家','打開 10 個高級保險箱',()=>S.st.vaults>=10,15000],
  ['b100','滿載而歸','單局帶出價值 ¥100,000 以上',()=>S.st.best>=100000,10000],
- ['sec1','機密行動','在機密模式成功撤離',()=>S.st.secretExt>=1,10000],
+ ['rk3','晉升中士','段位達到「中士」',()=>(S.rk.best||0)>=1200,10000],
  ['ops','全員到齊','用每位幹員各撤離一次',()=>Object.keys(OPS).every(k=>S.st.opsExt[k]),20000],
  ['cx25','收藏起步','圖鑑收集 25%',()=>codexPct()>=.25,5000],
  ['cx50','收藏家','圖鑑收集 50%',()=>codexPct()>=.5,12000],
@@ -6956,7 +6983,7 @@ function metaEv(ev,a){if(typeof TUT!=='undefined'&&TUT)return;
  else if(ev==='open'){S.st.opens++;dailyAdd('open',1);if(a&&a.vault&&!a.vCount){a.vCount=1;S.st.vaults++;dailyAdd('vault',1)}}
  else if(ev==='heal'){S.st.heals++;dailyAdd('heal',1)}
  else if(ev==='reveal'){if(a&&DEF[a.k]&&!S.codex[a.k]){S.codex[a.k]=1;toast('📖 圖鑑新增：'+DEF[a.k].n)}}
- else if(ev==='end'){S.st.bestKills=Math.max(S.st.bestKills,a.kills);if(a.ok){S.st.ext++;dailyAdd('ext',1);S.st.best=Math.max(S.st.best,a.bv);dailyAdd('bring',a.bv,true);S.st.opsExt[S.op]=1;if(a.secret)S.st.secretExt++;
+ else if(ev==='end'){S.st.bestKills=Math.max(S.st.bestKills,a.kills);if(a.ok){S.st.ext++;dailyAdd('ext',1);S.st.best=Math.max(S.st.best,a.bv);dailyAdd('bring',a.bv,true);S.st.opsExt[S.op]=1;
   a.items.forEach(it=>{if(DEF[it.k])S.codex[it.k]=2})}}
  if(ev!=='reveal')checkAch(ev!=='end');updMetaBadge()}
 
@@ -7140,14 +7167,14 @@ function spawnExtracts(){clearExtracts();if(typeof TUT!=='undefined'&&TUT)return
  if(Math.random()<.5)mkExtract(EXPOOL.pay[0],'pay');else mkExtract(EXPOOL.power[0],'power');
  mkExtract(EXPOOL.heli[0],'heli')}
 // ---- 撤離前敵人威脅 ----
-let EXSPAWN=0;const EXCAP=()=>MODE==='secret'?10:8;
+let EXSPAWN=0;const EXCAP=()=>rkHi()?10:8;
 // 撤離威脅：只在玩家看不到、可通行、能走到撤離點的位置生成；每局總數有上限
 function spawnOk(x,z,e){if(Math.abs(x)>96||Math.abs(z)>96||!clearAtXZ(Math.round(x),Math.round(z),1))return false;const dp=Math.hypot(x-P.pos.x,z-P.pos.z);if(dp<28)return false;
  const fw=Math.atan2(-Math.cos(P.yaw),-Math.sin(P.yaw)),ang=Math.atan2(z-P.pos.z,x-P.pos.x),off=Math.abs(Math.atan2(Math.sin(ang-fw),Math.cos(ang-fw)));
  const hidden=off>1.25||segHitBox(P.pos.x,P.y+1.6,P.pos.z,x,1.5,z,1.6);if(!hidden)return false;const path=astar(x,z,e.x,e.z);return !!(path&&path.length&&path.length<140)}
 function threatWave(e,n,dist){n=Math.min(n,EXCAP()-EXSPAWN);if(n<=0)return;const pts=[];for(let k=0;k<n*10&&pts.length<n;k++){const a=Math.random()*6.283,d=dist+rnd(-4,6),x=e.x+Math.cos(a)*d,z=e.z+Math.sin(a)*d;if(pts.some(p=>Math.hypot(p.x-x,p.z-z)<3))continue;if(spawnOk(x,z,e))pts.push({x,z})}
  EXSPAWN+=pts.length;
- pts.forEach((p,i)=>{spawnEnemy(p.x,p.z,{zone:'out',armored:Math.random()<.5,elite:MODE==='secret'&&i===0,pers:i%3===0?'flank':i%3===1?'aggro':'defend'});const o=EN[EN.length-1];if(o){o.st='chase';o.lastSeen={x:e.x+rnd(-3,3),z:e.z+rnd(-3,3)};o.lostT=0;o.sus=1;o.threat=1}});
+ pts.forEach((p,i)=>{spawnEnemy(p.x,p.z,{zone:'out',armored:Math.random()<.5,elite:rkHi()&&i===0,pers:i%3===0?'flank':i%3===1?'aggro':'defend'});const o=EN[EN.length-1];if(o){o.st='chase';o.lastSeen={x:e.x+rnd(-3,3),z:e.z+rnd(-3,3)};o.lostT=0;o.sus=1;o.threat=1}});
  if(pts.length){rebuildTargets();htoast('撤離點附近有敵人接近！');sfx.siren&&sfx.siren()}}
 // ---- 每幀 ----
 function exTick(dt,inEx){const t=elapsed;
@@ -7167,7 +7194,7 @@ function exTick(dt,inEx){const t=elapsed;
   if(e.call&&!e.call.done){if(d<3.4){e.call.t+=dt;XPROG={f:e.call.t/3,txt:'呼叫直升機 '+Math.max(0,3-e.call.t).toFixed(1)+' 秒'};
     if(e.call.t>=3){e.call.done=true;XPROG=null;e.heliT=50;e.waves=[38,22];htoast('直升機已呼叫，50 秒後抵達，守住降落區！');sfx.siren&&sfx.siren();heliSpawn(e)}}
    else if(e.call.t>0){e.call.t=0;XPROG=null}}
-  if(e.heliT>0){e.heliT-=dt;if(e.waves.length&&e.heliT<e.waves[0]){e.waves.shift();threatWave(e,MODE==='secret'?4:3,rnd(34,44))}
+  if(e.heliT>0){e.heliT-=dt;if(e.waves.length&&e.heliT<e.waves[0]){e.waves.shift();threatWave(e,rkHi()?4:3,rnd(34,44))}
    if(e.heliT<=0){e.col.visible=false;e.open=true;e.ready=true;e.cond=null;e.closeAt=elapsed+40;htoast('直升機已降落，40 秒內登機！');tone(520,.4,'sine',.08);tone(780,.5,'sine',.07,.2)}}
   if(e.closeAt&&elapsed>e.closeAt&&!(inEx===e)){e.open=false;e.ready=false;e.closeAt=0;toast('直升機已離開');if(HELI)HELI.leave=1}
  }
@@ -7176,7 +7203,7 @@ function exTick(dt,inEx){const t=elapsed;
  if(inEx&&exInPrev!==inEx){sfx.siren();htoast(inEx.cost&&S.money<inEx.cost?'金額不足，無法使用'+inEx.name:'開始撤離，守住位置！');}
  if(!inEx&&exInPrev&&running&&!P.dead)toast('離開撤離區，倒數中斷');exInPrev=inEx;
  if(inEx){const hold=exHold(inEx),k=clamp(P.exT/hold,0,1);exWarn(.35+k*.65,k);}else exWarn(0);
- if(inEx){if(!inEx.threat&&inEx.type!=='heli'){inEx.threat=true;if(Math.random()<(MODE==='secret'?.8:.55))threatWave(inEx,2,rnd(34,42))}
+ if(inEx){if(!inEx.threat&&inEx.type!=='heli'){inEx.threat=true;if(Math.random()<(rkHi()?.8:.55))threatWave(inEx,2,rnd(34,42))}
   if(inEx.cost&&S.money<inEx.cost){if(!inEx.warned){inEx.warned=1;htoast('需要 ¥'+fmt(inEx.cost)+' 才能使用快艇撤離')}}
   exBeepT-=dt;const hold=exHold(inEx),left=hold-P.exT;if(exBeepT<=0){exBeepT=left<1.5?.22:left<3?.45:.9;tone(left<1.5?1320:left<3?1040:880,.08,'square',.05);if(left<3)sfx.beat&&sfx.beat(left<1.5?.5:.35)}}
  else exBeepT=0}
@@ -7826,7 +7853,7 @@ const _eu=window.eUpdate;window.eUpdate=function(e,dt){if(!e.remote)return _eu.a
  e.g.visible=true};
 const _sh=window.shoot;window.shoot=function(){const r=_sh.apply(this,arguments);if(window.DUEL&&!DUEL.done){try{cam.updateMatrixWorld();const f=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion),g=P.guns[P.cur];sendEv({t:'s',x:+cam.position.x.toFixed(2),y:+(cam.position.y-.15).toFixed(2),z:+cam.position.z.toFixed(2),dx:+f.x.toFixed(3),dy:+f.y.toFixed(3),dz:+f.z.toFixed(3),k:g.k,len:Math.min(g.def.fall[0],120)})}catch(e){}}return r};
 // 讓外部（測試／其他模組）使用
-function goRaid(){if(!hasWeapon())return;if(S.mode==='secret'&&typeof eqValue==='function'&&eqValue()<20000){toastN('裝備價值不足以進入機密模式');return}const t=$('tabLobby');if(t)t.click();if(!QR&&myPartyLeader())joinRaidQ();else if(!myPartyLeader())toastN('等待隊長開始配對')}
+function goRaid(){if(!hasWeapon())return;const t=$('tabLobby');if(t)t.click();if(!QR&&myPartyLeader())joinRaidQ();else if(!myPartyLeader())toastN('等待隊長開始配對')}
 window.NET={get cfg(){return CFG},goRaid,get auth(){return AU},db,watch,hex,SV,setStatus,boot,showCfg,showLogin,joinQueue,leaveQueue,startDuel,duelFinish,get stats(){return stats}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
@@ -7858,7 +7885,10 @@ let RAID=window.RAID=null,startT=0;
 async function createRoom(ents){
  const me=N.auth.uid,used=new Set();let bn=0;
  const botName=()=>{let n,g=0;do{n=pick(NAMES);g++}while(used.has(n)&&g<80);used.add(n);return n};
- const botSpec=()=>({id:'b'+(++bn),n:botName(),b:1,w:pick(BWK),sk:+rnd(.7,1).toFixed(2)});
+ // 段位：取房間內真人的平均段位分（讀不到就用自己的），每個 AI 玩家依此抽技術值，有強有弱
+ let rp=(S.rk&&S.rk.p)||0;try{const us=[];ents.forEach(([k,v])=>(v.uids||[]).forEach(u=>us.push(u)));
+  const vs=await Promise.all(us.map(u=>u===me?Promise.resolve(rp):db.get('users/'+u+'/rk').catch(()=>null)));const ns=vs.filter(v=>typeof v==='number');if(ns.length)rp=Math.round(ns.reduce((a,b)=>a+b,0)/ns.length)}catch(e){}
+ const botSpec=()=>({id:'b'+(++bn),n:botName(),b:1,w:pick(BWK),sk:rkSkill(rp,'bot')});
  const teams=[];
  ents.forEach(([k,v])=>{(v.names||[]).forEach(n=>used.add(n))});
  ents.forEach(([k,v])=>{const m=(v.uids||[]).map((u,i)=>({id:u,u,n:v.names[i]}));if(v.fill)while(m.length<3)m.push(botSpec());teams.push({m})});
@@ -7876,11 +7906,11 @@ function nameTag(text,col){const cv=document.createElement('canvas');cv.width=25
  x.lineWidth=6;x.strokeStyle='rgba(0,0,0,.75)';x.strokeText(text,128,34);x.fillStyle=col;x.fillText(text,128,34);const t=new THREE.CanvasTexture(cv),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false,depthWrite:false,fog:false}));sp.scale.set(1.6,.4,1);sp.position.y=2.35;sp.renderOrder=20;return sp}
 function mkEntity(m,ti,pos,bot){
  spawnEnemy(pos[0],pos[1],{zone:'out',kind:'player',armored:false,wpn:m.w==='dmr'?'dmr':m.w==='smg'?'smg':'rifle'});const e=EN[EN.length-1];
- e.name=m.n;e.team=ti;e.pid=m.id;e.isBot=!!m.b;e.owner=m.b?RAID.host:m.u;e.wp=[{x:pos[0],z:pos[1]}];e.stat=false;e.elite=false;
+ e.name=m.n;e.team=ti;e.pid=m.id;e.isBot=!!m.b;e.sk=m.b?(m.sk||.85):null;e.owner=m.b?RAID.host:m.u;e.wp=[{x:pos[0],z:pos[1]}];e.stat=false;e.elite=false;
  e.rp={x:pos[0],y:0,z:pos[1],yaw:0,pit:0,mv:0,cr:0,hp:100,st:0,got:0};
  if(bot){const W=BW[m.w]||BW.ar;e.bot={W,sk:m.sk||.85,team:ti,t:0,scan:rnd(0,.3),mode:'loot',dest:null,wait:0,crates:0,maxCrates:Math.floor(rnd(9,17)),extractAt:rnd(330,760),hold:0,tgt:null,react:0,burst:0,cd:0,aimT:0,strT:0,strafe:1,pTimer:rnd(0,.3),hpMax:100,
   invest:null,flee:0,leaderId:null,fireT:0,mv:0,cr:0,crT:0,mag:MAGS[W.k]||30,rel:0,heal:0,heals:0,act:null,destT:0,orph:0};
-  e.hp=100;e.ap=Math.random()<.55?Math.round(rnd(30,70)):0;e.remote=0;e.dummy=0}
+  const sk=e.bot.sk;e.hp=100;e.ap=Math.random()<.3+.3*sk?Math.round(rnd(30,70)*(.7+.35*sk)):0;e.speed*=.92+.1*sk;e.remote=0;e.dummy=0}
  else{e.remote=1;e.dummy=1;e.hp=1e9;e.ap=0;e.st='patrol'}
  if(ti===RAID.team)e.tag=nameTag(m.n,'#7be08a'),e.g.add(e.tag);
  return e}
@@ -7975,7 +8005,7 @@ function hostiles(e){const R=RAID,out=[];if(!P.dead&&P.team!==e.team&&running)ou
   else if(o.rp&&o.rp.got)out.push({pos:o.g.position,y:o.rp.y||0,mv:o.rp.mv||0,cr:o.rp.cr,kind:'rem',e:o})}
  return out}
 function seeTarget(e,t){const p=e.g.position,dx=t.pos.x-p.x,dz=t.pos.z-p.z,dist=Math.hypot(dx,dz),b=e.bot;
- const range=Math.min(b.W.rng*1.15,(t.cr?48:64)*(t.mv>2?1.2:1)+(b.fireT>0?10:0));if(dist>range)return null;
+ const range=Math.min(b.W.rng*1.15,((t.cr?48:64)*(t.mv>2?1.2:1)+(b.fireT>0?10:0))*(.75+.25*b.sk));if(dist>range)return null;
  if(dist>14){const dot=(dx*Math.sin(e.g.rotation.y)+dz*Math.cos(e.g.rotation.y))/dist;if(dot<(b.tgt?-.6:0))return null}
  V1.set(p.x,e.y0+1.6,p.z);V2.set(t.pos.x,(t.y||0)+1.25,t.pos.z).sub(V1);const d=V2.length();V2.normalize();RC.set(V1,V2);RC.far=d;if(rayHitsWalls())return null;return dist}
 function hear(b0,x,z,team,force){const e=b0.bot?b0:b0;const b=e.bot;if(!b||e.dead||e.gone||b.tgt)return;if(team===e.team&&team!==undefined)return;const d=Math.hypot(e.g.position.x-x,e.g.position.z-z);
@@ -7994,9 +8024,9 @@ function aiLoot(e,c){aiLootApply(c);const i=crates.indexOf(c);if(i>=0){e.lootL=(
 function botShoot(e,tg,dist){const b=e.bot,W=b.W,p=e.g.position;if(!b._hearT||performance.now()-b._hearT>1200){b._hearT=performance.now();const R=RAID;R&&R.bots.forEach(o=>{if(o!==e)hear(o,p.x,p.z,e.team)})}
  e.g.updateMatrixWorld(true);let o;try{e.muz.getWorldPosition(V1);o=V1.clone()}catch(_){o=new THREE.Vector3(p.x,e.y0+1.5,p.z)}
  const tp=new THREE.Vector3(tg.pos.x,(tg.y||0)+1.25,tg.pos.z);
- const aim=Math.min(1,b.aimT/.55),mvk=tg.mv>2?.62:1,crk=tg.cr?.85:1;
+ const aim=Math.min(1,b.aimT/(.55*(1.6-.6*b.sk))),mvk=tg.mv>2?.62:1,crk=tg.cr?.85:1;
  const ch=clamp(W.acc*1.05*b.sk*(.4+.6*aim)*clamp(1.12-dist/(W.rng*1.05),.06,1)*mvk*crk*(dist<8?1.15:1)*(e.moving>2?.8:1),.05,.92);
- const pellets=W.k==='sg'?6:1;let hits=0,head=false;for(let i=0;i<pellets;i++){if(Math.random()<ch*(W.k==='sg'?clamp(1.4-dist/20,.1,1):1)){hits++;if(Math.random()<.12+aim*.06)head=true}}
+ const pellets=W.k==='sg'?6:1;let hits=0,head=false;for(let i=0;i<pellets;i++){if(Math.random()<ch*(W.k==='sg'?clamp(1.4-dist/20,.1,1):1)){hits++;if(Math.random()<(.12+aim*.06)*b.sk)head=true}}
  const hit=hits>0;const dir=tp.clone().sub(o);if(!hit){dir.x+=rnd(-1.8,1.8);dir.y+=rnd(-.9,1.1);dir.z+=rnd(-1.8,1.8)}dir.normalize();
  const ev={x:+o.x.toFixed(2),y:+o.y.toFixed(2),z:+o.z.toFixed(2),dx:+dir.x.toFixed(3),dy:+dir.y.toFixed(3),dz:+dir.z.toFixed(3),k:W.k,len:Math.min(dist+4,W.rng+20),sid:e.pid};
  sendFx(ev);playFx(ev);b.fireT=.5;e.flash=.05;
