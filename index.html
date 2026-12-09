@@ -6748,7 +6748,7 @@ let footT=0;function alertNearFoot(){footT-=1;if(footT>0)return;footT=30;EN.forE
 // 遠方交火環境音
 let ambT=25;function ambient(dt){ambT-=dt;if(ambT>0)return;ambT=rnd(25,50);const pan=rnd(-1,1),n=rnd(3,8)|0;for(let i=0;i<n;i++)setTimeout(()=>{if(running)gunSnd('enemy',.35,pan,1)},i*rnd(90,160)+rnd(0,400))}
 let fpsAcc=0,fpsN=0,fpsLowT=0,fpsMax=30;const QDOWN={ultra:'high',high:'mid',mid:'low'};
-function loop(t){requestAnimationFrame(loop);if(touchDev&&t-last<14.5)return;if(touchDev&&SCREEN==='hub'&&!hubDrag&&hubPtr.size===0&&Math.abs(opRotV)<.02&&t-last<30)return;const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
+function loop(t){requestAnimationFrame(loop);if(touchDev&&t-last<10)return;if(touchDev&&SCREEN==='hub'&&!hubDrag&&hubPtr.size===0&&Math.abs(opRotV)<.02&&t-last<30)return;const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
  if(SCREEN==='raid'&&running&&!PAUSED&&dt>0){fpsAcc+=dt;fpsN++;if(fpsAcc>=1){const fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0;fpsMax=Math.max(fps,fpsMax*.995);const thr=Math.min(40,fpsMax*.8);fpsLowT=fps<thr?fpsLowT+1:0;const auto=S.set.autoRes===true,cq=QS||S.set.q;if(auto&&fps>fpsMax*.95&&fps>thr+8&&DRS<1){DRS=Math.min(1,DRS+.05);setPR()}if(auto&&fpsLowT>=2&&DRS>.86){DRS=Math.max(.85,DRS-.05);setPR();fpsLowT=0}else if(auto&&fpsLowT>=4&&QDOWN[cq]){QS=QDOWN[cq];QApplied=null;applyQuality();fpsLowT=0}}}
  if(SCREEN==='raid'&&running){if(!PAUSED){update(dt);if(TUT&&running)tutTick(dt);else ambient(dt)}if(running)renderRaid()}
  else if(SCREEN==='hub'){hubFrame(dt);R.shadowMap.autoUpdate=true;R.setRenderTarget(null);R.clear();R.render(hubScene,hubCam)}}
