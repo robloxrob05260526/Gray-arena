@@ -220,7 +220,8 @@ body.touch #ammo{right:calc(196px + var(--sr));bottom:8px}body.touch #ammo #mag{
 #hitm i{position:absolute;background:#fff;box-shadow:0 0 3px #000}
 #hitm i:nth-child(1){left:16px;top:0;width:2px;height:10px}#hitm i:nth-child(2){left:16px;bottom:0;width:2px;height:10px}
 #hitm i:nth-child(3){top:16px;left:0;height:2px;width:10px}#hitm i:nth-child(4){top:16px;right:0;height:2px;width:10px}
-#hitm.head i{background:#ffd23d}#hitm.kill i{background:var(--bad);width:3px}
+#hitm.head i{background:#ffd23d}
+#hitm.pop{animation:hmPop .16s cubic-bezier(.2,.9,.3,1)}@keyframes hmPop{0%{transform:translate(-50%,-50%) rotate(45deg) scale(1.7)}100%{transform:translate(-50%,-50%) rotate(45deg) scale(1)}}#hitm.kill i{background:var(--bad);width:3px}
 #killbn{position:absolute;left:50%;top:calc(50% + 74px);transform:translateX(-50%);font-size:18px;font-weight:700;color:#fff;opacity:0;white-space:nowrap;text-align:center}
 #killbn small{display:block;font-size:13px;color:#ffd23d}
 #dmgs{position:absolute;inset:0;overflow:hidden}.dn{position:absolute;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;transform:translate(-50%,-50%);white-space:nowrap}.dn.h{color:#ffd23d;font-size:24px}.dn.a{color:#9cc8ff}
@@ -5873,7 +5874,7 @@ function buildVM(it){if(VM.gun)VM.root.remove(VM.gun);Object.assign(VM,{stock:nu
   VM.mag=new THREE.Group();VM.mag.position.set(0,-.06,-.07);g.add(VM.mag);vb(VM.mag,M.poly,.03,.1,.062,0,-.02,0,.18);vb(VM.mag,M.poly,.03,.08,.06,0,-.1,.025,.42);
   vb(g,M.poly,.033,.088,.042,0,-.065,.065,-.35);VM.stock=new THREE.Group();g.add(VM.stock);vc(VM.stock,M.dark,.014,.12,0,.025,.13);vb(VM.stock,M.poly,.046,.08,.13,0,.0,.24);vb(VM.stock,M.poly,.04,.04,.06,0,-.05,.26);vb(g,M.dark,.03,.012,.05,0,.062,.04);
   VM.bolt=vb(g,M.dark,.006,.012,.035,.026,.045,-.05);vb(g,M.dark,.03,.012,.05,0,.062,.04);VM.sightY=.088;mz=-.74;oz=-.13;lz=-.37;VM.port.position.set(.03,.045,-.06);VM.lhBase=[-.015,-.03,-.37];
-  if(!att.optic){vb(g,M.dark,.006,.02,.006,0,.09,-.48);vb(g,M.dark,.02,.02,.012,0,.085,-.02);vb(g,M.dark,.005,.012,.012,-.007,.098,-.02);vb(g,M.dark,.005,.012,.012,.007,.098,-.02)}}
+  }
  else if(md==='dmr'){vb(g,M.dark,.044,.055,.24,0,-.005,-.05);vb(g,M.metal,.046,.04,.3,0,.038,-.12);vb(g,M.tan,.06,.06,.3,0,.0,-.42);vc(g,M.metal,.012,.34,0,.035,-.68);vc(g,M.dark,.02,.08,0,.035,-.86);
   VM.mag=new THREE.Group();VM.mag.position.set(0,-.07,-.08);g.add(VM.mag);vb(VM.mag,M.dark,.032,.09,.07,0,-.02,0,.1);
   vb(g,M.tan,.034,.09,.044,0,-.07,.06,-.35);VM.stock=vb(g,M.tan,.05,.09,.22,0,-.015,.19);VM.bolt=vb(g,M.dark,.006,.014,.04,.028,.045,-.06);
@@ -5882,13 +5883,12 @@ function buildVM(it){if(VM.gun)VM.root.remove(VM.gun);Object.assign(VM,{stock:nu
   VM.mag=new THREE.Group();VM.mag.position.set(0,-.06,-.07);g.add(VM.mag);vb(VM.mag,M.poly,.026,.15,.034,0,-.05,0,.05);
   vb(g,M.poly,.03,.08,.036,0,-.065,.05,-.3);VM.stock=new THREE.Group();g.add(VM.stock);vb(VM.stock,M.dark,.012,.04,.18,0,-.005,.14);vb(VM.stock,M.dark,.012,.06,.012,0,-.02,.23);VM.bolt=vb(g,M.dark,.01,.012,.03,-.026,.03,-.12);
   rail=.048;oz=-.08;mz=-.33;lz=-.16;VM.sightY=.066;VM.port.position.set(.026,.03,-.05);VM.lhBase=[-.015,-.055,-.08];
-  if(!att.optic){vb(g,M.dark,.006,.02,.006,0,.064,-.27);vb(g,M.dark,.018,.016,.01,0,.058,-.01)}}
+  }
  else if(md==='pistol'){VM.slide=new THREE.Group();VM.slide.position.set(0,.025,-.06);g.add(VM.slide);vb(VM.slide,M.metal,.03,.034,.18,0,0,0);for(let i=0;i<5;i++)vb(VM.slide,M.dark,.031,.026,.004,0,0,.05+i*.008);
-  if(!att.optic){vb(VM.slide,M.dark,.004,.008,.006,0,.021,-.083);vb(VM.slide,M.dark,.007,.008,.006,-.007,.021,.08);vb(VM.slide,M.dark,.007,.008,.006,.007,.021,.08)}
   vb(g,M.poly,.028,.024,.15,0,-.004,-.055);vb(g,M.poly,.03,.09,.044,0,-.058,0,-.22);VM.mag=new THREE.Group();VM.mag.position.set(0,-.1,.012);g.add(VM.mag);vb(VM.mag,M.dark,.026,.022,.038,0,0,0);
   vc(g,M.dark,.007,.02,0,.025,-.155);rail=.042;oz=-.04;VM.sightY=.047;mz=-.16;VM.port.position.set(.02,.04,-.04);VM.lhBase=null}
  else{vb(g,M.dark,.046,.064,.22,0,0,-.05);vc(g,M.metal,.014,.46,0,.022,-.39);VM.pump=new THREE.Group();VM.pump.position.set(0,-.014,-.32);g.add(VM.pump);vb(VM.pump,M.poly,.052,.048,.14,0,0,0);for(let i=0;i<5;i++)vb(VM.pump,M.dark,.054,.004,.008,0,-.012,-.05+i*.025);
-  vc(g,M.dark,.012,.36,0,-.014,-.36);VM.stock=vb(g,M.tan,.044,.09,.24,0,-.02,.16);vb(g,M.poly,.032,.08,.036,0,-.07,.04,-.3);vb(g,M.metal,.006,.006,.006,0,.04,-.61);vb(g,M.dark,.01,.016,.02,-.012,.042,-.02);vb(g,M.dark,.01,.016,.02,.012,.042,-.02);
+  vc(g,M.dark,.012,.36,0,-.014,-.36);VM.stock=vb(g,M.tan,.044,.09,.24,0,-.02,.16);vb(g,M.poly,.032,.08,.036,0,-.07,.04,-.3);
   rail=.034;oz=-.06;VM.sightY=.042;mz=-.63;lz=-.32;VM.port.position.set(.026,.01,-.05);VM.lhBase=[-.015,-.04,-.32]}
  // 變體外觀
  const v=DEF[it.k].g.v,swap=(root,from,to)=>root&&root.traverse(m=>{if(m.isMesh&&m.material===from)m.material=to});
@@ -5905,8 +5905,7 @@ function buildVM(it){if(VM.gun)VM.root.remove(VM.gun);Object.assign(VM,{stock:nu
  // 實景槍身（以照片側影擠出立體槍身，取代方塊模型）
  {const SI=silGun(it,g,md,mz,oz);if(SI){rail=SI.rail;if(!att.optic&&md!=='dmr')VM.sightY=Math.min(SI.sight,SI.rail+.03);VM.railY=SI.rail}}
  // 配件
- const opt=att.optic?att.optic.k:md==='dmr'?'x4':null;if(opt){if(md!=='pistol'&&md!=='dmr'&&md!=='rifle'&&md!=='smg')vb(g,M.dark,.03,.012,.08,0,rail,oz);VM.sightY=addOptic(md==='pistol'?VM.slide:g,opt,md==='pistol'?.017:rail,md==='pistol'?0:oz)+(md==='pistol'?.025:0)}
- VM.optic=opt;if(md==='pistol')VM.sightY=Math.min(VM.sightY,opt?.1:.075);else if(!opt)VM.sightY+=.022;
+ const mz0=mz,opt=att.optic?att.optic.k:(md==='dmr'||DEF[it.k].g.scope)?'x4':null;
  const mzY=md==='pistol'?.025:md==='shotgun'?.022:md==='dmr'?.035:.04;
  if(att.barrel&&att.barrel.k==='lbar'&&md!=='pistol'){vc(g,M.metal,md==='shotgun'?.014:.011,.1,0,mzY,mz-.05);vc(g,M.dark,.014,.012,0,mzY,mz-.1);mz-=.1}
  if(att.barrel&&att.barrel.k==='sbar'&&md!=='pistol'){vb(g,M.dark,.02,.008,.03,0,mzY-.02,mz+.04)}
@@ -5919,9 +5918,8 @@ function buildVM(it){if(VM.gun)VM.root.remove(VM.gun);Object.assign(VM,{stock:nu
  if(att.mag&&VM.mag){const k=att.mag.k;if(k==='emag')VM.mag.scale.y*=1.38;else if(k==='qmag'){vb(VM.mag,M.red,.02,.012,.02,0,-.09,.02)}else if(k==='drum'){VM.mag.children.forEach(c=>c.visible=false);const d=vc(VM.mag,M.dark,.075,.06,0,-.08,0,0);d.rotation.set(0,0,Math.PI/2);vb(VM.mag,M.dark,.03,.05,.05,0,-.01,0)}}
  if(att.stock&&VM.stock){VM.stock.scale.multiply(att.stock.k==='lstock'?new THREE.Vector3(.75,.8,.85):new THREE.Vector3(1.2,1.15,1.1))}
  if(att.tac&&md!=='pistol'){vb(g,M.dark,.02,.026,.06,.042,.025,lz+.02);vb(g,VMM.lasr,.006,.006,.004,.042,.03,lz-.012)}else if(att.tac){vb(g,M.dark,.024,.02,.04,0,-.018,-.11);vb(g,VMM.lasr,.006,.006,.004,0,-.018,-.132)}
- VM.adsZ=({null:-.54,rd:-.5,holo:-.5,x2:-.36,x3:-.36,x4:-.3,x6:-.28}[opt]||-.5)+(md==='smg'?-.04:0);if(md==='pistol')VM.adsZ=-.56;
- VM.adsPlate=null;if(md!=='pistol'){const pt=rail-.004,pl=vb(g,M.metal,.032,pt+.075,.05,0,(pt-.075)/2,oz+.01);pl.visible=false;VM.adsPlate=pl}
- if(md!=='pistol'&&(!opt||opt==='rd'||opt==='holo'))VM.adsZ*=.8;
+ // 瞄具（M5.0 資料化瞄具系統）
+ mountSights(g,it,md,{rail,oz,mz:mz0});VM.adsPlate=null;VM.optRing=null;
  // 手
  vhand(g,M.glove,.05,.055,.08,.012,-.072,.04);const fr=vc(g,M.sleeve,.032,.3,.06,-.2,.13,1.1);fr.rotation.z=-.2;vc(g,M.skin,.026,.03,.03,-.1,.07,.9);
  VM.lh=new THREE.Group();g.add(VM.lh);
@@ -5930,7 +5928,7 @@ function buildVM(it){if(VM.gun)VM.root.remove(VM.gun);Object.assign(VM,{stock:nu
  VM.muzzle.position.set(0,.01,mz);g.add(VM.muzzle);g.add(VM.port);flashG.position.set(0,.012,mz);g.add(flashG);
  VM.boltZ=VM.bolt?VM.bolt.position.z:0;VM.slideZ=VM.slide?VM.slide.position.z:0;VM.pumpZ=VM.pump?VM.pump.position.z:0;VM.magY=VM.mag?VM.mag.position.y:0;
  // 開鏡時把瞄具後方的槍身切掉，避免機匣、槍托擋住畫面（握把那隻手一起切，只留前方護木與左手）
- R.localClippingEnabled=true;VM.clipZ=md==='pistol'?null:(opt?oz+.04:.05);const HM=[M.glove,M.sleeve,M.skin];
+ R.localClippingEnabled=true;VM.clipZ=VM.sightClip;const HM=[M.glove,M.sleeve,M.skin];
  g.traverse(m=>{if(!m.isMesh)return;m.frustumCulled=false;if(VM.clipZ===null)return;const ms=Array.isArray(m.material)?m.material:[m.material];
   m.material=Array.isArray(m.material)?m.material.map(x=>{const c=x.clone();c.clippingPlanes=[VMCLIP];return c}):(()=>{const c=m.material.clone();c.clippingPlanes=[VMCLIP];return c})()});VM.gun=g;VM.root.add(g);VM.md=md}
 const SHELLS=[];{const sg=new THREE.CylinderGeometry(.005,.005,.022,8);sg.rotateZ(Math.PI/2);const rg=new THREE.CylinderGeometry(.009,.009,.05,8);rg.rotateZ(Math.PI/2);
@@ -6101,13 +6099,13 @@ function shoot(){const gn=GN_(),w=gn.def;gn.mag--;P.shots++;P.lastFire=0;
   if(i===0||(w.pel>1&&i<3))tracer(V3,end,w.sup?0xd8c8a0:0xffe2a0,w.pel>1?1.2:2.4,w.spd);
   if(h)scheduleHit(h,w,dist,DIR)}
  const k=(P.crouch?.82:1)*lerp(1,.72,adsE),n=P.shots;const RC=typeof recoilAt==='function'?recoilAt(gn.k,n,w,k):null,v=RC?RC.v:w.rv*k*(1+Math.min(n,8)*.045)*rnd(.9,1.1),hz=RC?RC.h:w.rh*k*(Math.sin(n*.85)*.9+rnd(-.5,.5)+(n>4?.35:0));
- P.pitch=clamp(P.pitch+v,-1.45,1.45);P.yaw-=hz;P.pool+=v;P.camKickV+=v*11+.012*w.kick;P.rollK=(P.rollK||0)+rnd(-1,1)*.012*w.kick;P.fovKick=Math.min(3.5,P.fovKick+w.kick*1.4);
+ P.rcP=(P.rcP||0)+v;P.rcY=(P.rcY||0)+hz;P.pool+=v;P.camKickV+=v*11+.012*w.kick;P.rollK=(P.rollK||0)+rnd(-1,1)*.012*w.kick;P.fovKick=Math.min(3.5,P.fovKick+w.kick*1.4);
  const ak=lerp(1,.5,adsE);SPR.pv.z+=.75*w.kick*ak;SPR.pv.y+=.16*w.kick*ak;SPR.rv.x+=2*w.kick*ak;SPR.rv.z+=rnd(-1,1)*.9*w.kick*ak;SPR.rv.y+=rnd(-.4,.4)*w.kick;
  P.shake=Math.max(P.shake,w.pel>1||w.scope?.55:w.rps>6?.11:w.model==='pistol'?.16:.22);
  flashG.visible=!(w.scope&&P.adsT>.8)&&!w.sup&&!w.noflash;if(w.v==='s98')setTimeout(()=>{if(running){mech('bolt');VM.boltCyc=1}},300);const FP=typeof flashFor==='function'?flashFor(gn,w):{f:1,s:.22,wd:.07,l:4,c:0xffffff},fs=FP.f*rnd(.8,1.2),fl=rnd(.75,1.25);flashFront.scale.set(.11*fs,.11*fs,1);flashFront.material.rotation=Math.random()*6.28;flashFront.material.color.setHex(FP.c);fs1.scale.set(FP.s*fl,FP.wd*fs,1);fs2.scale.set(FP.s*rnd(.7,1.3),FP.wd*fs*rnd(.8,1.2),1);fs1.visible=Math.random()>.12;fs2.visible=Math.random()>.3;flashG.rotation.z=Math.random()*6.28;if(FP.scr&&!w.sup&&!(w.scope&&P.adsT>.8)&&typeof screenFlash==='function')screenFlash(FP.scr);muzzleLight.color&&muzzleLight.color.setHex(FP.c);
  muzzleLight.position.copy(V3);muzzleLight.intensity=w.sup?.6:FP.l;setTimeout(()=>{flashG.visible=false;muzzleLight.intensity=0},FP.dur||38);
  if(P.shots%2===0||w.pel>1||w.scope||w.sup)emit('smoke',V3,w.pel>1||w.scope?2:1);
- gunSnd(w.snd,1,0,0,w.sup);alertNear(w.sup?8:w.loud?38:28);
+ window.GSR_=(typeof GSRATE!=='undefined'&&GSRATE[gn.k])||1;gunSnd(w.snd,1,0,0,w.sup);window.GSR_=1;alertNear(w.sup?8:w.loud?38:28);
  if(VM.slide)VM.slideKick=1;if(VM.bolt)VM.boltKick=1;
  if(w.shell){setTimeout(()=>{if(running&&!P.rel){VM.pumpT=.5;mech('pump');setTimeout(()=>ejectShell(true),120)}},260)}else ejectShell(false);
  if(gn.mag===0)setTimeout(()=>sfx.click(1200),90)}
@@ -6140,7 +6138,7 @@ const dirEls=[];for(let i=0;i<6;i++){const d=document.createElement('div');d.cla
 // 傷害來源方向：紅色＝被打中、黃色＝子彈擦過；箭頭會跟著你轉身持續指向開火的位置
 function showDir(pos,miss){let o=dirEls.find(x=>x.t>0&&x.src===pos);if(!o){o=dirEls[dirI++%dirEls.length];o.miss=!!miss}else if(!miss)o.miss=false;o.src=pos;o.t=Math.max(o.t,miss?1.1:2.2);o.d.classList.toggle('miss',o.miss)}
 let hmT=0,kbT=0;
-function hitMark(kind){const h=$('hitm');h.className=kind||'';h.style.opacity=1;hmT=kind==='kill'?.4:.14}
+function hitMark(kind){const h=$('hitm');h.className=kind||'';void h.offsetWidth;h.classList.add('pop');h.style.opacity=1;hmT=kind==='kill'?.4:.14}
 function killBanner(e,head){kbT=1.6;$('killbn').innerHTML=`擊倒 ${e.name}${e.sk!=null?`<small style="opacity:.75">${rkSkillTxt(e.sk)}</small>`:''}${head?'<small>爆頭</small>':''}`;
  const f=document.createElement('div');f.innerHTML=`你 <b>${esc(DEF[GN_().k].n)}</b> 擊倒 ${e.name}${head?'（爆頭）':''}`;$('feed').prepend(f);setTimeout(()=>f.remove(),4000);while($('feed').children.length>4)$('feed').lastChild.remove()}
 const DN=[];function dmgNum(pt,d,cls){const el=document.createElement('div');el.className='dn'+(cls?' '+cls:'');el.textContent=d;$('dmgs').appendChild(el);DN.push({el,p:pt.clone(),t:.7,ox:rnd(-12,12)});if(DN.length>14){const o=DN.shift();o.el.remove()}}
@@ -6208,8 +6206,8 @@ const GS={pistol:'g_pistol',smg:'g_smg',rifle:'g_rifle',sg:'g_sg',dmr:'g_dmr',en
 gunSnd=function(key,vol,pan,far,sup){const n=GS[key];if(!AC||!SB[n])return synthGun(key,vol,pan,far,sup);try{
  if(sup){playS(n,vol*.3,pan,1.18,1400,.05);return}
  if(key==='enemy'&&far>.45&&SB.g_far){playS('g_far',vol*1.1,pan,rnd(.95,1.05),5200*(1-far*.55),(.3+far*.6)*REVMUL,far*.12);return}
- playS(n,vol*(key==='enemy'?.85:.95),pan,rnd(.96,1.04),far>.15?7000*(1-far*.6):0,(.12+far*.6)*REVMUL,far*.1);
- if(key!=='enemy'){const t=AC.currentTime,o=outNode(.5,pan);osc(o,t,'sine',GSND[key].th,26,.18,.9,true)}}catch(e){}};
+ playS(n,vol*(key==='enemy'?.85:.95),pan,rnd(.96,1.04)*(key==='enemy'?1:(window.GSR_||1)),far>.15?7000*(1-far*.6):0,(.12+far*.6)*REVMUL,far*.1);
+ if(key!=='enemy'){const t=AC.currentTime,o=outNode(.5,pan);osc(o,t,'sine',GSND[key].th,26,.18,.9,true);nz(o,t+.004,'bandpass',2700,2.2,.032,.5);nz(o,t+.03,'bandpass',1500,1.6,.05,.22)}}catch(e){}};
 mech=function(kind,delay){const pis=typeof P!=='undefined'&&P.guns&&P.guns[P.cur]&&P.guns[P.cur].def.model==='pistol';
  const map={magout:pis?['m_pmagout',0]:['m_magout',.02],magin:pis?['m_pmagin',0]:['m_magin',.4],bolt:['m_bolt',.12],slide:['m_slide',.05],shell:['m_shell',0],pump:['m_pump',.02]}[kind];
  if(map&&SB[map[0]]&&playS(map[0],.75,.2,rnd(.97,1.03),0,.08*REVMUL,delay||0,map[1]))return;synthMech(kind,delay)};
@@ -6839,7 +6837,7 @@ function update(dt){
  updWP(dt);updLootMarks(dt);
  EX.forEach(e=>{if(!e.open&&elapsed>=e.openAt){e.open=true;toast(e.name+'已開放');tone(660,.3,'sine',.1);tone(990,.4,'sine',.08,.15)}const c=e.open&&e.ready!==false?0x57d38c:e.cond?0x9c6a2a:0xff4d4d;e.mat.uniforms.c.value.setHex(c);e.mat.uniforms.t.value=elapsed;e.ring.material.color.setHex(c)});
  const gn=GN_(),w=gn.def;
- if(P.dead){P.deadT+=dt;const k=Math.min(1,P.deadT);P.eye=lerp(P.eye,.35,dt*4);cam.position.set(P.pos.x,P.y+P.eye,P.pos.z);cam.rotation.set(P.pitch,P.yaw,k*.9);VM.root.visible=false;$('scope').style.opacity=0;
+ if(P.dead){P.deadT+=dt;const k=Math.min(1,P.deadT);P.eye=lerp(P.eye,.35,dt*4);cam.position.set(P.pos.x,P.y+P.eye,P.pos.z);cam.rotation.set(P.pitch,P.yaw,k*.9);VM.root.visible=false;$('scope').style.opacity=0;if(typeof OV!=='undefined'&&OV.m&&OV.op){OV.op=0;OV.m.style.opacity=OV.r.style.opacity=0}
   $('vig').style.opacity=.6+k*.4;EN.forEach(e=>eUpdate(e,dt));updTracers(dt);if(P.deadT>1.8)endRaid(false,'陣亡');return}
  // 移動
  let fw=0,st=0;if(kd('fwd')||keys.arrowup)fw+=1;if(kd('back')||keys.arrowdown)fw-=1;if(kd('right')||keys.arrowright)st+=1;if(kd('left')||keys.arrowleft)st-=1;if(fw<=0)sprTog=false;
@@ -6854,7 +6852,7 @@ function update(dt){
  const hs=Math.hypot(P.vel.x,P.vel.z);if(P.ground&&hs>.5){P.bob+=dt*hs*1.9;P.stepD+=hs*dt;if(P.stepD>(P.sprint?2.1:1.7)){P.stepD=0;sfx.step(P.crouch?.06:.14)}if(P.sprint&&hs>5.5)alertNearFoot()}
  // ADS / 後座 / 屏息
  P.adsT=clamp(P.adsT+(P.ads?dt*(w.scope?5:7)*w.adsSpd:-dt*8),0,1);const adsE=ease(P.adsT);
- P.fovKick*=Math.exp(-dt*12);BASEV=clamp(2*Math.atan(Math.tan((S.set.hfov||90)*Math.PI/360)/Math.max(cam.aspect,.5))*180/Math.PI,45,75);const fov=lerp(BASEV,w.ads*BASEV/75,adsE)+P.fovKick*(1-adsE*.6);if(Math.abs(cam.fov-fov)>.03){cam.fov=fov;cam.updateProjectionMatrix()}
+ P.fovKick*=Math.exp(-dt*12);BASEV=clamp(2*Math.atan(Math.tan((S.set.hfov||90)*Math.PI/360)/Math.max(cam.aspect,.5))*180/Math.PI,45,75);const fov=(typeof adsFov==='function'&&VM.adsMag?adsFov(BASEV,adsE):lerp(BASEV,w.ads*BASEV/75,adsE))+P.fovKick*(1-adsE*.6);if(Math.abs(cam.fov-fov)>.03){cam.fov=fov;cam.updateProjectionMatrix()}
  P.lastFire+=dt;if(P.lastFire>.12&&P.pool>0){const r=Math.min(P.pool,(P.pool*8+.015)*dt);P.pitch-=r*.72;P.pool-=r}if(P.lastFire>.3)P.shots=0;
  P.camKickV+=-P.camKick*260*dt;P.camKickV*=Math.exp(-22*dt);P.camKick+=P.camKickV*dt;
  P.shake=Math.max(0,P.shake-dt*3);const shk=P.shake*P.shake*.02;
@@ -6866,7 +6864,9 @@ function update(dt){
  const leanAllowed=!P.sprint&&P.ground;let lt=leanAllowed?P.leanT:0;P.lean=lerp(P.lean,lt,Math.min(1,dt*9));
  const rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);let lo=P.lean*.42;const ey=P.y+P.eye;if(Math.abs(lo)>.01&&!leanFree(P.pos.x+rx*lo*1.25,ey,P.pos.z+rz*lo*1.25)){P.lean*=.8;lo=P.lean*.42}
  const bobA=P.ground?(P.sprint?.05:P.ads?.006:.028)*Math.min(1,hs/4):0;
- cam.position.set(P.pos.x+rx*lo+(Math.random()-.5)*shk,ey-Math.abs(lo)*.12+Math.sin(P.bob*2)*bobA*.6+(Math.random()-.5)*shk,P.pos.z+rz*lo);P.eyePos.copy(cam.position);
+ // 後座：每發的鏡頭上跳在約 60ms 內平順推上去（不再一幀瞬移），手感更紮實也更好壓
+ if(P.rcP||P.rcY){const k=1-Math.exp(-dt*40),a=P.rcP*k,b=P.rcY*k;P.pitch=clamp(P.pitch+a,-1.45,1.45);P.yaw-=b;P.rcP-=a;P.rcY-=b;if(Math.abs(P.rcP)<1e-5&&Math.abs(P.rcY)<1e-5)P.rcP=P.rcY=0}
+ cam.position.set(P.pos.x+rx*lo+Math.sin(elapsed*91)*shk*.5,ey-Math.abs(lo)*.12+Math.sin(P.bob*2)*bobA*.6+Math.sin(elapsed*77+1.3)*shk*.5,P.pos.z+rz*lo);P.eyePos.copy(cam.position);
  P.rollK=(P.rollK||0)*Math.exp(-dt*14);cam.rotation.set(P.pitch+P.camKick*.5+swP,P.yaw+swY,-P.lean*.16+Math.sin(P.bob)*bobA*.25+SPR.r.z*.04+P.rollK);
  sky.position.copy(cam.position);MTN.forEach(m=>m.position.set(cam.position.x,0,cam.position.z));
  cullT-=dt;const slow=cullT<=0;if(slow){cullT=.25;crates.forEach(c=>{if(c.g)c.g.visible=Math.hypot(c.x-P.pos.x,c.z-P.pos.z)<62})}cullEnemies(slow);
@@ -6891,11 +6891,13 @@ function update(dt){
   if(t>.15&&t<.4)magOff=-ease((t-.15)/.25)*.28;else if(t>=.4&&t<.62)magOff=-.14*(1-ease((t-.4)/.22));lhW=t>.25&&t<.7?Math.sin((t-.25)/.45*Math.PI):0}
  const swi=P.sw>0?Math.sin(Math.PI*P.sw/.5):0,ads=adsE*(1-rl);
  const ad=actDown,ip=insp||{ry:0,rz:0,x:0,y:0,rx:0};
+ // 開鏡過渡：槍先微微側傾、下沉再貼上臉（收鏡反向）
+ const tin=Math.sin(Math.PI*adsE)*(1-rl)*(P.ads?1:-.6);
  VM.root.position.set(ip.x+lerp(HIP.x,0,ads)+clamp(-P.swX,-.03,.03)*(1-ads*.8)+Math.sin(P.bob)*bobA*.5-sp*.06+SPR.p.x,
   lerp(HIP.y,-VM.sightY*.88,ads)+clamp(P.swY,-.03,.03)*(1-ads*.8)-Math.abs(Math.cos(P.bob))*bobA*.4-rl*.035-swi*.28-sp*.05+Math.sin(elapsed*1.6)*.0025*(1-ads)+SPR.p.y,
-  lerp(HIP.z,VM.adsZ*.88,ads)+SPR.p.z);VM.root.position.y+=ip.y-ad*.4;
- VM.root.rotation.set(ip.rx-ad*.9+SPR.r.x+rl*.18-sp*.35,lerp(.17,0,ads)+sp*.75+SPR.r.y-clamp(lookDX*.5,-.08,.08)*(1-ads*.7),rl*.55+sp*.3+SPR.r.z+st*.04*(1-ads)+P.lean*.12*(1-ads)+ip.rz);VM.root.rotation.y+=ip.ry;
- if(VM.gun)VM.gun.scale.x=lerp(1,1.85,ads);if(VM.optRing){const sv=ads>.5;VM.optBody.forEach(m=>m.visible=!sv);VM.optRing.visible=sv}if(VM.adsPlate)VM.adsPlate.visible=ads>.55; if(VM.stock)VM.stock.visible=adsE<.45;VMCLIP.constant=(VM.clipZ!=null&&ads>.6&&!rl)?(VM.root.position.z+VM.clipZ*.88):10;
+  lerp(HIP.z,-(VM.eyeZ||0)*.88,ads)+SPR.p.z*(1-ads*.72));VM.root.position.y+=ip.y-ad*.4-Math.abs(tin)*.014;
+ VM.root.rotation.set(ip.rx-ad*.9+SPR.r.x+rl*.18-sp*.35,lerp(.17,0,ads)+sp*.75+SPR.r.y-clamp(lookDX*.5,-.08,.08)*(1-ads*.7),rl*.55+sp*.3+SPR.r.z+st*.04*(1-ads)+P.lean*.12*(1-ads)+ip.rz+tin*.1);VM.root.rotation.y+=ip.ry;
+  if(VM.stock)VM.stock.visible=adsE<.45;VMCLIP.constant=(VM.clipZ!=null&&ads>.6&&!rl)?(VM.root.position.z+VM.clipZ*.88):10;
  if(VM.mag){if(VM.magZ0===undefined||VM.magG!==VM.gun){VM.magZ0=VM.mag.position.z;VM.magG=VM.gun}VM.mag.position.y=VM.magY+magOff;VM.mag.rotation.x=magOff*1.4;VM.mag.position.z=VM.magZ0+magOff*.18;VM.mag.visible=magOff>-.2}
  if(VM.lh&&VM.lhBase){const b=VM.lhBase;const tgt=VM.pump?[b[0],b[1]-.03,b[2]+.06]:VM.mag?[VM.mag.position.x-.02,VM.magY-.08,VM.mag.position.z+.02]:b;VM.lh.position.set(lerp(b[0],tgt[0],lhW),lerp(b[1],tgt[1],lhW),lerp(b[2],tgt[2],lhW))}
  VM.slideKick=Math.max(0,(VM.slideKick||0)-dt*22);VM.boltKick=Math.max(0,(VM.boltKick||0)-dt*20);
@@ -6903,7 +6905,7 @@ function update(dt){
  VM.boltCyc=Math.max(0,(VM.boltCyc||0)-dt*2.6);const bh=P.relE&&P.rel>0?(t=>t>.74&&t<.84?1:0)(1-P.rel/P.relDur):0;VM.boltHold=lerp(VM.boltHold||0,bh,Math.min(1,dt*(bh?14:30)));
  if(VM.bolt)VM.bolt.position.z=VM.boltZ+Math.max(VM.boltKick*.03,VM.boltHold*.055,Math.sin(Math.min(1,VM.boltCyc)*Math.PI)*.06);
  if(VM.pump){VM.pumpT=Math.max(0,(VM.pumpT||0)-dt);const pk=VM.pumpT>0?Math.sin(Math.PI*(1-VM.pumpT/.5)):0;VM.pump.position.z=VM.pumpZ+pk*.07;if(VM.lh)VM.lh.position.z+=pk*.07}
- const scoped=scopedNow&&!rl;$('scope').style.opacity=scoped?1:0;VM.root.visible=!scoped;if(scoped)HANDS.visible=false;$('brB').classList.toggle('hidden',!scoped);$('breath').style.opacity=scoped?1:0;$('breath').firstChild.style.width=P.breath*100+'%';$('breath').classList.toggle('low',P.winded>0);
+ const scoped=scopedNow&&!rl,ovHide=typeof sightFrame==='function'?sightFrame(dt,ads,adsE,rl):scoped;VM.root.visible=!ovHide;if(ovHide)HANDS.visible=false;$('brB').classList.toggle('hidden',!scoped);$('breath').style.opacity=scoped?1:0;$('breath').firstChild.style.width=P.breath*100+'%';$('breath').classList.toggle('low',P.winded>0);
  updShells(dt);
  // 敵人 / 特效
  for(const e of EN){const d=Math.abs(e.g.position.x-P.pos.x)+Math.abs(e.g.position.z-P.pos.z);if((d<90&&(!e.bot||d<40||e.bot.mode==='fight'||e.bot.tgt))||e.dead||e.st==='combat'||e.st==='chase'){if(e._acc){eUpdate(e,dt+e._acc);e._acc=0}else eUpdate(e,dt)}else{e._acc=(e._acc||0)+dt;if(e._acc>=(e.bot&&d<90?.05:.2)){eUpdate(e,Math.min(e._acc,.25));e._acc=0}}}
@@ -7507,6 +7509,161 @@ function warmShaders(){try{
   box.textContent=`FPS ${(1000/avg).toFixed(0)}  平均 ${avg.toFixed(1)}ms  最差1% ${p99.toFixed(0)}ms\n解析度 ${R.domElement.width}x${R.domElement.height}  DPR ${R.getPixelRatio().toFixed(2)}  DRS ${typeof DRS!=='undefined'?(+DRS).toFixed(2):'?'}\n畫質 ${S.set&&S.set.q}  士兵模型 ${typeof SOLDIER!=='undefined'&&SOLDIER?'OK':'失敗'}  LOD ${typeof SLOD!=='undefined'&&SLOD?'OK':'無'}\nGPU ${gpu}`},500);
  if(/debug/.test(location.search+location.hash))setTimeout(show,1500);
  let taps=[];addEventListener('pointerdown',e=>{if(e.clientX>90||e.clientY>70){taps=[];return}const n=performance.now();taps=taps.filter(t=>n-t<2000);taps.push(n);if(taps.length>=5){taps=[];on?hide():show()}},true)})();
+</script>
+<script>// ================= 瞄具系統（M5.0）=================
+(()=>{
+// 每把槍的機瞄與每種瞄具都是資料：換新槍模時只要確定 buildVM 傳進來的 rail（導軌頂高度）、oz（瞄具座位置）、mz（槍口位置）正確，
+// 機瞄與光學瞄具就會自動對齊到畫面正中央。槍模若自帶機瞄，在 SIGHTS 設 ironBuiltIn:true 並給 sightY / rearZ（槍模座標）。
+// iron：ar＝折疊覘孔（AR 類） ak＝U 型缺口照門＋護圈準星 smg＝覘孔＋護圈準星 pistol＝三點式 bead＝霰彈準星珠 ghost＝鬼環覘孔 none＝無
+// rz / fz：照門 / 準星的 z（函式，參數 o={mz,oz,rail}）；mag：機瞄開鏡放大倍率；eye：開鏡時眼睛到照門的距離
+const IRONS={
+ ar:   {rz:o=>o.oz+.11, fz:o=>o.mz*.66, eye:.085},
+ ak:   {rz:o=>o.mz*.3,  fz:o=>o.mz*.93, eye:.14},
+ smg:  {rz:o=>.0,       fz:o=>o.mz*.86, eye:.075},
+ pistol:{rz:o=>.026,    fz:o=>-.14,     eye:.22},
+ bead: {rz:o=>.04,      fz:o=>o.mz+.025,eye:.1},
+ ghost:{rz:o=>.0,       fz:o=>o.mz+.05, eye:.085}};
+const SIGHTS={
+ ar:{iron:'ar',mag:1.4}, br17:{iron:'ar',mag:1.4}, l46:{iron:'ar',mag:1.35}, k74:{iron:'ak',mag:1.35},
+ smg:{iron:'smg',mag:1.3}, vk9:{iron:'smg',mag:1.3}, p9:{iron:'pistol',mag:1.2}, r50:{iron:'pistol',mag:1.2},
+ sg:{iron:'bead',mag:1.15}, sa12:{iron:'ghost',mag:1.2}, dmr:{iron:'ar',mag:1.4}, s98:{iron:'none',mag:1.4}};
+// 光學瞄具：mag＝放大倍率，eye＝開鏡時眼睛到目鏡的距離，ret＝鏡內反射準心（紅點／全息），ov＝高倍鏡全畫面鏡框（鏡框半徑 lens＝畫面高度的比例）
+const OPTICS={rd:{mag:1.45,eye:.1,ret:'dot'},holo:{mag:1.4,eye:.11,ret:'holo'},
+ x2:{mag:2,eye:.075,ov:'x2',lens:.4},x3:{mag:3,eye:.075,ov:'x3',lens:.42},x4:{mag:4,eye:.07,ov:'x4',lens:.45},x6:{mag:6,eye:.07,ov:'x6',lens:.46}};
+const SM={blk:stdM(0x16171a,.5,.55,{envMapIntensity:.9}),blk2:new THREE.MeshStandardMaterial({color:0x16171a,roughness:.55,metalness:.5,side:THREE.DoubleSide}),
+ wht:new THREE.MeshBasicMaterial({color:0xf4f1e4}),trit:new THREE.MeshBasicMaterial({color:0x8dff6e}),bead:stdM(0xd9b45a,.25,.95,{envMapIntensity:1.4}),
+ coat:new THREE.MeshStandardMaterial({color:0x2c3a52,roughness:.03,metalness:1,transparent:true,opacity:.14,envMapIntensity:2.2,depthWrite:false}),
+ holoG:new THREE.MeshStandardMaterial({color:0x3a4a40,roughness:.03,metalness:1,transparent:true,opacity:.18,envMapIntensity:2,depthWrite:false}),
+ lensD:new THREE.MeshStandardMaterial({color:0x0c1a22,roughness:.02,metalness:.95,transparent:true,opacity:.82,envMapIntensity:2.4})};
+const SGEO={tor:{},tube:new THREE.CylinderGeometry(1,1,1,28,1,true),cyl:new THREE.CylinderGeometry(1,1,1,24),disc:new THREE.CircleGeometry(1,28),sph:new THREE.SphereGeometry(1,12,8)};
+function sTor(r,t){const k=r+'_'+t;return SGEO.tor[k]||(SGEO.tor[k]=new THREE.TorusGeometry(r,t,8,28))}
+function sm(par,geo,mat,sx,sy,sz,x,y,z,rx,ry,rz){const m=new THREE.Mesh(geo,mat);m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);m.userData.sight=1;par.add(m);return m}
+const sb=(p,mat,sx,sy,sz,x,y,z,rx)=>sm(p,G,mat,sx,sy,sz,x,y,z,rx);
+const sring=(p,mat,r,t,y,z)=>sm(p,sTor(r,t),mat,1,1,1,0,y,z);
+const stube=(p,mat,r,len,y,z)=>sm(p,SGEO.tube,mat,r,len,r,0,y,z,Math.PI/2);
+const scyl=(p,mat,r,len,x,y,z,rx,rz)=>sm(p,SGEO.cyl,mat,r,len,r,x,y,z,rx===undefined?Math.PI/2:rx,0,rz||0);
+const sdisc=(p,mat,r,y,z)=>sm(p,SGEO.disc,mat,r,r,1,0,y,z);
+// 量測槍身在某個 z 位置的頂端高度（不論槍身是方塊、照片擠出或外部 3D 槍模都適用）
+function vmTopY(g,z,dz,skip){return vmTopR(g,z-dz,z+dz,skip)}
+// 以三角形的邊做切割量測（長而平的槍身頂面只有兩端有頂點，單看頂點會量錯）
+function vmTopR(g,z0,z1,skip,xw){g.updateMatrixWorld(true);const gi=new THREE.Matrix4().copy(g.matrixWorld).invert(),mw=new THREE.Matrix4();let best=-1;xw=xw||.04;const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
+ const edge=(p,q)=>{let pz=p.z,qz=q.z;if((pz<z0&&qz<z0)||(pz>z1&&qz>z1))return;const L=(z)=>{const t=qz===pz?0:(z-pz)/(qz-pz);return [p.x+(q.x-p.x)*t,p.y+(q.y-p.y)*t]};
+  const pts=[];if(pz>=z0&&pz<=z1)pts.push([p.x,p.y]);if(qz>=z0&&qz<=z1)pts.push([q.x,q.y]);[z0,z1].forEach(z=>{if((pz-z)*(qz-z)<0)pts.push(L(z))});
+  for(const [x,y] of pts)if(Math.abs(x)<xw&&y>best)best=y};
+ g.traverse(m=>{if(!m.isMesh||!m.geometry||!m.geometry.attributes.position||m.userData.sight)return;for(let o=m;o&&o!==g;o=o.parent)if(!o.visible||(skip&&o===skip))return;
+  mw.multiplyMatrices(gi,m.matrixWorld);const P=m.geometry.attributes.position,ix=m.geometry.index,n=ix?ix.count:P.count,id=k=>ix?ix.getX(k):k;
+  for(let k=0;k+2<n;k+=3){a.fromBufferAttribute(P,id(k)).applyMatrix4(mw);b.fromBufferAttribute(P,id(k+1)).applyMatrix4(mw);c.fromBufferAttribute(P,id(k+2)).applyMatrix4(mw);
+   const mn=Math.min(a.z,b.z,c.z),mx=Math.max(a.z,b.z,c.z);if(mx<z0||mn>z1)continue;edge(a,b);edge(b,c);edge(c,a)}});return best}
+// ---- 機瞄 ----（A＝瞄準線高度，回傳照門 z）
+const IRONB={
+ ar(R,A,rz,yR,fz,yF){const m=SM.blk;sb(R,m,.028,.009,.034,0,yR+.0045,rz);const eh=A+.003-yR;sb(R,m,.0026,eh,.016,-.0108,yR+eh/2,rz);sb(R,m,.0026,eh,.016,.0108,yR+eh/2,rz);
+  sb(R,m,.008,Math.max(.002,A-.0066-yR),.01,0,(A-.0066+yR)/2,rz);sring(R,m,.0064,.0019,A,rz);sb(R,m,.0042,.004,.008,.0158,yR+.012,rz);
+  const tb=A-.0135,th=Math.max(.004,tb-yF);sb(R,m,.012,th,.02,0,tb-th/2,fz);const wb=tb-.004,wh=A+.0075-wb;sb(R,m,.0032,wh,.013,-.0092,wb+wh/2,fz);sb(R,m,.0032,wh,.013,.0092,wb+wh/2,fz);
+  sb(R,m,.0216,.0045,.013,0,tb,fz);sb(R,m,.0028,.0135,.0036,0,A-.00675,fz);return rz},
+ ak(R,A,rz,yR,fz,yF){const m=SM.blk;const lb=A-.0062,lh=Math.max(.003,lb-yR);sb(R,m,.032,lh,.012,0,yR+lh/2,rz);sb(R,m,.034,.006,.06,0,yR+.003,rz+.028);
+  sb(R,m,.0128,.0062,.012,-.00865,A-.0031,rz);sb(R,m,.0128,.0062,.012,.00865,A-.0031,rz);
+  const tb=A-.012,th=Math.max(.004,tb-yF);sb(R,m,.011,th,.018,0,tb-th/2,fz);sm(R,sTor(.0092,.0017),m,1,1,1,0,A-.0025,fz);sb(R,m,.003,.012,.0035,0,A-.006,fz);return rz},
+ smg(R,A,rz,yR,fz,yF){const m=SM.blk;sb(R,m,.03,.01,.03,0,yR+.005,rz);const eh=A+.002-yR;sb(R,m,.003,eh,.018,-.0115,yR+eh/2,rz);sb(R,m,.003,eh,.018,.0115,yR+eh/2,rz);
+  sb(R,m,.009,Math.max(.002,A-.0062-yR),.012,0,(A-.0062+yR)/2,rz);sring(R,m,.006,.0022,A,rz);
+  const tb=A-.011,th=Math.max(.004,tb-yF);sb(R,m,.012,th,.018,0,tb-th/2,fz);sring(R,m,.0088,.0015,A-.0018,fz);sb(R,m,.0028,.0115,.0035,0,A-.00575,fz);return rz},
+ pistol(R,A,rz,yR,fz,yF){const m=SM.blk;const nb=A-.0052,bh=Math.max(.002,nb-yR);sb(R,m,.026,bh,.009,0,yR+bh/2,rz);
+  sb(R,m,.0094,.0052,.009,-.0072,A-.0026,rz);sb(R,m,.0094,.0052,.009,.0072,A-.0026,rz);sb(R,SM.trit,.0022,.0022,.001,-.0072,A-.0027,rz+.0046);sb(R,SM.trit,.0022,.0022,.001,.0072,A-.0027,rz+.0046);
+  const ph=Math.max(.003,A-yF);sb(R,m,.0034,ph,.007,0,A-ph/2,fz);sb(R,SM.trit,.0024,.0024,.001,0,A-.0023,fz+.0036);return rz},
+ bead(R,A,rz,yR,fz,yF){const yr=A-.0045;sb(R,SM.blk,.008,.0024,Math.abs(rz-fz),0,yr,(rz+fz)/2);sm(R,SGEO.sph,SM.bead,.0029,.0029,.0029,0,A,fz);sm(R,SGEO.sph,SM.wht,.0016,.0016,.0016,0,A-.0012,(rz+fz)*.5);
+  const sh=Math.max(.002,yr-yF);sb(R,SM.blk,.006,sh,.01,0,yr-sh/2,fz);return rz},
+ ghost(R,A,rz,yR,fz,yF){const m=SM.blk;sb(R,m,.03,.01,.03,0,yR+.005,rz);const eh=A+.012-yR;sb(R,m,.0045,eh,.024,-.015,yR+eh/2,rz);sb(R,m,.0045,eh,.024,.015,yR+eh/2,rz);
+  sb(R,m,.01,Math.max(.002,A-.0098-yR),.012,0,(A-.0098+yR)/2,rz);sring(R,m,.0098,.0036,A,rz);
+  const tb=A-.0135,th=Math.max(.004,tb-yF);sb(R,m,.012,th,.02,0,tb-th/2,fz);const wb=tb-.004,wh=A+.0075-wb;sb(R,m,.0032,wh,.013,-.0092,wb+wh/2,fz);sb(R,m,.0032,wh,.013,.0092,wb+wh/2,fz);
+  sb(R,m,.0216,.0045,.013,0,tb,fz);sb(R,m,.003,.0135,.0036,0,A-.00675,fz);sb(R,SM.wht,.0026,.0026,.001,0,A-.0025,fz+.0019);return rz}};
+// ---- 光學瞄具 ----（y＝導軌頂，z＝瞄具中心；回傳 {A 光軸高度, rear 目鏡 z, front 物鏡 z}）
+const OPTB={
+ rd(R,y,z,pis){const m=SM.blk;if(pis){// 手槍用開放式小紅點
+   sb(R,m,.026,.006,.034,0,y+.003,z);sb(R,m,.026,.004,.01,0,y+.008,z+.012);const A=y+.017;sb(R,m,.004,.024,.008,-.0125,y+.014,z-.012);sb(R,m,.004,.024,.008,.0125,y+.014,z-.012);sb(R,m,.029,.004,.008,0,y+.027,z-.012);
+   sm(R,new THREE.PlaneGeometry(1,1),SM.coat,.021,.017,1,0,A,z-.012);return {A,rear:z+.017,front:z-.016}}
+  sb(R,m,.026,.01,.044,0,y+.005,z);sb(R,m,.016,.012,.03,0,y+.016,z);const A=y+.036,L=.062;stube(R,SM.blk2,.0168,L,A,z);sring(R,m,.0168,.0022,A,z-L/2);sring(R,m,.0168,.002,A,z+L/2);
+  sdisc(R,SM.coat,.0162,A,z-L/2+.004);scyl(R,m,.0065,.012,0,A+.0195,z,0);scyl(R,m,.0065,.012,.0195,A,z,0,Math.PI/2);sb(R,m,.004,.004,.016,0,A+.0262,z);return {A,rear:z+L/2,front:z-L/2}},
+ holo(R,y,z){const m=SM.blk;sb(R,m,.03,.012,.08,0,y+.006,z);sb(R,m,.026,.014,.05,0,y+.019,z+.012);const A=y+.04;
+  sb(R,m,.0042,.04,.07,-.0205,A-.002,z);sb(R,m,.0042,.04,.07,.0205,A-.002,z);sb(R,m,.045,.0042,.07,0,A+.0198,z);sb(R,m,.045,.004,.012,0,A-.018,z-.03);
+  sm(R,new THREE.PlaneGeometry(1,1),SM.holoG,.037,.034,1,0,A,z-.033);sm(R,new THREE.PlaneGeometry(1,1),SM.holoG,.037,.034,1,0,A,z+.033);return {A,rear:z+.035,front:z-.035}},
+ x2(R,y,z){const m=SM.blk;sb(R,m,.026,.012,.06,0,y+.006,z);sb(R,m,.016,.012,.04,0,y+.016,z);const A=y+.038;stube(R,SM.blk2,.018,.1,A,z);sring(R,m,.0195,.003,A,z+.05);sring(R,m,.022,.004,A,z-.05);
+  stube(R,SM.blk2,.022,.02,A,z-.06);sdisc(R,SM.lensD,.021,A,z-.068);scyl(R,m,.008,.014,0,A+.022,z,0);return {A,rear:z+.052,front:z-.07}},
+ x3(R,y,z){const m=SM.blk;sb(R,m,.03,.012,.07,0,y+.006,z);const A=y+.036;sb(R,m,.038,.036,.085,0,A,z);sb(R,m,.034,.032,.026,0,A,z-.056);stube(R,SM.blk2,.0155,.026,A,z+.055);sring(R,m,.0155,.003,A,z+.068);
+  sdisc(R,SM.lensD,.0145,A,z-.07);sb(R,m,.012,.012,.02,0,A+.024,z);sb(R,SM.trit,.004,.003,.03,0,A+.0195,z-.01);return {A,rear:z+.068,front:z-.07}},
+ x4(R,y,z){const m=SM.blk;[-.05,.05].forEach(d=>{sb(R,m,.014,.032,.02,0,y+.016,z+d);sring(R,m,.0205,.004,y+.04,z+d)});const A=y+.04;stube(R,SM.blk2,.018,.2,A,z);stube(R,SM.blk2,.027,.06,A,z-.12);sring(R,m,.027,.003,A,z-.15);
+  stube(R,SM.blk2,.022,.04,A,z+.11);sring(R,m,.022,.003,A,z+.13);sdisc(R,SM.lensD,.025,A,z-.148);scyl(R,m,.008,.016,0,A+.024,z,0);scyl(R,m,.008,.016,.024,A,z,0,Math.PI/2);return {A,rear:z+.13,front:z-.15}},
+ x6(R,y,z){const m=SM.blk;[-.06,.06].forEach(d=>{sb(R,m,.014,.034,.02,0,y+.017,z+d);sring(R,m,.0225,.004,y+.043,z+d)});const A=y+.043;stube(R,SM.blk2,.02,.26,A,z);stube(R,SM.blk2,.032,.08,A,z-.16);sring(R,m,.032,.003,A,z-.2);
+  stube(R,SM.blk2,.024,.05,A,z+.14);sring(R,m,.024,.003,A,z+.165);sdisc(R,SM.lensD,.03,A,z-.198);scyl(R,m,.009,.02,0,A+.027,z,0);scyl(R,m,.009,.02,.027,A,z,0,Math.PI/2);scyl(R,m,.006,.014,-.025,A,z+.02,0,Math.PI/2);return {A,rear:z+.165,front:z-.2}}};
+// ---- 鏡內反射準心（紅點 / 全息），像真的一樣投影在無限遠：準心永遠沿著瞄具光軸 ----
+function retTex(kind){const s=256,c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d'),h=s/2;
+ if(kind==='dot'){let g=x.createRadialGradient(h,h,0,h,h,h);g.addColorStop(0,'rgba(255,240,230,1)');g.addColorStop(.1,'rgba(255,60,40,1)');g.addColorStop(.17,'rgba(255,40,25,.45)');g.addColorStop(.45,'rgba(255,30,20,.06)');g.addColorStop(1,'rgba(255,30,20,0)');x.fillStyle=g;x.fillRect(0,0,s,s)}
+ else{x.shadowColor='rgba(255,40,30,.9)';x.shadowBlur=6;x.strokeStyle='rgba(255,70,50,1)';x.lineWidth=7;x.beginPath();x.arc(h,h,h*.78,0,7);x.stroke();
+  x.lineWidth=7;[[0,-1],[0,1],[-1,0],[1,0]].forEach(([a,b])=>{x.beginPath();x.moveTo(h+a*h*.78,h+b*h*.78);x.lineTo(h+a*h*.94,h+b*h*.94);x.stroke()});
+  x.fillStyle='rgba(255,235,225,1)';x.beginPath();x.arc(h,h,5,0,7);x.fill()}
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+const RETS={};function retSprite(kind){if(!RETS[kind]){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:retTex(kind),blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,transparent:true}));sp.renderOrder=6;sp.userData.sight=1;RETS[kind]=sp}return RETS[kind]}
+// ---- 主函式：buildVM 在槍身建好之後呼叫 ----
+function mountSights(g,it,md,o){const d=DEF[it.k].g,cfg=Object.assign({},SIGHTS[it.k]||{iron:{rifle:'ar',smg:'smg',pistol:'pistol',shotgun:'bead',dmr:'ar'}[md]||'ar',mag:1.3}),att=it.att||{};
+ const opt=att.optic?att.optic.k:(d.scope||md==='dmr')?'x4':null,pis=md==='pistol';let R=new THREE.Group();R.userData.sight=1;
+ if(pis&&VM.slide){const s=VM.slide;R.scale.set(1/s.scale.x,1/s.scale.y,1/s.scale.z);R.position.set(-s.position.x/s.scale.x,-s.position.y/s.scale.y,-s.position.z/s.scale.z);s.add(R)}else g.add(R);
+ const top=(z,dz)=>vmTopY(g,z,dz||.02,VM.mag);
+ const r={optic:opt,mag:cfg.mag||1.3,ret:null,ov:null,lens:.4};
+ if(opt&&OPTB[opt]){const O=OPTICS[opt],oz=o.oz,tY=top(oz,.03),y0=tY>-.5?tY:o.rail;
+  const q=OPTB[opt](R,y0,oz,pis);r.A=q.A;r.eyeZ=q.rear+(pis?.3:O.eye);r.mag=O.mag;r.ov=O.ov||null;r.lens=O.lens||.4;
+  if(!pis&&!['rifle','smg','dmr'].includes(md))sb(R,SM.blk,.03,.012,.1,0,o.rail-.004,oz);
+  if(O.ret){const sp=retSprite(O.ret),zr=q.front-1.2,dist=(r.eyeZ-zr),f=O.ret==='dot'?.016/.17:.13/.94;sp.scale.setScalar(f*2*dist*.5317);sp.position.set(0,r.A,zr);R.add(sp);r.ret=sp}
+  // 光學瞄具時保留折疊機瞄（倒下的照門），不畫在光軸上
+ }else{const I=IRONS[cfg.iron];
+  if(cfg.ironBuiltIn){r.A=cfg.sightY;r.eyeZ=(cfg.rearZ||0)+(cfg.eye||.09)}
+  else if(I&&IRONB[cfg.iron]){const rz=I.rz(o),fz=I.fz(o);let yR=top(rz),yF=top(fz);if(yR<0)yR=o.rail;if(yF<0)yF=o.rail-.01;
+   let A;if(cfg.iron==='ar'||cfg.iron==='ghost'||cfg.iron==='smg')A=Math.max(yR+.027,yF+.018);else if(cfg.iron==='ak')A=Math.max(yR+.012,yF+.016);else if(cfg.iron==='pistol')A=Math.max(yR,yF)+.0065;else A=Math.max(yF,yR)+.0055;
+   // 瞄準線必須高過準星與眼睛之間的所有槍身（機匣、護木），不然會被擋住
+   const ap=['ar','smg','ghost'].includes(cfg.iron),clr=vmTopR(g,fz+(ap?.03:(rz-fz)*.15),rz+(cfg.eye||I.eye)-.04,VM.mag),need=clr+(cfg.iron==='pistol'||cfg.iron==='bead'||cfg.iron==='ak'?.0035:.006);if(need>A){A=need}
+   IRONB[cfg.iron](R,A,rz,yR,fz,yF);r.A=A;r.eyeZ=rz+(cfg.eye||I.eye)}
+  else{r.A=o.rail+.03;r.eyeZ=o.oz+.2}}
+ VM.sightY=r.A;VM.eyeZ=r.eyeZ;VM.optic=opt;VM.adsMag=r.mag;VM.ret=r.ret;VM.ov=r.ov;VM.lens=r.lens;VM.sightRig=R;VM.sightClip=pis?null:r.eyeZ-.03;
+ // 讓外部（換新槍模的程式）在槍模非同步載入完成後可以重新掛瞄具
+ VM.remountSights=()=>{if(VM.sightRig&&VM.sightRig.parent)VM.sightRig.parent.remove(VM.sightRig);mountSights(g,it,md,o)};return r}
+function adsFov(base,adsE){const m=1+((VM.adsMag||1.3)-1)*adsE;return 2*Math.atan(Math.tan(base*Math.PI/360)/m)*180/Math.PI}
+// ---- 高倍鏡畫面：鏡框陰影（會隨後座與晃動偏移）＋ 每種倍鏡獨立的分劃 ----
+const OV={m:null,r:null,key:'',op:0,ads:false};
+function ovInit(){if(OV.m)return;const hud=document.getElementById('hud'),sc=document.getElementById('scope');if(sc)sc.style.display='none';
+ const mk=id=>{const c=document.createElement('canvas');c.id=id;c.style.cssText='position:absolute;left:50%;top:50%;pointer-events:none;opacity:0;will-change:transform,opacity';hud.insertBefore(c,hud.children[1]||null);return c};OV.m=mk('optM');OV.r=mk('optR')}
+function ovDraw(kind,lens){ovInit();const W=innerWidth,H=innerHeight,Rl=H*lens,dp=Math.min(2,devicePixelRatio||1);
+ // 鏡框（低解析即可，柔邊）
+ const m=OV.m,mw=Math.ceil(W*1.5),mh=Math.ceil(H*1.5),k=.5;m.width=mw*k;m.height=mh*k;m.style.width=mw+'px';m.style.height=mh+'px';const x=m.getContext('2d');x.scale(k,k);
+ x.fillStyle='#050505';x.fillRect(0,0,mw,mh);x.globalCompositeOperation='destination-out';let g=x.createRadialGradient(mw/2,mh/2,Rl*.9,mw/2,mh/2,Rl*1.02);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');
+ x.fillStyle=g;x.beginPath();x.arc(mw/2,mh/2,Rl*1.03,0,7);x.fill();x.globalCompositeOperation='source-over';
+ g=x.createRadialGradient(mw/2,mh/2,Rl*.55,mw/2,mh/2,Rl);g.addColorStop(0,'rgba(10,20,30,0)');g.addColorStop(.8,'rgba(10,18,26,.16)');g.addColorStop(1,'rgba(0,0,0,.65)');x.fillStyle=g;x.beginPath();x.arc(mw/2,mh/2,Rl,0,7);x.fill();
+ // 分劃
+ const r=OV.r,S=Math.ceil(Rl*2);r.width=r.height=Math.ceil(S*dp);r.style.width=r.style.height=S+'px';const y=r.getContext('2d');y.scale(dp,dp);const c=S/2,L=Rl;y.lineCap='butt';
+ const line=(x0,y0,x1,y1,w,col)=>{y.strokeStyle=col||'#0a0a0a';y.lineWidth=w;y.beginPath();y.moveTo(c+x0,c+y0);y.lineTo(c+x1,c+y1);y.stroke()};
+ const red='rgba(255,60,40,1)',glow=f=>{y.shadowColor='rgba(255,40,20,.85)';y.shadowBlur=f};
+ if(kind==='x2'){y.strokeStyle='#0a0a0a';y.lineWidth=1.4;y.beginPath();y.arc(c,c,L*.16,0,7);y.stroke();[[0,1],[1,0],[-1,0]].forEach(([a,b])=>line(a*L*.16,b*L*.16,a*L*.98,b*L*.98,1.4));glow(6);y.fillStyle=red;y.beginPath();y.arc(c,c,2.2,0,7);y.fill()}
+ else if(kind==='x3'){line(0,L*.06,0,L*.62,1.2);[.12,.2,.28,.36,.44].forEach((t,i)=>line(-L*(.05-i*.006),L*t,L*(.05-i*.006),L*t,1.2));line(-L*.98,0,-L*.24,0,1.6);line(L*.24,0,L*.98,0,1.6);
+  glow(5);y.strokeStyle=red;y.lineWidth=2.4;y.lineJoin='miter';y.beginPath();y.moveTo(c-L*.05,c+L*.045);y.lineTo(c,c);y.lineTo(c+L*.05,c+L*.045);y.stroke()}
+ else if(kind==='x4'){line(-L,0,-L*.32,0,5);line(L*.32,0,L,0,5);line(0,L*.32,0,L,5);line(0,-L,0,-L*.32,5);line(-L*.32,0,L*.32,0,1.2);line(0,-L*.32,0,L*.32,1.2);
+  for(let i=1;i<=3;i++){const p=L*.085*i;[[p,0],[-p,0],[0,p],[0,-p]].forEach(([a,b])=>{y.fillStyle='#0a0a0a';y.beginPath();y.arc(c+a,c+b,2.1,0,7);y.fill()})}glow(5);y.fillStyle=red;y.beginPath();y.arc(c,c,1.8,0,7);y.fill()}
+ else{line(-L,0,L,0,1);line(0,-L,0,L,1);line(-L,0,-L*.55,0,4.5);line(L*.55,0,L,0,4.5);line(0,L*.55,0,L,4.5);
+  for(let i=1;i<=9;i++){const p=L*.055*i,t=i%2?4:7;line(p,-t,p,t,1);line(-p,-t,-p,t,1);if(i<=8)line(-t,p,t,p,1)}y.font='10px sans-serif';y.fillStyle='#0a0a0a';[2,4,6,8].forEach(i=>y.fillText(String(i),c+L*.055*i-3,c+18))}
+ OV.key=kind+'|'+W+'x'+H}
+// 每幀：回傳 true 代表畫面被鏡框蓋住、槍模要隱藏
+function sightFrame(dt,ads,adsE,rl){const kind=VM.ov;
+ if(P.ads!==OV.ads){OV.ads=P.ads;if(typeof adsSnd==='function')adsSnd(P.ads,!!VM.optic)}
+ if(VM.ret){const v=ads>.8&&!rl;VM.ret.visible=v;VM.ret.material.opacity=v?Math.min(1,(ads-.8)/.12):0}
+ let t=0;if(kind&&!rl){t=clamp((ads-.84)/.12,0,1)}
+ if(t>0){const W=innerWidth,H=innerHeight,key=kind+'|'+W+'x'+H;if(OV.key!==key)ovDraw(kind,VM.lens);
+  const ox=clamp(-SPR.r.y*H*1.3-SPR.p.x*H*2.5-lookDX*H*.08,-H*.12,H*.12),oy=clamp(SPR.r.x*H*1.1-SPR.p.y*H*2.5+(P.vel?Math.sin(P.bob||0)*Math.min(1,P.vel.length()/4)*H*.012:0),-H*.12,H*.12);
+  OV.m.style.transform=`translate(-50%,-50%) translate(${ox.toFixed(1)}px,${oy.toFixed(1)}px)`;OV.r.style.transform=`translate(-50%,-50%) translate(${(ox*.25).toFixed(1)}px,${(oy*.25).toFixed(1)}px)`}
+ if(Math.abs(t-OV.op)>.004||(t===0&&OV.op!==0)){OV.op=t;if(OV.m){OV.m.style.opacity=t;OV.r.style.opacity=t}}
+ return t>=.999}
+addEventListener('resize',()=>{OV.key=''});
+Object.assign(window,{SIGHTS,OPTICS,IRONS,mountSights,adsFov,sightFrame,OV,vmTopY,vmTopR});
+})();
+// ================= 射擊手感（M5.0）=================
+// 每把槍的槍聲音色（播放速率：越低越沉）
+const GSRATE={k74:.93,br17:.9,l46:.95,vk9:1.08,smg:1.03,r50:.86,p9:1.05,s98:.82,sa12:.97,dmr:.95,sg:1};
+// 開鏡 / 收鏡：衣物摩擦＋瞄具貼臉的輕響
+function adsSnd(on,opt){if(!AC)return;try{const t=AC.currentTime,o=outNode(on?.28:.2,.1);nz(o,t,'lowpass',on?1200:850,.8,on?.13:.1,.55,.02);if(on)nz(o,t+.06,'bandpass',opt?3400:2200,4,.022,.3)}catch(e){}}
 </script>
 <script>// ================= 戰場辨識度（M3.0）=================
 // 區域特色（軍事營區／工業區／住宅區／碼頭）、可破壞玻璃與木箱、室內外光差、遠景城市與煙柱、高級物資點外觀
