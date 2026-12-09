@@ -164,8 +164,8 @@ svg{display:block}
 #game{position:fixed;inset:0;pointer-events:none}
 #hud{position:absolute;inset:0;pointer-events:none;font-size:14px;text-shadow:0 1px 2px #000b}
 #hud button{pointer-events:auto}
-#mini{position:absolute;left:calc(12px + var(--sl));top:12px;width:128px;height:128px;border-radius:50%;background:#0007;border:1px solid #fff3;box-shadow:0 2px 10px #0006;pointer-events:auto;cursor:pointer}
-#miniTip{position:absolute;left:calc(12px + var(--sl));top:142px;width:128px;text-align:center;font-size:10px;color:#fffa;letter-spacing:1px}
+#mini{position:absolute;left:calc(12px + var(--sl));top:10px;width:140px;height:140px;border-radius:14px;background:#0b0d0acc;border:1px solid #ffffff2e;box-shadow:0 3px 14px #0008,inset 0 0 0 1px #0006;pointer-events:auto;cursor:pointer}
+#miniTip{position:absolute;left:calc(13px + var(--sl));top:127px;width:138px;height:22px;box-sizing:border-box;padding:0 6px 0 9px;display:flex;align-items:center;gap:6px;pointer-events:none;text-shadow:0 1px 3px #000;background:linear-gradient(0deg,#0b0d0ae0,#0b0d0a00);border-radius:0 0 13px 13px}#miniTip b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:.08em;color:#eef0e4}#miniTip span{flex:none;font-size:9px;line-height:1;padding:2px 5px;border:1px solid #ffffff40;border-radius:4px;background:#0006;color:#fffc;letter-spacing:.1em}
 #fmap{position:fixed;inset:0;z-index:45;background:rgba(8,10,8,.88);display:flex;align-items:center;justify-content:center;gap:16px;pointer-events:auto}
 #fmap.hidden{display:none}
 #fmw{position:relative;width:min(calc(100vh - 30px),calc(100vw - 40px));height:min(calc(100vh - 30px),calc(100vw - 40px));overflow:hidden;border:1px solid #fff3;border-radius:6px;box-shadow:0 8px 40px #000a;touch-action:none}#fmw #fmc{width:100%;height:100%;border:0;border-radius:0;box-shadow:none;transform-origin:0 0;touch-action:none;display:block}#fmZ{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}#fmZ button{width:44px;height:44px;border-radius:8px;border:1px solid #fff4;background:rgba(10,12,8,.78);color:#e9ecdd;font-size:20px;font-weight:700;padding:0}#fmZ button span{font-size:12px}
@@ -538,7 +538,7 @@ LP.set(6,'載入 3D 引擎中…');
  <div id="hud">
   <div id="grade"></div>
   <div id="scope"><div class="lensr"></div><i></i><b class="md md1"></b><b class="md md2"></b><b class="md md3"></b><b class="md md4"></b></div>
-  <canvas id="mini" width="256" height="256"></canvas><div id="miniTip">點擊看全圖・標記</div><div id="wpTag" class="hidden"><i></i><b>0m</b></div><div id="susI"><svg viewBox="0 0 46 20"><path d="M3 10Q23 -4 43 10Q23 24 3 10Z"/><circle cx="23" cy="10" r="4"/></svg><b></b></div>
+  <canvas id="mini" width="256" height="256"></canvas><div id="miniTip"><b id="mmReg"></b><span>全圖</span></div><div id="wpTag" class="hidden"><i></i><b>0m</b></div><div id="susI"><svg viewBox="0 0 46 20"><path d="M3 10Q23 -4 43 10Q23 24 3 10Z"/><circle cx="23" cy="10" r="4"/></svg><b></b></div>
   <div id="compass"><div id="cstrip"></div><div id="cmarks"></div><div id="cneedle"></div></div>
   <div id="timer"><div id="clock" class="num">12:00</div><div id="exinfo"></div></div>
   <button id="gearB" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button><button id="bagBtn"><svg viewBox="0 0 24 24"><path d="M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2"/></svg><div><b class="num" id="bagVal">0</b><small id="bagCnt">0/6 格</small></div></button>
@@ -6689,16 +6689,31 @@ let _hudL=0,_cwC=0;function drawHUD(){const hd=heading(),deg=((hd*180/Math.PI)+3
  // 小地圖／羅盤標記約 30 次／秒重畫（原本每幀整張地圖旋轉縮放重畫）
  const _hn=performance.now();if(_hn-_hudL<33)return;_hudL=_hn;
  let mk='';EX.forEach(e=>{const b=Math.atan2(e.x-P.pos.x,-(e.z-P.pos.z)),rel=angD(hd,b)*180/Math.PI;if(Math.abs(rel)<cw/2/PPD-10)mk+=`<div class="cm" style="left:${cw/2+rel*PPD}px;color:${e.open?'var(--go)':'var(--bad)'}"><i></i>${Math.round(Math.hypot(e.x-P.pos.x,e.z-P.pos.z))}m</div>`});if(WP){const b=Math.atan2(WP.x-P.pos.x,-(WP.z-P.pos.z)),rel=angD(hd,b)*180/Math.PI,cl=clamp(rel,-(cw/2/PPD-8),cw/2/PPD-8);mk+=`<div class="cm wpm" style="left:${cw/2+cl*PPD}px"><i></i>${Math.round(Math.hypot(WP.x-P.pos.x,WP.z-P.pos.z))}m</div>`}if(typeof vaultCompass==='function')mk+=vaultCompass(hd,cw);$('cmarks').innerHTML=mk;
- const c=mctx,k=2.6;c.clearRect(0,0,256,256);c.save();c.beginPath();c.arc(128,128,126,0,6.283);c.clip();c.fillStyle='#2c2f26';c.fillRect(0,0,256,256);
- c.translate(128,128);c.rotate(-hd);c.scale(k/MKp,k/MKp);c.drawImage(mapBase,-MX(P.pos.x),-MX(P.pos.z));c.restore();
+ // 小地圖：圓角方形、隨視角旋轉；以 256×256 為邏輯座標，實際畫布依螢幕解析度放大（手機上不糊）
+ const c=mctx,cv=c.canvas,want=Math.round((cv.clientWidth||140)*Math.min(2.5,devicePixelRatio||1));if(want>64&&cv.width!==want){cv.width=cv.height=want}
+ const u=cv.width/256,k=2.2,RR=24,EG=110;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(u,0,0,u,0,0);c.imageSmoothingEnabled=true;
+ const rr=(x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+ c.save();rr(2,2,252,252,RR);c.clip();c.fillStyle='#2a2d25';c.fillRect(0,0,256,256);
+ c.save();c.translate(128,128);c.rotate(-hd);c.scale(k/MKp,k/MKp);c.drawImage(mapBase,-MX(P.pos.x),-MX(P.pos.z));c.restore();
+ // 壓暗一點讓標記更清楚＋視野扇形
+ c.fillStyle='rgba(8,10,8,.18)';c.fillRect(0,0,256,256);
+ {const g=c.createRadialGradient(128,128,4,128,128,120);g.addColorStop(0,'rgba(255,240,200,.28)');g.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=g;c.beginPath();c.moveTo(128,128);c.arc(128,128,120,-Math.PI/2-.62,-Math.PI/2+.62);c.closePath();c.fill()}
  const toM=(x,z)=>{const dx=(x-P.pos.x)*k,dz=(z-P.pos.z)*k,cs=Math.cos(-hd),sn=Math.sin(-hd);return [128+dx*cs-dz*sn,128+dx*sn+dz*cs]};
- EN.forEach(e=>{if(e.dead||e.ping<=0)return;const [x,y]=toM(e.g.position.x,e.g.position.z);if(Math.hypot(x-128,y-128)>120)return;c.fillStyle=`rgba(255,70,60,${Math.min(1,e.ping)})`;c.beginPath();c.arc(x,y,6,0,6.283);c.fill()});
- crates.forEach(cr=>{if(cr.kind==='body'||lootSt(cr)!=='new')return;const [x,y]=toM(cr.x,cr.z);if(Math.hypot(x-128,y-128)>118)return;c.fillStyle='#f1c04a';c.strokeStyle='#0008';c.lineWidth=2;c.beginPath();c.rect(x-4,y-4,8,8);c.stroke();c.fill()});
- if(WP){if(WP.path&&WP.path.length){c.save();c.beginPath();c.arc(128,128,124,0,6.283);c.clip();c.strokeStyle='#f6d44a';c.lineWidth=4;c.setLineDash([8,6]);c.beginPath();let [x0,y0]=toM(P.pos.x,P.pos.z);c.moveTo(x0,y0);WP.path.forEach(p=>{const [x,y]=toM(p.x,p.z);c.lineTo(x,y)});c.stroke();c.restore()}
-  let [x,y]=toM(WP.x,WP.z);const d=Math.hypot(x-128,y-128);if(d>112){x=128+(x-128)/d*112;y=128+(y-128)/d*112}c.fillStyle='#f6d44a';c.strokeStyle='#000';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x-7,y-12);c.arc(x,y-14,7,Math.PI*.82,Math.PI*.18);c.closePath();c.stroke();c.fill()}
- EX.forEach(e=>{let [x,y]=toM(e.x,e.z);const d=Math.hypot(x-128,y-128);if(d>112){x=128+(x-128)/d*112;y=128+(y-128)/d*112}c.strokeStyle=e.open?'#57d38c':'#ff4d4d';c.lineWidth=4;c.beginPath();c.arc(x,y,d>112?7:4*k,0,6.283);c.stroke()});if(typeof drawVaultsMini==='function')drawVaultsMini(c,toM);
- if(window.RAID)Object.values(window.RAID.av).forEach(e=>{if(e.team!==window.RAID.team||e.dead||e.gone)return;let [x,y]=toM(e.g.position.x,e.g.position.z);const d=Math.hypot(x-128,y-128);if(d>112){x=128+(x-128)/d*112;y=128+(y-128)/d*112}c.fillStyle='#57d38c';c.strokeStyle='#000';c.lineWidth=2;c.beginPath();c.arc(x,y,5,0,6.283);c.stroke();c.fill()});
- c.fillStyle='#ff6a2b';c.beginPath();c.moveTo(128,112);c.lineTo(139,138);c.lineTo(128,132);c.lineTo(117,138);c.closePath();c.fill();c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=2;c.beginPath();c.arc(128,128,126,0,6.283);c.stroke();
+ const edge=(x,y,m)=>{const dx=x-128,dy=y-128,q=Math.max(Math.abs(dx)/m,dy>0?dy/(m-34):-dy/m);if(q<=1)return [x,y,false];return [128+dx/q,128+dy/q,true]};
+ const chev=(x,y,col)=>{const an=Math.atan2(y-128,x-128);c.save();c.translate(x,y);c.rotate(an);c.fillStyle=col;c.strokeStyle='#000c';c.lineWidth=2.5;c.beginPath();c.moveTo(8,0);c.lineTo(-5,-7);c.lineTo(-2,0);c.lineTo(-5,7);c.closePath();c.stroke();c.fill();c.restore()};
+ crates.forEach(cr=>{if(cr.kind==='body'||lootSt(cr)!=='new')return;const d=Math.hypot(cr.x-P.pos.x,cr.z-P.pos.z);if(!cr.seen&&d>22)return;const [x,y]=toM(cr.x,cr.z);if(Math.abs(x-128)>EG||Math.abs(y-128)>EG)return;c.fillStyle='#f1c04a';c.strokeStyle='#000b';c.lineWidth=2;c.beginPath();c.arc(x,y,3.6,0,6.283);c.stroke();c.fill()});
+ EN.forEach(e=>{if(e.dead||e.ping<=0)return;const [x,y]=toM(e.g.position.x,e.g.position.z);if(Math.abs(x-128)>EG||Math.abs(y-128)>EG)return;c.fillStyle=`rgba(255,70,60,${Math.min(1,e.ping)})`;c.strokeStyle=`rgba(0,0,0,${Math.min(1,e.ping)*.8})`;c.lineWidth=2;c.beginPath();c.arc(x,y,5,0,6.283);c.stroke();c.fill()});
+ if(WP&&WP.path&&WP.path.length){c.strokeStyle='#f6d44a';c.lineWidth=3;c.setLineDash([7,6]);c.beginPath();let [x0,y0]=toM(P.pos.x,P.pos.z);c.moveTo(x0,y0);WP.path.forEach(p=>{const [x,y]=toM(p.x,p.z);c.lineTo(x,y)});c.stroke();c.setLineDash([])}
+ EX.forEach(e=>{const col=e.open?'#57d38c':'#ff4d4d';let [x,y]=toM(e.x,e.z);const [ex,ey,out]=edge(x,y,EG);if(out){chev(ex,ey,col);return}c.strokeStyle='#000a';c.lineWidth=6;c.beginPath();c.arc(x,y,9,0,6.283);c.stroke();c.strokeStyle=col;c.lineWidth=3;c.stroke();c.fillStyle=col;c.beginPath();c.arc(x,y,3,0,6.283);c.fill()});
+ if(typeof drawVaultsMini==='function')drawVaultsMini(c,toM);
+ if(window.RAID)Object.values(window.RAID.av).forEach(e=>{if(e.team!==window.RAID.team||e.dead||e.gone)return;const [x,y,out]=edge(...toM(e.g.position.x,e.g.position.z),EG);c.fillStyle='#57d38c';c.strokeStyle='#000';c.lineWidth=2;c.beginPath();c.arc(x,y,out?4:5,0,6.283);c.stroke();c.fill()});
+ if(WP){const [x,y,out]=edge(...toM(WP.x,WP.z),EG-4);c.fillStyle='#f6d44a';c.strokeStyle='#000';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x-6,y-10);c.arc(x,y-12,6,Math.PI*.82,Math.PI*.18);c.closePath();c.stroke();c.fill()}
+ c.fillStyle='#fff';c.strokeStyle='#000c';c.lineWidth=3;c.beginPath();c.moveTo(128,114);c.lineTo(138,138);c.lineTo(128,132);c.lineTo(118,138);c.closePath();c.stroke();c.fillStyle='#ff6a2b';c.fill();
+ c.restore();
+ // 外框與北方標記（標記沿方框邊緣繞行）
+ c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=2;rr(2,2,252,252,RR);c.stroke();
+ {const [nx,ny]=edge(...toM(P.pos.x,P.pos.z-400),112);c.fillStyle='#0d0f0ce6';c.beginPath();c.arc(nx,ny,11,0,6.283);c.fill();c.strokeStyle='#cff33e';c.lineWidth=1.5;c.stroke();c.fillStyle='#cff33e';c.font='700 14px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('北',nx,ny+1)}
+ {const el=$('mmReg'),t=(typeof curReg!=='undefined'&&curReg)?curReg.n:'';if(el&&el.textContent!==t)el.textContent=t}
  let sus=0,comb=false;EN.forEach(e=>{if(e.dead)return;if(e.st==='combat'&&e.sees)comb=true;else if(e.sus>sus)sus=e.sus});const si=$('susI');
  if(comb){si.className='on red';si.style.setProperty('--s',1)}else if(sus>.05){si.className='on';si.style.setProperty('--s',sus.toFixed(2))}else si.className='';
  if(mapOpen&&(fmT-=1/60)<=0){fmT=.2;drawFullMap()}}
@@ -7180,8 +7195,8 @@ const vaultLeft=v=>!v.grid||v.grid.items.length>0;
 function drawVaultsFull(c,W,T){c.font=`${Math.round(W/52)}px sans-serif`;c.textAlign='center';VAULTS.forEach(v=>{const x=T(v.x),y=T(v.z),q=W/60,on=vaultLeft(v);
  c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle=on?'#e8b84a':'#77705f';c.strokeStyle='#000';c.lineWidth=2;c.fillRect(-q*.7,-q*.7,q*1.4,q*1.4);c.strokeRect(-q*.7,-q*.7,q*1.4,q*1.4);c.restore();
  c.fillStyle=on?'#f3cc6a':'#8f8a78';c.fillText('高級物資 · '+Math.round(Math.hypot(v.x-P.pos.x,v.z-P.pos.z))+'m'+(on?'':'（已搜空）'),clamp(x,W*.12,W*.88),y>W*.9?y-W/36:y+W/28)})}
-function drawVaultsMini(c,toM){VAULTS.forEach(v=>{if(!vaultLeft(v))return;let [x,y]=toM(v.x,v.z);const d=Math.hypot(x-128,y-128);if(d>112){x=128+(x-128)/d*112;y=128+(y-128)/d*112}
- c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle='#e8b84a';c.strokeStyle='#000';c.lineWidth=2;c.fillRect(-6,-6,12,12);c.strokeRect(-6,-6,12,12);c.restore()})}
+function drawVaultsMini(c,toM){VAULTS.forEach(v=>{if(!vaultLeft(v))return;let [x,y]=toM(v.x,v.z);const dx=x-128,dy=y-128,q=Math.max(Math.abs(dx)/108,dy>0?dy/74:-dy/108);if(q>1){x=128+dx/q;y=128+dy/q}
+ c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle='#e8b84a';c.strokeStyle='#000';c.lineWidth=2;c.fillRect(-4.5,-4.5,9,9);c.strokeRect(-4.5,-4.5,9,9);c.restore()})}
 function vaultCompass(hd,cw){let mk='';VAULTS.forEach(v=>{if(!vaultLeft(v))return;const b=Math.atan2(v.x-P.pos.x,-(v.z-P.pos.z)),rel=angD(hd,b)*180/Math.PI;if(Math.abs(rel)<cw/2/PPD-10)mk+=`<div class="cm" style="left:${cw/2+rel*PPD}px;color:#e8b84a"><i style="background:#e8b84a;border-radius:1px"></i>${Math.round(Math.hypot(v.x-P.pos.x,v.z-P.pos.z))}m</div>`});return mk}
 
 // ---------- 大廳：戰備頁（每日任務／成就／圖鑑／幹員） ----------
