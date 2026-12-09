@@ -1,0 +1,90 @@
+{
+"ar": {
+"x": "-z",
+"y": "+y",
+"z": "+x",
+"len": 0.88,
+"ratio": 0.6
+},
+"k74": {
+"x": "+x",
+"y": "+y",
+"z": "+z",
+"len": 0.94,
+"mag": "Magazine",
+"ratio": 0.8
+},
+"smg": {
+"x": "-x",
+"y": "+y",
+"z": "-z",
+"len": 0.68,
+"mag": "Mag_low"
+},
+"p9": {
+"x": "-x",
+"y": "+y",
+"z": "-z",
+"len": 0.194
+},
+"r50": {
+"x": "-x",
+"y": "+y",
+"z": "-z",
+"len": 0.27,
+"drop": "BulletCase|Bullet_low",
+"mag": "Magazine"
+},
+"vk9": {
+"x": "-x",
+"y": "+y",
+"z": "-z",
+"len": 0.62,
+"ratio": 0.7
+},
+"br17": {
+"x": "+x",
+"y": "+y",
+"z": "+z",
+"len": 0.97,
+"mag": "Magazine_Set|Mag.002"
+},
+"l46": {
+"x": "-x",
+"y": "+y",
+"z": "-z",
+"len": 1.04,
+"mag": "mag_minimi",
+"ratio": 0.6
+},
+"dmr": {
+"x": "-x",
+"y": "+y",
+"z": "-z",
+"len": 0.89,
+"mag": "_mag_",
+"ratio": 0.35
+},
+"s98": {
+"x": "-x",
+"y": "+y",
+"z": "-z",
+"len": 1.09,
+"drop": "Scope|Laser|Glass|silencer",
+"mag": "clip"
+},
+"sg": {
+"x": "+z",
+"y": "+y",
+"z": "-x",
+"len": 1.0
+},
+"sa12": {
+"x": "+z",
+"y": "+y",
+"z": "-x",
+"len": 1.0,
+"drop": "lamp|skope|kronshteyn",
+"ratio": 0.8
+}
+}

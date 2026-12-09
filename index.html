@@ -5867,8 +5867,34 @@ function silGun(it,g,md,mz,oz){const S=GSIL[it.k];if(!S)return null;
  let rail=-1,sight=-1;const P=body.geometry.attributes.position;for(let i=0;i<P.count;i++){const y=P.getY(i),z=P.getZ(i);if(Math.abs(z-oz)<.06&&y>rail)rail=y;if(z<Gz-.03&&z>mz+.03&&y>sight)sight=y}
  if(md==='pistol'&&VM.slide&&VM.slide.children.length){const sm=VM.slide.children[VM.slide.children.length-1];sm.geometry.computeBoundingBox();const top=sm.geometry.boundingBox.max.y+VM.slide.position.y;rail=Math.max(rail,top);sight=Math.max(sight,top)}
  return {rail:rail+.002,sight:sight+.006}}
+// ================= 寫實 3D 槍身（art/g3/<key>.glb，原點在槍口膛線、+Z 朝槍托，單位公尺）=================
+const G3K=new Set(['p9','r50','smg','vk9','ar','k74','br17','l46','dmr','s98','sg','sa12']),G3={},G3L={};
+function g3Load(k){if(!G3K.has(k)||G3[k]||G3L[k])return;G3L[k]=1;new THREE.GLTFLoader().load('art/g3/'+k+'.glb',gl=>{const sc=gl.scene;sc.traverse(o=>{if(o.isMesh){o.castShadow=false;const ms=[].concat(o.material);ms.forEach(m=>{if(m.map)m.map.anisotropy=ANI;m.envMapIntensity=1})}});G3[k]=sc;
+ if(VM.it&&VM.it.k===k&&typeof buildVM==='function'){try{buildVM(VM.it)}catch(e){console.warn('g3 rebuild',e)}}},undefined,e=>{console.warn('g3 load',k,e)})}
+const G3H={ar:[.73,.36],k74:[.68,.4],smg:[.55,.27],p9:[.8,.5],r50:[.85,.5],vk9:[.55,.26],br17:[.68,.4],l46:[.68,.45],dmr:[.7,.36],s98:[.75,.5],sg:[.72,.4],sa12:[.62,.35]};
+const G3SIGHT=/Sights_0|Ironsight|IronSight|RearSight|FrontSight|FS_low|Sight1|Sight2|SightBlock|SightYoke/;
+function realGun(it,g,md,mz,oz,mzY,hasOpt){const k=it.k;if(!G3[k]){g3Load(k);return null}
+ g.updateMatrixWorld(true);const base=[];g.traverse(o=>{if(o.isMesh)base.push(o)});const bb=new THREE.Box3().setFromObject(g);g.updateMatrixWorld(true);
+ const gb=new THREE.Box3();base.forEach(m=>{m.geometry.computeBoundingBox();const b=m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);gb.union(b)});
+ const inv=new THREE.Matrix4().copy(g.matrixWorld).invert();gb.applyMatrix4(inv);
+ const src=G3[k],m0=new THREE.Box3().setFromObject(src),len=m0.max.z-m0.min.z,stockEnd=md==='pistol'?Math.max(gb.max.z,.03):gb.max.z,sc=(stockEnd-mz)/len;
+ const root=src.clone(true);root.scale.setScalar(sc);root.position.set(0,mzY,mz);g.add(root);root.updateMatrixWorld(true);
+ base.forEach(o=>o.visible=false);
+ // 彈匣移到 VM.mag 讓換彈動作帶著走
+ const mags=[];root.traverse(o=>{if(o.isMesh&&/^MAG_/.test(o.name))mags.push(o)});if(VM.mag&&mags.length){g.updateMatrixWorld(true);mags.forEach(m=>VM.mag.attach(m))}
+ if(hasOpt)root.traverse(o=>{if(o.isMesh&&G3SIGHT.test(o.name))o.visible=false});
+ // 量測導軌與照門高度
+ let rail=-1,sight=-1;const v=new THREE.Vector3(),M4=new THREE.Matrix4();g.updateMatrixWorld(true);
+ root.traverse(o=>{if(!o.isMesh||!o.visible)return;M4.multiplyMatrices(inv,o.matrixWorld);const P=o.geometry.attributes.position,n=P.count,st=Math.max(1,Math.floor(n/4000));
+  for(let i=0;i<n;i+=st){v.fromBufferAttribute(P,i);if(P.normalized){}v.applyMatrix4(M4);if(Math.abs(v.z-oz)<.06&&v.y>rail)rail=v.y;if(v.z<stockEnd-.25*(stockEnd-mz)&&v.z>mz+.03&&v.y>sight)sight=v.y}});
+ // 手的位置對到真槍（每把槍的握把／護木位置，以槍口=0、槍托=1 的比例）
+ {const H=G3H[k]||[.7,.4],L=stockEnd-mz,gz=mz+H[0]*L,lz=mz+H[1]*L;let gy=9,ly=9;
+  root.traverse(o=>{if(!o.isMesh||!o.visible||/^MAG_/.test(o.name))return;M4.multiplyMatrices(inv,o.matrixWorld);const P=o.geometry.attributes.position,n=P.count,st=Math.max(1,Math.floor(n/6000));
+   for(let i=0;i<n;i+=st){v.fromBufferAttribute(P,i).applyMatrix4(M4);if(Math.abs(v.x)>.04)continue;if(Math.abs(v.z-gz)<.015&&v.y<gy)gy=v.y;if(Math.abs(v.z-lz)<.02&&v.y<ly)ly=v.y}});
+  VM.gripZ=gz;VM.gripY=gy<9?gy:mzY-.1;if(VM.lhBase&&ly<9)VM.lhBase=[VM.lhBase[0],ly-.01,lz]}
+ VM.real=root;return {rail:rail+.002,sight:sight+.004}}
 const VMCLIP=new THREE.Plane(new THREE.Vector3(0,0,-1),10);
-function buildVM(it){if(VM.gun)VM.root.remove(VM.gun);Object.assign(VM,{stock:null,bolt:null,slide:null,pump:null,mag:null});const g=new THREE.Group(),md=DEF[it.k].g.model,M=VMM,att=it.att||{};let mz=-.5,rail=.075,oz=-.13,lz=-.37;
+function buildVM(it){if(VM.gun)VM.root.remove(VM.gun);Object.assign(VM,{stock:null,bolt:null,slide:null,pump:null,mag:null,real:null,it,gripZ:undefined,gripY:undefined});const g=new THREE.Group(),md=DEF[it.k].g.model,M=VMM,att=it.att||{};let mz=-.5,rail=.075,oz=-.13,lz=-.37;
  if(md==='rifle'){vb(g,M.dark,.042,.05,.2,0,-.005,-.04);vb(g,M.metal,.046,.042,.27,0,.04,-.1);vb(g,M.poly,.058,.056,.25,0,.035,-.37);vb(g,M.rail,.022,.012,.4,0,.069,-.25);vb(g,M.rail,.012,.02,.2,.032,.035,-.38);vb(g,M.rail,.012,.02,.2,-.032,.035,-.38);
   vc(g,M.metal,.011,.2,0,.04,-.58);vc(g,M.dark,.017,.07,0,.04,-.7);vb(g,M.dark,.012,.03,.03,0,.075,-.48);
   VM.mag=new THREE.Group();VM.mag.position.set(0,-.06,-.07);g.add(VM.mag);vb(VM.mag,M.poly,.03,.1,.062,0,-.02,0,.18);vb(VM.mag,M.poly,.03,.08,.06,0,-.1,.025,.42);
@@ -5903,7 +5929,7 @@ function buildVM(it){if(VM.gun)VM.root.remove(VM.gun);Object.assign(VM,{stock:nu
  // 細節（所有槍）
  if(md!=='pistol'){vb(g,M.dark,.004,.02,.045,.025,.01,-.03);vb(g,M.metal,.012,.004,.02,-.024,.05,-.0);const tg=vb(g,M.dark,.008,.006,.07,0,-.052,.02);}
  // 實景槍身（以照片側影擠出立體槍身，取代方塊模型）
- {const SI=silGun(it,g,md,mz,oz);if(SI){rail=SI.rail;if(!att.optic&&md!=='dmr')VM.sightY=Math.min(SI.sight,SI.rail+.03);VM.railY=SI.rail}}
+ {const _mzY=md==='pistol'?.025:md==='shotgun'?.022:md==='dmr'?.035:.04,_opt=!!(att.optic||md==='dmr');const SI=realGun(it,g,md,mz,oz,_mzY,_opt)||silGun(it,g,md,mz,oz);if(SI){rail=SI.rail;if(!att.optic&&md!=='dmr')VM.sightY=Math.min(SI.sight,SI.rail+.03);VM.railY=SI.rail}}
  // 配件
  const mz0=mz,opt=att.optic?att.optic.k:(md==='dmr'||DEF[it.k].g.scope)?'x4':null;
  const mzY=md==='pistol'?.025:md==='shotgun'?.022:md==='dmr'?.035:.04;
@@ -5921,7 +5947,7 @@ function buildVM(it){if(VM.gun)VM.root.remove(VM.gun);Object.assign(VM,{stock:nu
  // 瞄具（M5.0 資料化瞄具系統）
  mountSights(g,it,md,{rail,oz,mz:mz0});VM.adsPlate=null;VM.optRing=null;
  // 手
- vhand(g,M.glove,.05,.055,.08,.012,-.072,.04);const fr=vc(g,M.sleeve,.032,.3,.06,-.2,.13,1.1);fr.rotation.z=-.2;vc(g,M.skin,.026,.03,.03,-.1,.07,.9);
+ {const rz=VM.real&&VM.gripZ!==undefined?VM.gripZ:.04,ry=VM.real&&VM.gripY!==undefined?Math.min(-.04,(VM.gripY+(md==='pistol'?.025:.04))/2):-.072,dz=rz-.04,dy=ry+.072;vhand(g,M.glove,.05,.055,.08,.012,ry,rz);const fr=vc(g,M.sleeve,.032,.3,.06,-.2+dy,.13+dz,1.1);fr.rotation.z=-.2;vc(g,M.skin,.026,.03,.03,-.1+dy,.07+dz,.9)}
  VM.lh=new THREE.Group();g.add(VM.lh);
  if(VM.lhBase){VM.lh.position.set(...VM.lhBase);vhand(VM.lh,M.glove,.056,.045,.095,0,0,0);const fl=vc(VM.lh,M.sleeve,.032,.32,-.07,-.17,.1,1.15);fl.rotation.z=.5}
  else{VM.lhBase=[-.022,-.075,.03];VM.lh.position.set(...VM.lhBase);vhand(VM.lh,M.glove,.046,.05,.07,0,0,0);const fl=vc(VM.lh,M.sleeve,.034,.3,-.05,-.12,.13,.9);fl.rotation.z=.3}
@@ -5929,7 +5955,7 @@ function buildVM(it){if(VM.gun)VM.root.remove(VM.gun);Object.assign(VM,{stock:nu
  VM.boltZ=VM.bolt?VM.bolt.position.z:0;VM.slideZ=VM.slide?VM.slide.position.z:0;VM.pumpZ=VM.pump?VM.pump.position.z:0;VM.magY=VM.mag?VM.mag.position.y:0;
  // 開鏡時把瞄具後方的槍身切掉，避免機匣、槍托擋住畫面（握把那隻手一起切，只留前方護木與左手）
  R.localClippingEnabled=true;VM.clipZ=VM.sightClip;const HM=[M.glove,M.sleeve,M.skin];
- g.traverse(m=>{if(!m.isMesh)return;m.frustumCulled=false;if(VM.clipZ===null)return;const ms=Array.isArray(m.material)?m.material:[m.material];
+ g.traverse(m=>{if(!m.isMesh)return;m.frustumCulled=false;if(VM.real&&HM.includes(m.material)&&md!=='pistol'){let _v=m.visible;Object.defineProperty(m,'visible',{get:()=>_v&&!(P.adsT>.3),set:x=>{_v=x},configurable:true})}if(VM.clipZ===null)return;const ms=Array.isArray(m.material)?m.material:[m.material];
   m.material=Array.isArray(m.material)?m.material.map(x=>{const c=x.clone();c.clippingPlanes=[VMCLIP];return c}):(()=>{const c=m.material.clone();c.clippingPlanes=[VMCLIP];return c})()});VM.gun=g;VM.root.add(g);VM.md=md}
 const SHELLS=[];{const sg=new THREE.CylinderGeometry(.005,.005,.022,8);sg.rotateZ(Math.PI/2);const rg=new THREE.CylinderGeometry(.009,.009,.05,8);rg.rotateZ(Math.PI/2);
  for(let i=0;i<14;i++){const m=new THREE.Mesh(i<10?sg:rg,i<10?VMM.brass:VMM.red);m.visible=false;vmScene.add(m);SHELLS.push({m,v:new THREE.Vector3(),w:new THREE.Vector3(),t:0})}}
@@ -6801,7 +6827,7 @@ function startRaid(){const e=S.eq;if(!e.main&&!e.side){htoast('請先裝備武�
   armor:e.armor,helm:e.helmet,stimT:0,buf:{},wantAds:false,ads:false,adsT:0,lean:0,leanT:0,breath:1,holdB:false,winded:0,trig:false,autoAdsOn:false});setLean(0);
  SPR.p.set(0,0,0);SPR.pv.set(0,0,0);SPR.r.set(0,0,0);SPR.rv.set(0,0,0);IMP.length=0;
  {const sp=PSPAWN[Math.floor(Math.random()*PSPAWN.length)],q=typeof findClear==='function'?findClear(sp[0],sp[1],2):{x:sp[0],z:sp[1]};P.pos.set(q.x,0,q.z);P.yaw=Math.atan2(q.x,q.z)}P.vel.set(0,0,0);P.bag=S.pack;P.safe=S.safe;setCrouch(false);
- raidT=RAID;elapsed=0;buildVM(P.guns[0].it);if(typeof spawnExtracts==='function')spawnExtracts();if(typeof worldReset==='function')worldReset();EX.forEach(x=>x.open=x.openAt===0);updMode();
+ raidT=RAID;elapsed=0;P.guns.forEach(x=>x&&x.it&&g3Load(x.it.k));buildVM(P.guns[0].it);if(typeof spawnExtracts==='function')spawnExtracts();if(typeof worldReset==='function')worldReset();EX.forEach(x=>x.open=x.openAt===0);updMode();
  $('arB').style.display=e.armor?'':'none';$('hmB').style.display=e.helmet?'':'none';$('swB').classList.toggle('hidden',P.guns.length<2);$('feed').innerHTML='';
  showScreen('raid');setInv(false);resize();updBag();updAmmo();firing=false;running=true;last=performance.now();if(!TUT)S.raids++;save();mech('raise');
  if(typeof warmShaders==='function')warmShaders();
