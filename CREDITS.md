@@ -160,3 +160,7 @@ Rendered in three.js with studio lighting. Sketchfab models are CC BY 4.0 (https
 | med | medical_box | Poly Haven | https://polyhaven.com/a/medical_box | CC0 |
 | statue | horse_statue_01 | Poly Haven | https://polyhaven.com/a/horse_statue_01 | CC0 |
 | vase | antique_ceramic_vase_01 | Poly Haven | https://polyhaven.com/a/antique_ceramic_vase_01 | CC0 |
+
+## 第三人稱槍模（art/g3w/*.glb）
+與上方 art/g3 同一批 Sketchfab CC BY 4.0 模型（作者見上表），另外減面到約 1.3k 三角形、貼圖縮成 256px WebP，給 AI 與其他玩家手上的槍用。
+soldier.glb 的貼圖另做了邊緣填色（UV 碎塊之間的黑色縫隙用鄰近顏色填滿），避免手機低解析度時出現裂紋。
