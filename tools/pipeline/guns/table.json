@@ -86,5 +86,43 @@
 "len": 1.0,
 "drop": "lamp|skope|kronshteyn",
 "ratio": 0.8
+},
+"k47": {
+"x": "+x",
+"y": "+y",
+"z": "+z",
+"len": 0.88,
+"drop": "accessories",
+"tex": 512
+},
+"pdw": {
+"x": "+x",
+"y": "+y",
+"z": "+z",
+"len": 0.5,
+"ratio": 0.5
+},
+"sv": {
+"x": "+x",
+"y": "+y",
+"z": "+z",
+"len": 1.22,
+"drop": "Scope",
+"ratio": 0.6
+},
+"m45": {
+"x": "+x",
+"y": "+y",
+"z": "+z",
+"len": 0.216,
+"drop": "\\.002|magazine_empty",
+"mag": "magazine_low"
+},
+"l338": {
+"x": "-z",
+"y": "+y",
+"z": "+x",
+"len": 1.25,
+"drop": "scope|lenses"
 }
 }

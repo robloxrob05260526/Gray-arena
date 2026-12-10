@@ -46,6 +46,11 @@ Downloaded from Sketchfab, licensed CC BY 4.0 (https://creativecommons.org/licen
 | s98 | M24 Sniper Rifle - Custom Scope | M37_R (ahmettanju.2013) | https://sketchfab.com/3d-models/m24-sniper-rifle-custom-scope-84b72eaf37a54ecb945017e3955455a0 |
 | sg | Remington 870 Shotgun | Andrei Milin (milinam2002) | https://sketchfab.com/3d-models/remington-870-shotgun-6db0ad4764d14eee8f063eea3600071b |
 | sa12 | KOMRAD 12 SAIGA 12 | Danya (dsamuta) | https://sketchfab.com/3d-models/komrad-12-saiga-12-2bd3f94f5ba34188a7dfb02fe45445c1 |
+| k47 | AKM Assault Rifle (Game Ready Model) | kennethtzh (kennethtzh) | https://sketchfab.com/3d-models/akm-assault-rifle-game-ready-model-8b6ce77441f8446786e0680d61d327db |
+| pdw | P90 | Rotuma (Rotuma) | https://sketchfab.com/3d-models/p90-82d8b9f1e02b48f9b012698dcfa3352b |
+| sv | SVD (Dragunov sniper rifle) | LeroyCake (leroycake) | https://sketchfab.com/3d-models/svd-dragunov-sniper-rifle-2ac78fb5a0eb40f5a02a5b0a9f566abf |
+| m45 | M1911 pistol | e.belous (egorbelous) | https://sketchfab.com/3d-models/m1911-pistol-80a0b8a6c4314da4a7b3a7cfe6cec1d4 |
+| l338 | AWM | ErhanMatur (erhanmatur) | https://sketchfab.com/3d-models/awm-bacc05ad5c074c9daa3aa7ca02766a6c |
 
 ## Sky (art/env/)
 
@@ -74,3 +79,23 @@ Downloaded from Sketchfab, licensed CC BY 4.0 (https://creativecommons.org/licen
 | v_cont | Freight shipping container - Rusted | sousinho | https://sketchfab.com/3d-models/freight-shipping-container-rusted-2b787d1a02174d0bbca9eac34eb3a486 |
 | v_boxcar1 | Train boxcar | zairiqzairiq | https://sketchfab.com/3d-models/train-boxcar-1b6187fe9fdf443a9579e1775cc3343e |
 | v_boxcar2 | Railway Boxcar Freight Wagon | saadthedesigner314 | https://sketchfab.com/3d-models/railway-boxcar-freight-wagon-detailed-3d-model-6cede42e50cc4042addfbedac1311551 |
+
+## Helmet / armor icons (art/i/h4–h6, a5, a6)
+
+Rendered from Sketchfab models, CC BY 4.0:
+
+| Item | Model | Author | Source |
+|---|---|---|---|
+| h4 | Tactical Helmet with Headset (Game-Ready) | Exactly (txyrm70) | https://sketchfab.com/3d-models/tactical-helmet-with-headset-game-ready-82adf376164f4d99a4e0b2949930e2ad |
+| h5 | V.I.P.R Tactical Helmet System | KallMor (kallmor) | https://sketchfab.com/3d-models/vipr-tactical-helmet-system-0dca440a0d8649aabb1de9ca5b5f2d35 |
+| h6 | Spetsnaz Ballistic Helmet // Concept | KPrenders (kp_renders) | https://sketchfab.com/3d-models/spetsnaz-ballistic-helmet-concept-469cb9a13815463ea03fd93eb90f6c4f |
+| a5 | Modern Tactical Vest / Plate Carrier | Exactly (txyrm70) | https://sketchfab.com/3d-models/modern-tactical-vest-plate-carrier-abe8e567ae72431384ee7535845b6f45 |
+| a6 | Military Armor 3D Model | Exactly (txyrm70) | https://sketchfab.com/3d-models/military-armor-3d-model-7cab57de2b844a60a43af4fd8b61a4a4 |
+
+## Collectible icons (art/i/pliers, bulb, cans, gmask, dwatch, mmeter, goblet, binoc, radio, compass, ccase, laptop, pwatch, vcam, dagger, bronze, bust, moonr, spinst)
+
+Rendered from Poly Haven CC0 models (https://polyhaven.com/models): pliers, lightbulb_01, russian_food_cans_01, old_gas_mask, digital_wrist_watch, retro_multimeter, brass_goblets, binoculars, vintage_radio_transceiver, seadogs_compass, cigarette_case, classic_laptop, vintage_pocket_watch, vintage_video_camera, ornate_medieval_dagger, bronze_whale_statue, marble_bust_01, moon_rock_01, vintage_spacecraft_instrument.
+
+## Ammo icons (art/i/am_*.webp)
+
+Procedural cartridges (three.js lathe geometry), made for this game.

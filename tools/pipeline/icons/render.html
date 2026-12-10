@@ -1,0 +1,24 @@
+<html><body style="margin:0"><script src="node_modules/three/build/three.min.js"></script><script src="node_modules/three/examples/js/loaders/GLTFLoader.js"></script><script src="node_modules/three/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.physicallyCorrectLights=true;document.body.appendChild(R.domElement);
+const pm=new THREE.PMREMGenerator(R);const ENV=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;
+function lights(sc,k){sc.environment=ENV;const a=new THREE.DirectionalLight(0xfff4e6,2.2*k);a.position.set(-2,4,3);sc.add(a);const b=new THREE.DirectionalLight(0xdfe8ff,1.0*k);b.position.set(3,1,-2);sc.add(b);const c=new THREE.DirectionalLight(0xffffff,.6*k);c.position.set(0,-3,1);sc.add(c)}
+function shot(obj,o){const sc=new THREE.Scene();lights(sc,o.light||1);const g=new THREE.Group();g.add(obj);sc.add(g);
+ if(o.rot)obj.rotation.set(o.rot[0]||0,o.rot[1]||0,o.rot[2]||0);
+ g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());obj.position.sub(c);
+ const W=o.w||512,H=o.h||512;R.setSize(W,H);let cam;
+ if(o.ortho){const m=Math.max(s.z/W*H,s.y)*.55,mw=m*W/H;cam=new THREE.OrthographicCamera(-mw,mw,m,-m,-50,50);cam.position.set(-10,0,0);cam.lookAt(0,0,0)}
+ else{cam=new THREE.PerspectiveCamera(22,W/H,.001,1000);const r=s.length()*1.55/(2*Math.tan(11*Math.PI/180))*.62,yaw=o.yaw??.6,pit=o.pitch??.45;cam.position.set(Math.sin(yaw)*Math.cos(pit)*r,Math.sin(pit)*r,Math.cos(yaw)*Math.cos(pit)*r);cam.lookAt(0,0,0)}
+ R.setClearColor(0,0);R.render(sc,cam);return R.domElement.toDataURL('image/png')}
+window.renderGLTF=(url,o)=>new Promise((res,rej)=>new THREE.GLTFLoader().load(url,gl=>{gl.scene.traverse(m=>{if(m.isMesh){[].concat(m.material).forEach(x=>{if(x.map)x.map.anisotropy=8;if(o.metal!=null)x.metalness=o.metal;if(o.rough!=null)x.roughness=o.rough})}});
+ if(o.only){gl.scene.traverse(m=>{if(m.isMesh&&!new RegExp(o.only,'i').test(m.name))m.visible=false})}res(shot(gl.scene,o))},undefined,e=>rej(String(e))));
+// 程序化子彈：lathe 彈殼＋彈頭
+window.renderAmmo=(spec,o)=>{const g=new THREE.Group();const brass=new THREE.MeshStandardMaterial({color:spec.steel?0x6d6a62:0xc9a14a,metalness:1,roughness:spec.steel?.45:.28});const cu=new THREE.MeshStandardMaterial({color:spec.bc||0xb87333,metalness:1,roughness:.3});const hull=new THREE.MeshStandardMaterial({color:spec.hull||0x5e1410,roughness:.7,metalness:0});
+ const mk=()=>{const r=spec.r,L=spec.L,bl=spec.bl,sh=spec.shoulder;const P=[];P.push(new THREE.Vector2(0,0),new THREE.Vector2(r*1.05,0),new THREE.Vector2(r*1.05,r*.18),new THREE.Vector2(r*.88,r*.24),new THREE.Vector2(r*.88,r*.36),new THREE.Vector2(r,r*.42));
+  if(spec.shell){P.push(new THREE.Vector2(r,L));const base=new THREE.Mesh(new THREE.LatheGeometry(P.slice(0,6).concat([new THREE.Vector2(r,L*.2),new THREE.Vector2(0,L*.2)]),40),brass);const tube=new THREE.Mesh(new THREE.CylinderGeometry(r*.98,r*.98,L*.8,40),hull);tube.position.y=L*.6;const gg=new THREE.Group();gg.add(base,tube);return gg}
+  if(sh){P.push(new THREE.Vector2(r,L*sh),new THREE.Vector2(spec.neck,L*(sh+.08)),new THREE.Vector2(spec.neck,L))}else P.push(new THREE.Vector2(r*.97,L));P.push(new THREE.Vector2(0,L));
+  const cs=new THREE.Mesh(new THREE.LatheGeometry(P,48),brass);const nr=sh?spec.neck:r*.95,B=[];for(let i=0;i<=16;i++){const t=i/16;const y=t*bl;const rr=t<.35?nr:nr*Math.pow(1-(t-.35)/.65,spec.ogive||.75)*1+(t>=1?0:0);B.push(new THREE.Vector2(Math.max(rr,spec.flat&&t>.97?nr*.35:0.0005),L-bl*.25+y))}
+  B.unshift(new THREE.Vector2(0,L-bl*.25));const bt=new THREE.Mesh(new THREE.LatheGeometry(B,48),cu);const gg=new THREE.Group();gg.add(cs,bt);return gg};
+ const n=spec.n||3;for(let i=0;i<n;i++){const m=mk();const lay=i<n-1;if(lay){m.rotation.z=-Math.PI/2;m.position.set(-spec.L*.15,spec.r,(i-.5)*spec.r*2.35-spec.r*3)}else{m.position.set(-spec.L*.1,0,spec.r*1.6)}g.add(m)}
+ return shot(g,o)};
+</script></body></html>
