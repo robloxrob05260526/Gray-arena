@@ -58,3 +58,19 @@ Poly Haven CC0: `forrest_ground_01`, `grass_ground` (https://polyhaven.com/textu
 ## Gun inventory icons (art/i/<gun>.webp)
 
 Rendered from the CC BY gun models listed above.
+
+## Vehicles, containers, rail cars (art/m/v_*.glb)
+
+Downloaded from Sketchfab, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: reoriented, rescaled to real-world size, meshes merged, simplified, textures resized to 1024 px WebP; container texture recoloured and its painted lettering removed.
+
+| File | Model | Author | Source |
+|---|---|---|---|
+| v_wreck1 | Destroyed Car 03 / Backrooms Car (Gameready ver) | kryik1023 | https://sketchfab.com/3d-models/destroyed-car-03-backrooms-car-gameready-ver-efc4dfe2c7284a64bc9281eb4f61d402 |
+| v_wreck2 | Fancy Car(Destroyed) | rajibkc | https://sketchfab.com/3d-models/fancy-cardestroyed-eb0941fd91e64707b2cc0917bff204e2 |
+| v_burnt1, v_burnt2 | Burned-out Cars | kryik1023 | https://sketchfab.com/3d-models/burned-out-cars-701066df6b914fd08318524c7ccd96a7 |
+| v_van | (FREE) Żuk 3D model | lionsharp | https://sketchfab.com/3d-models/free-zuk-3d-model-bb4OJb5V4L0hgYjM3vtGvPB7ZMt |
+| v_ural | Ural 4320 | davidbroutian | https://sketchfab.com/3d-models/ural-4320-f953c51a5dbc4a15949f4dcc0905c4e8 |
+| v_bus | Abandoned Wrecked Bus | BytesCrafter | https://sketchfab.com/3d-models/abandoned-wrecked-bus-0cbd1d8122f442d0a3a4b8a6df4f0e2e |
+| v_cont | Freight shipping container - Rusted | sousinho | https://sketchfab.com/3d-models/freight-shipping-container-rusted-2b787d1a02174d0bbca9eac34eb3a486 |
+| v_boxcar1 | Train boxcar | zairiqzairiq | https://sketchfab.com/3d-models/train-boxcar-1b6187fe9fdf443a9579e1775cc3343e |
+| v_boxcar2 | Railway Boxcar Freight Wagon | saadthedesigner314 | https://sketchfab.com/3d-models/railway-boxcar-freight-wagon-detailed-3d-model-6cede42e50cc4042addfbedac1311551 |

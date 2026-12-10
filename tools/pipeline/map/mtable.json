@@ -1,0 +1,73 @@
+{
+"wreck1": {
+"src": "car1",
+"yaw": 90,
+"len": 4.7,
+"ratio": 0.4,
+"err": 0.01
+},
+"wreck2": {
+"src": "car3",
+"yaw": 90,
+"len": 4.6,
+"ratio": 0.6
+},
+"burnt1": {
+"src": "carb",
+"keepMat": "Material_25",
+"len": 4.6
+},
+"burnt2": {
+"src": "carb",
+"keepMat": "Material_26",
+"len": 4.6
+},
+"van": {
+"src": "van",
+"len": 4.4,
+"ratio": 0.45
+},
+"ural": {
+"src": "ural",
+"len": 7.4,
+"ratio": 0.6
+},
+"bus": {
+"src": "bus",
+"yaw": 90,
+"len": 11,
+"ratio": 0.45,
+"up": "-z"
+},
+"cont": {
+"src": "cont1",
+"yaw": 90,
+"dims": [
+2.44,
+2.59,
+6.06
+],
+"ratio": 0.1,
+"mod": {
+"saturation": 0.3,
+"brightness": 1.9
+},
+"err": 0.01,
+"metal": 0.3,
+"rough": 0.65,
+"texrep": {
+"corrugated": "../tex/c1_sides_clean.png"
+}
+},
+"boxcar1": {
+"src": "boxcar1",
+"drop": "Object_6",
+"len": 13,
+"ratio": 0.4,
+"err": 0.01
+},
+"boxcar2": {
+"src": "boxcar2",
+"len": 13
+}
+}
