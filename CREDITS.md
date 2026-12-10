@@ -46,3 +46,7 @@ Downloaded from Sketchfab, licensed CC BY 4.0 (https://creativecommons.org/licen
 | s98 | M24 Sniper Rifle - Custom Scope | M37_R (ahmettanju.2013) | https://sketchfab.com/3d-models/m24-sniper-rifle-custom-scope-84b72eaf37a54ecb945017e3955455a0 |
 | sg | Remington 870 Shotgun | Andrei Milin (milinam2002) | https://sketchfab.com/3d-models/remington-870-shotgun-6db0ad4764d14eee8f063eea3600071b |
 | sa12 | KOMRAD 12 SAIGA 12 | Danya (dsamuta) | https://sketchfab.com/3d-models/komrad-12-saiga-12-2bd3f94f5ba34188a7dfb02fe45445c1 |
+
+## Sky (art/env/)
+
+`sky.jpg` and `sky_512.hdr` are cut down from a Poly Haven HDRI (CC0, https://polyhaven.com/hdris).

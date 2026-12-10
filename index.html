@@ -5001,21 +5001,30 @@ function makeEnv(top,hor,gr,sd,sunI){const s=new THREE.Scene();s.add(new THREE.M
  uniforms:{top:{value:lin(top)},hor:{value:lin(hor)},gr:{value:lin(gr)},sd:{value:sd},si:{value:sunI}},vertexShader:'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'uniform vec3 top,hor,gr,sd;uniform float si;varying vec3 vD;void main(){vec3 c=vD.y>0.?mix(hor,top,pow(vD.y,.5)):mix(hor,gr,pow(-vD.y,.35));c+=vec3(1.,.8,.55)*si*pow(max(dot(vD,sd),0.),120.);gl_FragColor=linearToOutputTexel(vec4(c,1.));}'})));
  const rt=pmrem.fromScene(s,.03);return rt.texture}
-const SUNDIR=new THREE.Vector3(.55,.36,.35).normalize();
+const SUNDIR=new THREE.Vector3(.638,.616,.462).normalize();// 與 HDRI 天空裡的太陽同方位（仰角約 38°）
 const raidEnv=makeEnv(0x5d7d98,0xd2c4a4,0x4a4438,SUNDIR,40);
 const hubEnv=makeEnv(0x23292b,0x3a3a32,0x141410,new THREE.Vector3(.3,.8,.5).normalize(),6);
 const scene=new THREE.Scene(),HOR=0xcfc3a6;scene.environment=raidEnv;scene.fog=new THREE.FogExp2(lin(HOR),.0036);
 const cam=new THREE.PerspectiveCamera(75,1,.05,1400);cam.rotation.order='YXZ';scene.add(cam);
 const vmScene=new THREE.Scene(),vmCam=new THREE.PerspectiveCamera(56,1,.01,10);vmScene.environment=raidEnv;
+// HDRI 環境光（Poly Haven CC0 天空，512×256 RGBE，太陽本體已剪掉、地平線下改成地面色）：取代程序漸層，金屬與粗糙表面的反射更真實
+(function(){fetch('art/env/sky_512.hdr').then(r=>r.ok?r.arrayBuffer():null).then(buf=>{if(!buf)return;const u=new Uint8Array(buf);let i=0,nl=0;while(i<u.length&&nl<2){if(u[i]===10&&u[i-1]===10)nl=2;i++}
+ let ln='';while(u[i]!==10)ln+=String.fromCharCode(u[i++]);i++;const H=+ln.split(' ')[1],W=+ln.split(' ')[3],d=new Uint16Array(W*H*4),hf=THREE.DataUtils.toHalfFloat;
+ for(let y=0;y<H;y++){const ry=H-1-y;for(let x=0;x<W;x++){const k=i+(y*W+x)*4,e=u[k+3],f=e?Math.pow(2,e-136):0,o=(ry*W+x)*4;d[o]=hf(u[k]*f);d[o+1]=hf(u[k+1]*f);d[o+2]=hf(u[k+2]*f);d[o+3]=hf(1)}}
+ const t=new THREE.DataTexture(d,W,H,THREE.RGBAFormat,THREE.HalfFloatType);t.mapping=THREE.EquirectangularReflectionMapping;t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.encoding=THREE.LinearEncoding;t.needsUpdate=true;
+ const env=pmrem.fromEquirectangular(t).texture;t.dispose();scene.environment=env;vmScene.environment=env;window.RAIDENV=env}).catch(()=>{})})();
 vmScene.add(new THREE.HemisphereLight(lin(0xdfe8f0),lin(0x51463a),.55));const vmSun=new THREE.DirectionalLight(lin(0xffe6c4),1.5);vmSun.position.set(.6,1,.4);vmScene.add(vmSun);
 const hemi=new THREE.HemisphereLight(lin(0xc4d6e6),lin(0x5a4c3c),.45);scene.add(hemi);
 const sun=new THREE.DirectionalLight(lin(0xffdcae),3);sun.castShadow=true;
 Object.assign(sun.shadow.camera,{left:-38,right:38,top:38,bottom:-38,near:1,far:170});sun.shadow.bias=-.0005;sun.shadow.normalBias=.035;scene.add(sun);scene.add(sun.target);
 const muzzleLight=new THREE.PointLight(lin(0xffb860),0,10,2);scene.add(muzzleLight);
-const sky=new THREE.Mesh(new THREE.SphereGeometry(500,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
- uniforms:{top:{value:new THREE.Color(0x4a6c88)},hor:{value:new THREE.Color(HOR)},sd:{value:SUNDIR}},
- vertexShader:'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform vec3 top,hor,sd;varying vec3 vD;float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}void main(){float h=max(vD.y,0.);vec3 c=mix(hor,top,pow(h,.5));float s=max(dot(vD,sd),0.);c+=vec3(1.,.84,.6)*(pow(s,300.)*2.+pow(s,10.)*.25);vec2 uv=vD.xz/(vD.y+.15)*2.;float cl=n2(uv)*.55+n2(uv*2.3)*.3+n2(uv*5.1)*.15;cl=smoothstep(.5,.85,cl)*smoothstep(.0,.25,h);c=mix(c,vec3(.95,.92,.86)+vec3(.05,.03,0.)*s,cl*.55);gl_FragColor=vec4(c,1.);}'}));
+const SKYTEX=new THREE.TextureLoader().load('art/env/sky.jpg');SKYTEX.minFilter=THREE.LinearFilter;SKYTEX.generateMipmaps=false;SKYTEX.wrapS=THREE.RepeatWrapping;
+// 天空：Poly Haven 照片天空（只保留地平線以上），跟著相機移動；地平線附近融入霧色，和遠景空氣透視接得起來
+const sky=new THREE.Mesh(new THREE.SphereGeometry(1200,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
+ uniforms:{tx:{value:SKYTEX},hor:{value:new THREE.Color(HOR)},sd:{value:SUNDIR},vc:{value:1130/2048}},
+ vertexShader:'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.9999;}',
+ fragmentShader:'uniform sampler2D tx;uniform vec3 hor,sd;uniform float vc;varying vec3 vD;void main(){vec3 d=normalize(vD);float u=atan(d.z,d.x)*.1591549+.5;float v=asin(clamp(d.y,-1.,1.))*.3183099+.5;float ty=(1.-v)/vc;vec3 c=texture2D(tx,vec2(u,1.-clamp(ty,0.,.999))).rgb;float h=max(d.y,0.);c=mix(hor,c,smoothstep(.0,.16,h));float s=max(dot(d,sd),0.);c+=vec3(1.,.86,.62)*pow(s,600.)*1.5;gl_FragColor=vec4(c,1.);}'}));
+sky.frustumCulled=false;sky.onBeforeRender=(r,sc,c)=>{sky.position.copy(c.position);sky.updateMatrixWorld()};
 scene.add(sky);
 // ================= 後製（色彩分級、泛光、銳化、暗角、顆粒） =================
 const POST={on:false,bloom:false,ms:false,ao:false,rays:false,rt:null,b1:null,b2:null,a1:null,a2:null,w:0,h:0,dtx:false};
@@ -5552,6 +5561,9 @@ function splitInst(im,cell,maxD,shadowKeep){if(!im||!im.parent)return;const par=
  par.remove(im);if(window.TREEMESH){const j=window.TREEMESH.indexOf(im);if(j>=0)window.TREEMESH.splice(j,1)}}
 function foliageCull(){if(!FOLI.length)return;const cx=cam.position.x,cz=cam.position.z;
  for(const c of FOLI){if(c.userData.off){c.visible=false;continue}if(!c.userData.maxD){c.visible=true;continue}const s=c.userData.fs,dx=s.center.x-cx,dz=s.center.z-cz;c.visible=Math.sqrt(dx*dx+dz*dz)-s.radius<(window.DUEL?Math.min(150,c.userData.maxD):c.userData.maxD)}}
+// 植物交叉片：雙面材質的背面不要把法線翻成朝下（原本會讓每棵樹、灌木有一半變全黑）
+function foliageNoFlip(m){if(!m||m._nf)return;m._nf=1;const ob=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{if(ob)ob(sh,r);sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.split('normal = normal * faceDirection;').join(''))};const ck=m.customProgramCacheKey;m.customProgramCacheKey=()=>(ck?ck.call(m):'')+'nf';m.needsUpdate=true}
+scene.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)&&o.material.alphaTest>0&&o.material.side===THREE.DoubleSide&&o.material.isMeshStandardMaterial)foliageNoFlip(o.material)});
 {const tm=(window.TREEMESH||[]).slice();tm.forEach(m=>splitInst(m,128,touchDev?330:560,true));
  const gl=[],bl=[],rl=[];scene.children.forEach(o=>{if(!o.isInstancedMesh||FOLI.includes(o))return;const mp=o.material&&o.material.map&&o.material.map.userData&&o.material.map.userData.k;
   if(o.material.alphaTest&&!o.castShadow)gl.push(o);else if(o.material.alphaTest)bl.push(o);else if(o.geometry.type==='DodecahedronGeometry'||o.geometry.type==='PolyhedronGeometry')rl.push(o)});
@@ -6402,7 +6414,7 @@ function openSettings(){const s=S.set;const seg=(t,opts)=>`<div class="seg" data
   <span>傷害數字</span>${seg('dmgNum',[[false,'關（三角洲）'],[true,'開']])}</div><p class="empty-d" style="text-align:left;margin:8px 0 0">開鏡時按住開鏡鈕或射擊鈕直接滑動就能轉視角。</p>`,
   gfx:`<div class="setg"><span>畫質</span><div class="seg" data-t="q">${[['low','低'],['mid','中'],['high','高'],['ultra','極致']].map(([v,l])=>`<button data-v="${v}" class="${s.q===v?'on':''}">${l}</button>`).join('')}</div><span></span>
   <span>渲染解析度</span>${seg('rp',[['0.5','省電'],['0.7','均衡'],['0.85','清晰'],['1','原生']])}<span>卡頓自動降解析</span>${seg('autoRes',[[true,'開'],[false,'關（畫面優先）']])}<span>幀率上限</span>${seg('fps',[['auto','自動'],['90','90'],['60','60'],['45','45 省電']])}<span>效能數據</span>${seg('perf',[[false,'關'],[true,'顯示']])}<span>敵人輪廓光</span>${seg('rim',[[true,'開'],[false,'關']])}<span>遠距敵人描邊</span>${seg('ol',[[true,'深色'],[false,'關']])}</div>${rng('hfov',70,110,5,'視野範圍（水平°）')}<button class="dbtn" data-a="fs" style="width:100%;margin-top:8px">全螢幕</button>
-  <p class="empty-d" style="text-align:left;margin:8px 0 0;line-height:1.6">低：無陰影、無後製（最省電）<br>中：陰影＋色彩分級、銳化<br>高：高解析陰影＋泛光＋多重取樣抗鋸齒<br>極致：最高解析度與陰影（建議高階手機／電腦）<br>視野範圍：數字越小，遠方的人和物體越大（預設 90）<br>渲染解析度：以手機螢幕原生解析度為準，「原生」最清晰、最耗電；目前實際渲染 <b id="curRes"></b><br>幀率上限：自動＝先跑 90，撐不住時改鎖 60 或 45，讓畫面節奏穩定不忽快忽慢；手動可固定（45 最省電、最不燙）<br>效能數據：右上角顯示幀率、最慢一幀、繪製次數，方便回報卡頓<br>卡頓自動降解析：開＝卡的時候最多暫降到 85%；關＝永遠維持設定的解析度<br>遠距敵人描邊：遠處敵人加細深色外框，與背景分離<br>敵人輪廓光：遠處敵人外緣加亮、不被霧淡化，較容易發現（輪廓光設定需重新進入戰局生效）</p>`,
+  <p class="empty-d" style="text-align:left;margin:8px 0 0;line-height:1.6">低：無陰影、無後製（最省電）<br>中：陰影＋色彩分級、銳化<br>高：高解析陰影＋泛光＋多重取樣抗鋸齒<br>極致：最高解析度與陰影（建議高階手機／電腦）<br>視野範圍：數字越小，遠方的人和物體越大（預設 90）<br>渲染解析度：以手機螢幕原生解析度為準，「原生」最清晰、最耗電；目前實際渲染 <b id="curRes"></b><br>幀率上限：自動＝先跑 90，撐不住時改鎖 60 或 45，讓畫面節奏穩定不忽快忽慢；手動可固定（45 最省電、最不燙）<br>效能數據：右上角顯示幀率、最慢一幀、繪製次數，方便回報卡頓<br>卡頓自動降解析：開＝卡的時候最多暫降到 70%；關＝永遠維持設定的解析度<br>遠距敵人描邊：遠處敵人加細深色外框，與背景分離<br>敵人輪廓光：遠處敵人外緣加亮、不被霧淡化，較容易發現（輪廓光設定需重新進入戰局生效）</p>`,
   touch:`<div class="setg">${rng('btnOp',.3,1,.05,'按鍵透明度')}${rng('stickS',.7,1.5,.05,'搖桿大小')}</div>
   <button class="dbtn pri" data-a="lay" style="width:100%;margin-top:10px">自訂按鍵位置與大小</button><button class="dbtn" data-a="layR" style="width:100%;margin-top:6px">恢復預設配置</button>
   <p class="empty-d" style="text-align:left;margin:8px 0 0">進入編輯後：拖曳按鍵改位置、點選按鍵後用滑桿調大小，也可隱藏不需要的按鍵。</p>`,
@@ -6803,7 +6815,7 @@ function clearLootMarks(){crates.forEach(c=>{if(c.mk){scene.remove(c.mk);scene.r
 // ================= 開局 / 結算 =================
 let QApplied=null,DRS=1,BASEV=75,QS=null,resToast=0;
 function resInfo(){const s=new THREE.Vector2();R.getDrawingBufferSize(s);const dpr=Math.max(devicePixelRatio||1,1);return {w:s.x,h:s.y,p:Math.round(R.getPixelRatio()/dpr*100)}}
-function setPR(){const dpr=Math.max(devicePixelRatio||1,1),f=+S.set.rp||.85;const RH={low:600,mid:760,high:920,ultra:1100}[QS||S.set.q]||900,cap=touchDev?RH*(f/.85)/Math.max(300,Math.min(innerWidth,innerHeight)):3;const pr=Math.max(.75,Math.min(dpr*f*DRS,3,cap*DRS));if(Math.abs(R.getPixelRatio()-pr)>.01){R.setPixelRatio(pr);resize()}if(POST.mComp){const k=Math.min(1,pr/dpr);POST.mComp.uniforms.sharp.value=.2+Math.max(0,Math.min(.5,1-k))*.55}const ci=document.getElementById('curRes');if(ci){const r=resInfo();ci.textContent=r.w+'×'+r.h+'（螢幕原生的 '+r.p+'%）'}}
+function setPR(){const dpr=Math.max(devicePixelRatio||1,1),f=+S.set.rp||.85;const RH={low:640,mid:880,high:1000,ultra:1200}[QS||S.set.q]||900,cap=touchDev?RH*(f/.85)/Math.max(300,Math.min(innerWidth,innerHeight)):3;const pr=Math.max(.75,Math.min(dpr*f*DRS,3,cap*DRS));if(Math.abs(R.getPixelRatio()-pr)>.01){R.setPixelRatio(pr);resize()}if(POST.mComp){const k=Math.min(1,pr/dpr);POST.mComp.uniforms.sharp.value=.2+Math.max(0,Math.min(.5,1-k))*.55}const ci=document.getElementById('curRes');if(ci){const r=resInfo();ci.textContent=r.w+'×'+r.h+'（螢幕原生的 '+r.p+'%）'}}
 function applyQuality(){const q=QS||S.set.q;if(q===QApplied)return;QApplied=q;const dpr=devicePixelRatio||1;DRS=1;setPR();POST.on=q!=='low';POST.bloom=q==='high'||q==='ultra';POST.ms=POST.bloom&&(!touchDev||q==='ultra');POST.ao=touchDev?q==='ultra':(q==='high'||q==='ultra');POST.rays=q==='high'||q==='ultra';POST.w=0;
  const sh=q!=='low';R.shadowMap.enabled=sh;sun.castShadow=sh;hubSpot.castShadow=sh;const ms=q==='low'?1024:q==='mid'?(touchDev?1024:2048):(touchDev&&q==='high'?2048:4096);sun.shadow.mapSize.set(ms,ms);const ex=q==='ultra'?48:38;Object.assign(sun.shadow.camera,{left:-ex,right:ex,top:ex,bottom:-ex});sun.shadow.camera.updateProjectionMatrix();if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
  [scene,hubScene,vmScene].forEach(s=>s.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)}));resize()}
@@ -6896,7 +6908,7 @@ function update(dt){
  P.rollK=(P.rollK||0)*Math.exp(-dt*14);cam.rotation.set(P.pitch+P.camKick*.5+swP,P.yaw+swY,-P.lean*.16+Math.sin(P.bob)*bobA*.25+SPR.r.z*.04+P.rollK);
  sky.position.copy(cam.position);MTN.forEach(m=>m.position.set(cam.position.x,0,cam.position.z));
  cullT-=dt;const slow=cullT<=0;if(slow){cullT=.25;crates.forEach(c=>{if(c.g)c.g.visible=Math.hypot(c.x-P.pos.x,c.z-P.pos.z)<62})}cullEnemies(slow);
- const sx=Math.round(P.pos.x),sz=Math.round(P.pos.z);sun.position.set(sx+34,62,sz+26);sun.target.position.set(sx,0,sz);sun.target.updateMatrixWorld();
+ const sx=Math.round(P.pos.x),sz=Math.round(P.pos.z);sun.position.set(sx+SUNDIR.x*90,SUNDIR.y*90,sz+SUNDIR.z*90);sun.target.position.set(sx,0,sz);sun.target.updateMatrixWorld();
  revT-=dt;if(revT<=0){revT=.4;REVMUL=inside(P.pos.x,P.pos.z)?2.4:1}
  aimAssist(dt,adsE);assist=0;if(touchDev&&S.set.assist){cam.getWorldDirection(DIR);for(const e of EN){if(e.dead)continue;V1.set(e.g.position.x,e.y0+1.3,e.g.position.z).sub(cam.position);const d=V1.length();if(d>50)continue;if(DIR.dot(V1.divideScalar(d))>Math.cos(.05+adsE*.02)){assist=1;break}}}
  // 武器
@@ -6994,7 +7006,7 @@ function perfTick(dt,cpu){if(!PERF.el)return;PERF.ft.push(dt*1000);PERF.cpu+=cpu
  PERF.el.textContent=`${(1000/avg).toFixed(0)} FPS  最慢 ${mx.toFixed(0)}ms  CPU ${(PERF.cpu/PERF.cpuN).toFixed(1)}ms\n繪製 ${PERF.calls}  三角 ${(PERF.tris/1000).toFixed(0)}k  ${R.domElement.width}×${R.domElement.height}\n${QS||S.set.q}${QS?'(降)':''}  上限 ${cap||'無'}  螢幕 ${(1000/PACE.vs).toFixed(0)}Hz`;
  PERF.ft=[];PERF.acc=0;PERF.cpu=0;PERF.cpuN=0}
 function loop(t){requestAnimationFrame(loop);if(paceSkip(t))return;if(touchDev&&SCREEN==='hub'&&!hubDrag&&hubPtr.size===0&&Math.abs(opRotV)<.02&&t-last<30)return;const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
- if(SCREEN==='raid'&&running&&!PAUSED&&dt>0){fpsAcc+=dt;fpsN++;if(fpsAcc>=1){const fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0;fpsMax=Math.max(fps,fpsMax*.995);const thr=Math.min(40,fpsMax*.8);fpsLowT=fps<thr?fpsLowT+1:0;const auto=S.set.autoRes===true,cq=QS||S.set.q;if(auto&&fps>fpsMax*.95&&fps>thr+8&&DRS<1){DRS=Math.min(1,DRS+.05);setPR()}if(auto&&fpsLowT>=2&&DRS>.86){DRS=Math.max(.85,DRS-.05);setPR();fpsLowT=0}else if(auto&&fpsLowT>=4&&QDOWN[cq]){QS=QDOWN[cq];QApplied=null;applyQuality();fpsLowT=0}}}
+ if(SCREEN==='raid'&&running&&!PAUSED&&dt>0){fpsAcc+=dt;fpsN++;if(fpsAcc>=1){const fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0;fpsMax=Math.max(fps,fpsMax*.995);const thr=Math.min(40,fpsMax*.8);fpsLowT=fps<thr?fpsLowT+1:0;const auto=S.set.autoRes===true,cq=QS||S.set.q;if(auto&&fps>fpsMax*.95&&fps>thr+8&&DRS<1){DRS=Math.min(1,DRS+.05);setPR()}if(auto&&fpsLowT>=2&&DRS>.71){DRS=Math.max(.7,DRS-.05);setPR();fpsLowT=0}else if(auto&&fpsLowT>=4&&QDOWN[cq]){QS=QDOWN[cq];QApplied=null;applyQuality();fpsLowT=0}}}
  if(SCREEN==='raid'&&running){const c0=performance.now();if(!PAUSED){update(dt);if(TUT&&running)tutTick(dt);else ambient(dt);paceAuto(dt)}if(running)renderRaid();perfTick(dt,performance.now()-c0)}
  else if(SCREEN==='hub'){hubFrame(dt);R.shadowMap.autoUpdate=true;R.setRenderTarget(null);R.clear();R.render(hubScene,hubCam)}}
 // 啟動
