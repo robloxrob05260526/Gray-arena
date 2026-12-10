@@ -21,12 +21,13 @@
 | metal_toolbox.glb | https://polyhaven.com/a/metal_toolbox |
 
 ## 其他既有素材
-art/t、art/s、art/g、art/i、snd、soldier.glb 為專案原有素材，來源未在此記錄。
+art/t、art/s、art/g、art/i、snd 為專案原有素材，來源未在此記錄。
 
 ## 士兵模型（soldier.glb）
-外觀網格與貼圖來源：[Grab3D「Soldier」](https://grab3d.com/models/characters/soldier/)，授權 **CC0**。
-已在 Blender 中擺成 T 字姿勢、減面到約 1.25 萬三角形、貼圖縮成 1024px，並把權重綁到原本的 Mixamo 骨架與動作（Idle/Walk/Run），所以遊戲裡的動作與命中判定不變。
+This work is based on "Modern Soldier" (https://sketchfab.com/3d-models/modern-soldier-358b4fb07f0146cb9b9063342db5897a) by Blue Spirit (https://sketchfab.com/Blue-Spirit) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+修改內容：19 個材質合併成單一貼圖集（顏色 2048、法線 1024、粗糙/金屬 512）、分部位減面到約 1.4 萬三角形、轉向並對位到原本的 Mixamo 骨架、作戰服加厚、權重轉移後綁到骨架；遊戲內再依兵種重新上色。腳本在 tools/pipeline/soldier_new/。
 soldier_lod.json 為用 meshoptimizer 重新產生的遠距簡化索引。
+（舊版 soldier.glb 為 Grab3D「Soldier」CC0 掃描模型，2026-12-10 起不再使用。）
 
 ## Guns (first-person models, art/g3/)
 
@@ -163,4 +164,3 @@ Rendered in three.js with studio lighting. Sketchfab models are CC BY 4.0 (https
 
 ## 第三人稱槍模（art/g3w/*.glb）
 與上方 art/g3 同一批 Sketchfab CC BY 4.0 模型（作者見上表），另外減面到約 1.3k 三角形、貼圖縮成 256px WebP，給 AI 與其他玩家手上的槍用。
-soldier.glb 的貼圖另做了邊緣填色（UV 碎塊之間的黑色縫隙用鄰近顏色填滿），避免手機低解析度時出現裂紋。
