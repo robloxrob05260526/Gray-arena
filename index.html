@@ -5870,11 +5870,25 @@ function makeSoldier(kind,gunModel,noHB,gunKey,seed){if(!SOLDIER)return null;if(
  try{if(kind==='player'){const pc=window._PGM||(window._PGM=new Map()),gv=new Set(Object.values(GM));root.traverse(o=>{if(o.isMesh&&gv.has(o.material)){let m=pc.get(o.material);if(!m){m=o.material.clone();m.onBeforeCompile=()=>{};m.color.multiplyScalar(.5).lerp(new THREE.Color(0x242a2e),.4);pc.set(o.material,m)}o.material=m}})}}catch(err){}
  const mixer=new THREE.AnimationMixer(root),A={};SOLDIER.animations.forEach(c=>{if(c.name==='TPose')return;const a=mixer.clipAction(c);a.play();a.setEffectiveWeight(c.name==='Idle'?1:0);A[c.name]=a});
  if(window.SOLDIER_ANIM)setupSoldierActions(mixer,A);mixer.update(Math.random()*2);let sp0=null;if(B.Spine2){g.updateMatrixWorld(true);sp0=new THREE.Vector3();B.Spine2.getWorldPosition(sp0);g.worldToLocal(sp0)}
- const gunG=new THREE.Group();g.add(gunG);const wg=worldGun(gunModel,gunG,gunKey||({rifle:['ar','k74','br17','k47'][Math.floor(Math.random()*4)],smg:['smg','vk9','pdw'][Math.floor(Math.random()*3)],dmr:kind==='sniper'?'s98':'dmr',shotgun:'sg',pistol:'p9'}[gunModel]));
+ const gunG=new THREE.Group();g.add(gunG);const gk=gunKey||({rifle:['ar','k74','br17','k47'][Math.floor(Math.random()*4)],smg:['smg','vk9','pdw'][Math.floor(Math.random()*3)],dmr:kind==='sniper'?'s98':'dmr',shotgun:'sg',pistol:'p9'}[gunModel]),wg=worldGun(gunModel,gunG,gk);
  try{mergeWorldGun(wg.g)}catch(err){console.warn('mergeGun',err)}if(false){addOutline(g)}
  const parts=[];const hb=(part,sx,sy,sz)=>{if(noHB)return null;const m=new THREE.Mesh(G,HBM);m.scale.set(sx,sy,sz);m.userData.part=part;m.matrixAutoUpdate=false;scene.add(m);parts.push(m);return m};
  const H={head:hb('head',.3,.32,.3),torso:hb('body',.5,.6,.36),pelvis:hb('body',.42,.28,.3),lt:hb('limb',.2,1,.2),rt:hb('limb',.2,1,.2),ls:hb('limb',.17,1,.17),rs:hb('limb',.17,1,.17),la:hb('limb',.15,1,.15),ra:hb('limb',.15,1,.15)};
- return {g,root,B,mixer,A,gunG,muz:wg.muz,parts,H:noHB?null:H,wt:{Idle:1,Walk:0,Run:0},sp0,aimP:0,ready:0,kind,lhZ:gunModel==='pistol'?.03:gunModel==='smg'?.2:.3}}
+ const SO={g,root,B,mixer,A,gunG,muz:wg.muz,parts,H:noHB?null:H,wt:{Idle:1,Walk:0,Run:0},sp0,aimP:0,ready:0,kind,lhZ:gunModel==='pistol'?.03:gunModel==='smg'?.2:.3};if(!window.HUBBUILD)try{worldGunReal(SO,wg,gk)}catch(err){console.warn('g3w',err)}return SO}
+// ===== 第三人稱真實槍模（art/g3w：第一人稱模型減面到約 1.3k 三角形、256px 貼圖）=====
+const G3W={},G3WL={},G3WQ={},G3WLEN={p9:.21,m45:.22,smg:.6,vk9:.62,pdw:.6,ar:.9,k74:.94,k47:.9,br17:.92,sa12:.98,sg:1.0,l46:1.02,dmr:1.05,sv:1.1,s98:1.15,r50:1.2,l338:1.22};
+function g3wLoad(k,cb){if(G3W[k])return cb(G3W[k]);(G3WQ[k]||(G3WQ[k]=[])).push(cb);if(G3WL[k])return;G3WL[k]=1;
+ new THREE.GLTFLoader().load('art/g3w/'+k+'.glb',gl=>{const sc=gl.scene;sc.traverse(o=>{if(o.isMesh){[].concat(o.material).forEach(m=>{m.envMapIntensity=.9})}});sc.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(sc);G3W[k]={sc,bb};(G3WQ[k]||[]).forEach(f=>{try{f(G3W[k])}catch(e){console.warn('g3w',e)}});G3WQ[k]=null},undefined,e=>{console.warn('g3w load',k,e)})}
+function worldGunReal(s,wg,k){if(!k||k==='p9'||k==='m45'||!G3K.has(k)||typeof G3H==='undefined'||!G3H[k])return;g3wLoad(k,W=>{if(s.dead&&!s.gunG.parent)return;
+ const bb=W.bb,len=bb.max.z-bb.min.z,L=G3WLEN[k]||.9,sc=L/len,[gf,hf]=G3H[k],h=(bb.max.y-bb.min.y)*sc;
+ // 原模型槍口在 -Z（第一人稱朝前）：轉 180° 讓槍口朝 +Z；握把對齊右手、護木對齊左手
+ const r=W.sc.clone(true);r.rotation.y=Math.PI;r.scale.setScalar(sc);
+ const muzZ=-bb.min.z*sc;// 轉向後槍口所在 z（相對原點）
+ const gripZ=muzZ-gf*L,cy=(bb.min.y+bb.max.y)/2*sc;r.position.set((bb.min.x+bb.max.x)/2*sc,.02-(cy+h*.28),-.03-gripZ);
+ r.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.gun=1;o.userData.noOL=1;o.frustumCulled=false}});
+ wg.g.children.forEach(c=>{if(c.isMesh)c.visible=false});wg.g.add(r);
+ s.lhZ=Math.max(.03,(gf-hf)*L-.03);if(s.muz){s.muz.position.set(0,.02,L*gf+.0)}})}
+
 
 // ================= 敵人陣營裝備（民兵／傭兵／重甲兵／狙擊手） =================
 const GM={};{const s=(c,r,m)=>stdM(c,r,m||0);Object.assign(GM,{tan:s(0x8b7a55,.9),cloth:s(0x6b6545,.95),scarf:s(0xa38f68,.95),coy:s(0x6f6045,.85),blk:s(0x24272b,.7,.1),helm:s(0x3b4034,.55,.1),
@@ -5983,7 +5997,7 @@ function animSoldier2(s,dt,spd,combat,aimPitch,crouch,full){
  const yaw=g.rotation.y,sy=Math.sin(yaw),cy=Math.cos(yaw);let th=0;
  if(mvd>.25){const lx=s.vx*cy-s.vz*sy,lz=s.vx*sy+s.vz*cy;th=Math.atan2(lx,lz)}
  const at=Math.abs(th);if(s.bk){if(at<1.75)s.bk=0}else if(at>2.0&&mvd>.25)s.bk=1;
- const dirS=s.bk?-1:1;let hy=s.bk?th-Math.sign(th)*Math.PI:th;hy=clamp(hy,-1.05,1.05);
+ const dirS=s.bk?-1:1;let hy=s.bk?th-Math.sign(th)*Math.PI:th;hy=clamp(hy,-.7,.7);
  const m=sstep(.15,.7,v);s.hy+=(hy*m-s.hy)*Math.min(1,dt*8);
  // 權重
  const wj=sstep(1.7,3.8,v),ws=sstep(5.2,6.4,v),st=1-cw,W={Idle:st*(1-m),Walk:st*m*(1-wj),Jog:st*m*wj*(1-ws),Sprint:st*m*wj*ws,CrIdle:cw*(1-m),CrWalk:cw*m,Air:0};
@@ -5995,7 +6009,7 @@ function animSoldier2(s,dt,spd,combat,aimPitch,crouch,full){
  s.ready=lerp(s.ready,combat?1:0,Math.min(1,dt*6));s.aimP=lerp(s.aimP,aimPitch,Math.min(1,dt*8));
  const r=s.ready,B=s.B,vis=g.visible&&s.gunG.visible;
  // 下半身轉向移動方向，脊椎反向扭回來，上半身朝前／朝槍口
- if(vis&&B.Hips&&Math.abs(s.hy)>.02){g.updateMatrixWorld(true);wRot(B.Hips,UPV,s.hy);wRot(B.Spine,UPV,-s.hy*.4);wRot(B.Spine1,UPV,-s.hy*.3);wRot(B.Spine2,UPV,-s.hy*.3)}
+ if(vis&&B.Hips&&Math.abs(s.hy)>.02){g.updateMatrixWorld(true);wRot(B.Hips,UPV,s.hy);wRot(B.Spine,UPV,-s.hy*.3);wRot(B.Spine1,UPV,-s.hy*.35);wRot(B.Spine2,UPV,-s.hy*.35)}
  // 蹲姿舉槍時把駝背的上身拉直，視線才對得上準星
  if(vis&&B.Neck&&r*cw>.02){g.updateMatrixWorld(true);B.Hips.getWorldPosition(_A);B.Neck.getWorldPosition(_B);_B.sub(_A);_YR.set(1,0,0).applyQuaternion(g.quaternion);_YV.set(0,0,1).applyQuaternion(g.quaternion);const fix=(Math.atan2(_B.dot(_YV),_B.y)-.22)*r*cw;if(fix>0){wRot(B.Spine,_YR,-fix*.5);wRot(B.Spine1,_YR,-fix*.5)}}
  if(vis&&B.Spine1&&full&&r>.05){g.updateMatrixWorld(true);_YR.set(1,0,0).applyQuaternion(g.quaternion);const pa=-s.aimP*r;wRot(B.Spine1,_YR,pa*.3);wRot(B.Spine2,_YR,pa*.3)}
@@ -6003,8 +6017,8 @@ function animSoldier2(s,dt,spd,combat,aimPitch,crouch,full){
  g.updateMatrixWorld(true);let ox=0,oy=0,oz=0;
  if(B.Spine2&&s.sp0){B.Spine2.getWorldPosition(_YV);g.worldToLocal(_YV);ox=(_YV.x-s.sp0.x)*.8;oy=_YV.y-s.sp0.y;oz=_YV.z-s.sp0.z}else oy=-(cw*.35);
  // 模型正面是 +Z、右手在 -X：低姿警戒時槍斜放胸前，戰鬥時槍托抵右肩、槍身與視線同高
- const pis=s.lhZ<.05,gy=lerp(1.13,pis?1.38:1.42,r),gz=lerp(.24,pis?.42:.34,r),gx=lerp(-.1,pis?-.03:-.11,r);s.gunG.position.set(gx+ox,gy+oy,gz+oz);
- const spr=W.Sprint*(1-r);s.gunG.rotation.set(lerp(.6,-s.aimP,r)+spr*.25,lerp(.55,0,r)+spr*.25,lerp(-.15,0,r));
+ const pis=s.lhZ<.05,gy=lerp(1.13,pis?1.38:1.42,r),gz=lerp(.24,pis?.4:.28,r),gx=lerp(-.1,pis?-.03:-.11,r);s.gunG.position.set(gx+ox,gy+oy,gz+oz);
+ const spr=W.Sprint*(1-r);s.gunG.rotation.set(lerp(.36,-s.aimP,r)+spr*.15,lerp(.75,0,r)+spr*.1,lerp(-.2,0,r));
  if(!vis){g.updateMatrixWorld(true);return}
  g.updateMatrixWorld(true);
  _GRIP.set(0,-.07,-.03);s.gunG.localToWorld(_GRIP);_HG.set(0,-.03,s.lhZ);s.gunG.localToWorld(_HG);
