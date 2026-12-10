@@ -164,3 +164,20 @@ Rendered in three.js with studio lighting. Sketchfab models are CC BY 4.0 (https
 
 ## 第三人稱槍模（art/g3w/*.glb）
 與上方 art/g3 同一批 Sketchfab CC BY 4.0 模型（作者見上表），另外減面到約 1.3k 三角形、貼圖縮成 256px WebP，給 AI 與其他玩家手上的槍用。
+
+## Item icons, 2026-12-10 realism pass (art/i/*.webp)
+
+Rendered in three.js (tools/pipeline/icons, cfg.json). Sketchfab models are CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: parts isolated, phone screen blanked, rendered to 2D. `lbar`, `sbar`, `hstop` are procedural (made for this game, icon2.html PROC).
+
+| Icon | Model | Author | Source |
+|---|---|---|---|
+| cpu | 3D PBR Quantum GenX3 Processor / CPU (Imaginary) | mustafaozgen | https://sketchfab.com/3d-models/3d-pbr-quantum-genx3-processor-cpu-imaginary-a50bafa2d9914caa9bf185cd16e6935f |
+| gren | M67 | Firewarden | https://sketchfab.com/3d-models/m67-52dc34ff97984927b0322326e3171467 |
+| sample | Blood tube vacutainer | sinnervoncrawsz | https://sketchfab.com/3d-models/blood-tube-vacutainer-f8ab14f2d03d475285637e10e5b5133d |
+| vg | ALFA mod 4 RIOT | heavypayload | https://sketchfab.com/3d-models/alfa-mod-4-riot-a3d66ae7c690404cacc07ddc63fa3b21 |
+| hstock | MAB GEN2 stock | heavypayload | https://sketchfab.com/3d-models/mab-gen2-stock-f8b712a315254354963e9713e6e3a9ed |
+| lstock | Zenitco PT-1 Stock Lowpoly | valterjherson1 | https://sketchfab.com/3d-models/zenitco-pt-1-stock-lowpoly-1-cf00001c4bdb4b0382d63dfa0a0adef0 |
+| thermal | FLIR E5 | rubiez | https://sketchfab.com/3d-models/flir-e5-c5c37e8cd607424fbdb06c7ae2924924 |
+| morph | Morphine Auto Injector | doodyk2019 | https://sketchfab.com/3d-models/morphine-auto-injector-338fcd5ea9de466ab71641ff9f528724 |
+| phone | Cell Phone | MattGilchrist | https://sketchfab.com/3d-models/cell-phone-793b092deff04d9fae3a368230bbc06f |
+| energy | Beer can | illusive_skarwing | https://sketchfab.com/3d-models/beer-can-b3257907af8248ab99cd27ff8c6a86d1 |

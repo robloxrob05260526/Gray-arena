@@ -463,6 +463,94 @@ body.tutOn #timer,body.tutOn #exinfo,body.tutOn #toast{display:none!important}
 #exWarn:before{content:'撤離中';position:absolute;left:50%;top:14%;transform:translateX(-50%);font-weight:800;letter-spacing:.4em;color:#ffb347;font-size:14px;text-shadow:0 0 8px #000}
 @keyframes exPulse{0%,100%{filter:brightness(.6)}50%{filter:brightness(1.4)}}
 #exDone{position:fixed;inset:0;pointer-events:none;z-index:30;opacity:0;background:radial-gradient(circle at 50% 50%,#fff 0%,#f4ffd6 40%,rgba(207,243,62,.4) 75%)}#exDone.on{animation:exDoneA 1.1s ease-out forwards}@keyframes exDoneA{0%{opacity:0}8%{opacity:1}100%{opacity:0}}
+
+/* ===== 寫實軍事介面（v2）：去掉螢光綠、發光、漸層卡片；平面深灰底＋細線＋低飽和琥珀色行動色 ===== */
+:root{--acc:#d2a24c;--go:#8fb36a;--bg:#0c0d0e;--glass:rgba(16,17,18,.94);--glass2:rgba(22,24,25,.95);--line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.13);--ink:#e4e2da;--mut:#8d8f88;--lime:#d2a24c;
+ --r0:#8e918b;--r1:#6f9a5c;--r2:#4f84bd;--r3:#8a69b8;--r4:#c39b45;--r5:#b9544b;--pan:#121315;--pan2:#17191b;--edge:#26292c}
+.num{font-family:'Barlow Condensed','Noto Sans TC',sans-serif}
+#hub{background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 14%,transparent 78%,rgba(0,0,0,.55))}
+.top{background:#0b0c0d;border-bottom:1px solid var(--edge);box-shadow:none;gap:20px}
+.logo{letter-spacing:.18em;font-size:19px;font-weight:700}.logo i{width:4px;height:20px;background:var(--acc);box-shadow:none;transform:none}
+.tab{letter-spacing:.12em;color:#80837d;font-weight:500}.tab.on{color:#f1efe8;text-shadow:none;font-weight:700}
+.tab.on:after{left:12px;right:12px;bottom:0;height:2px;background:var(--acc);box-shadow:none}
+.wallet small{letter-spacing:.08em;color:#7a7d77}.wallet b{font-weight:600}
+.coin{background:none!important;border:1.5px solid var(--acc);width:10px;height:10px}
+.gear,#gearH,.top>button{border-radius:2px!important;border:1px solid var(--edge)!important;background:#141618!important;box-shadow:none!important}
+.panel{background:var(--glass);border:1px solid var(--edge);border-radius:2px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.panel:before,.panel:after{display:none}
+.ph{border-bottom:1px solid var(--line);padding:9px 12px 7px}.ph h2{font-size:13px;letter-spacing:.2em;font-weight:700;color:#d9d7cf}.ph span{font-size:11px;color:#777a74}
+/* 配裝欄 */
+.slot{border-radius:2px;border:1px solid var(--edge);background:#15171a;box-shadow:none;transition:border-color .15s}
+.slot:hover{border-color:#4a4d50}
+.slot:not(.empty):after{height:2px;box-shadow:none;opacity:.9}
+.slot small{letter-spacing:.14em;color:#73766f}.slot .nm{text-shadow:none}
+.slot .ii{filter:drop-shadow(0 3px 4px rgba(0,0,0,.7))}
+.slot.empty{border:1px dashed #2f3235;background:#111214}
+.rb0,.rb1,.rb2,.rb3,.rb4,.rb5{background:#15171a!important}
+.rb0{box-shadow:inset 2px 0 0 var(--r0)}.rb1{box-shadow:inset 2px 0 0 var(--r1)}.rb2{box-shadow:inset 2px 0 0 var(--r2)}.rb3{box-shadow:inset 2px 0 0 var(--r3)}.rb4{box-shadow:inset 2px 0 0 var(--r4)}.rb5{box-shadow:inset 2px 0 0 var(--r5)}
+.smb{border-radius:2px!important;background:#1b1d1f!important;border:1px solid #3a3d40!important;color:#e4e2da!important;letter-spacing:.06em;font-weight:600}
+.mapcard .mshot:after{background:linear-gradient(180deg,transparent 45%,rgba(12,13,14,.95))}
+.mtitle small{color:#a9aba4;letter-spacing:.24em}.mtags span{border-radius:1px;background:#16181a;border-color:var(--edge);color:#b9bbb4}
+.mode{border-radius:2px;background:#15171a;border-color:var(--edge)}.mode.on{border-color:var(--acc);background:rgba(210,162,76,.08);box-shadow:none}
+#go{background:var(--acc);color:#16120a;border-radius:2px;clip-path:none;box-shadow:none;letter-spacing:.32em;font-weight:700}
+#go:hover{filter:brightness(1.06)}#go:active{filter:brightness(.92)}
+#go small{letter-spacing:.08em;opacity:.7}
+/* 篩選列 */
+.chips{gap:0;padding:0 12px;border-bottom:1px solid var(--line)}
+.chips button,.chip{border-radius:0!important;border:0!important;background:none!important;color:#8a8d86;min-height:36px;padding:0 13px;position:relative;font-size:13px;letter-spacing:.06em}
+.chips button.on,.chip.on{background:none!important;color:#f1efe8!important;font-weight:700}
+.chips button.on:after,.chip.on:after{content:'';position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--acc)}
+.chips .sbtn{margin:5px 0 5px 6px;min-height:28px;border-radius:2px;background:#17191b;border-color:var(--edge);font-size:12px}
+/* 稀有度：平面深底＋細色框＋底部色條，無動態閃光 */
+.t0,.t1,.t2,.t3,.t4,.t5{animation:none!important;box-shadow:none}
+.t0{background:linear-gradient(180deg,#1c1e1f,#222524);border-color:#8e918b55;color:#d8d9d3}
+.t1{background:linear-gradient(180deg,#1a201a,#1f281e);border-color:#6f9a5c66;color:#cfe0c6}
+.t2{background:linear-gradient(180deg,#191e25,#1c2531);border-color:#4f84bd70;color:#c7d6ea}
+.t3{background:linear-gradient(180deg,#1e1a25,#251f30);border-color:#8a69b870;color:#ddd0ee}
+.t4{background:linear-gradient(180deg,#221e15,#2b2517);border-color:#c39b4580;color:#efe2c2}
+.t5{background:linear-gradient(180deg,#24181a,#2e1c1d);border-color:#b9544b88;color:#f0d4d0}
+.tile{border-radius:1px}.tile b{font-weight:500;text-shadow:0 1px 2px #000}.tile .ii{filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
+.tile.pop.g2,.tile.pop.g3,.tile.pop.g4,.tile.pop.g5{box-shadow:none}
+.gridbox{border-color:#2b2e31!important;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px var(--c)),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px var(--c)),#0f1011!important}
+/* 交易行：商品列 */
+.mrows{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));grid-auto-rows:max-content;gap:6px;padding:8px 12px 12px}
+.mrow{grid-template-columns:118px minmax(0,1fr);gap:12px;border:1px solid var(--edge);border-radius:2px;padding:0;background:#141517;align-items:stretch;min-height:84px}
+.mrow:hover{border-color:#3a3d40}
+.mrow .ic{height:86px;border:0!important;border-radius:0;padding:8px 10px;position:relative;background:radial-gradient(90% 85% at 50% 45%,#34373a,#1a1b1d)!important}
+.mrow .ic:after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--rc,#8e918b)}
+.mrow .ic.t0{--rc:var(--r0)}.mrow .ic.t1{--rc:var(--r1)}.mrow .ic.t2{--rc:var(--r2)}.mrow .ic.t3{--rc:var(--r3)}.mrow .ic.t4{--rc:var(--r4)}.mrow .ic.t5{--rc:var(--r5)}
+.mrow .ic .ii{filter:drop-shadow(0 4px 5px rgba(0,0,0,.75))}
+.mrow .mi{display:flex;flex-direction:column;padding:8px 10px 8px 0;min-width:0}
+.mrow b{font-size:14px;font-weight:700;letter-spacing:.02em}.mrow small{color:#80837d;font-size:11px;margin-top:2px}
+.mrow .mb{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px}
+.mrow .pr{font-size:19px;font-weight:600;color:#e8e3d3;letter-spacing:.02em}.mrow .pr i{font-style:normal;font-size:13px;color:#8d8f88;margin-right:3px}
+.mrow .buy,.dbtn.pri,.buy{border-radius:2px!important;box-shadow:none}
+.mrow .buy{margin:0;min-height:30px;padding:0 14px;background:#d9d6cc!important;border:0!important;color:#141414!important;font-size:13px;font-weight:700;letter-spacing:.12em}
+.mrow .buy:hover{background:var(--acc)!important}
+.mrow .buy:disabled{background:#232527!important;color:#5f625d!important}
+.mrow.poor .pr{color:#a0574f}
+.dbtn{border-radius:2px;border-color:var(--edge);background:#17191b}
+.dbtn.pri{background:var(--acc)!important;border-color:var(--acc)!important;color:#16120a!important}
+.sbtn{border-radius:2px;background:#17191b;border-color:var(--edge)}
+.detail h3{font-size:16px;letter-spacing:.1em}.kv{border-bottom-color:var(--line)}
+.dicon{border-radius:2px;border-color:var(--edge);background:radial-gradient(90% 80% at 50% 45%,#2a2d2f,#17181a)!important}
+/* 戰備頁 */
+#metaTabs button{border-radius:2px;background:#15171a;border-color:var(--edge);color:#9a9c95}
+#metaTabs button.on{background:#1d1f21!important;color:#f1efe8!important;border-color:var(--acc)!important;box-shadow:inset 0 -2px 0 var(--acc)}
+.mq{border-radius:2px;background:#141517;border-color:var(--edge)}.mbar{border-radius:0;height:3px}.mbar i{background:var(--acc)}
+.mrw{color:#d2b06a}
+.cxi,.opc,.opcard{border-radius:2px}
+.prow,.idet,.ipan{border-radius:2px}
+.pick .panel{background:#121315}
+/* 新手教學、結算 */
+#tour .tspot{border-radius:2px}#tour .tcard,#tutCard{border-radius:2px;background:#121315}
+#rStamp.ok{color:#d9d6cc;text-shadow:none}#rStamp.no{color:#c4524a;text-shadow:none}
+.rok .fig2:first-child{border-color:#8fb36a88;box-shadow:none}.rok .fig2:first-child b{color:#a9c98a}
+.rok{background:radial-gradient(120% 80% at 50% 0%,#1d2219 0%,var(--bg) 62%)!important}.rno{background:radial-gradient(120% 80% at 50% 0%,#2a1715 0%,var(--bg) 62%)!important}
+#regBn small{color:var(--acc)}#regBn:after{background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+#exDone{background:radial-gradient(circle at 50% 50%,#fff 0%,#f2efe6 40%,rgba(210,162,76,.35) 75%)}
+.fig2{border-radius:2px}#back{border-radius:2px}
+#loading .brk{border-color:rgba(210,162,76,.7)}#loading .lt2{color:#d2a24c}#loading .bar i{background:#d2a24c;box-shadow:none}#loading .ring:after{background:conic-gradient(from 0deg,transparent 0deg,transparent 300deg,rgba(210,162,76,.18) 358deg,transparent 360deg)}
 </style></head><body>
 <div id="view"></div>
 <div id="loading"><div class="bg"></div><div class="topo"></div><div class="grain"></div><i class="brk a"></i><i class="brk b"></i><i class="brk c"></i><i class="brk d"></i>
@@ -502,7 +590,7 @@ LP.set(6,'載入 3D 引擎中…');
   </section>
   <section class="deploy">
    <div class="panel mapcard">
-    <div class="mshot"><img id="mapShot" alt=""><canvas id="mapThumb" width="300" height="120"></canvas><div class="mtitle"><small>烽火地帶 · 戰區</small><h3>零號工業區</h3></div></div><div class="mtags"><span>200m 大地圖</span><span>15 分鐘</span><span>3 個撤離點</span><span>約 30 名敵人</span></div>
+    <div class="mshot"><img id="mapShot" alt=""><canvas id="mapThumb" width="300" height="120"></canvas><div class="mtitle"><small>撤離行動 · 戰區</small><h3>零號工業區</h3></div></div><div class="mtags"><span>200m 大地圖</span><span>15 分鐘</span><span>3 個撤離點</span><span>約 30 名敵人</span></div>
     <div class="modes" id="modes"></div>
     <div class="eqv"><span>攜帶裝備價值</span><b class="num" id="eqVal">0</b></div>
    </div>
@@ -527,7 +615,7 @@ LP.set(6,'載入 3D 引擎中…');
    <div class="kv"><span>成功撤離</span><b class="num" id="stExt">0</b></div>
    <div class="kv"><span>累計擊殺</span><b class="num" id="stKills">0</b></div>
    <p class="empty-d" style="margin:6px 0;text-align:left">交易行買的東西放進倉庫，到「出擊」頁裝備；槍械可在配裝欄按「改槍」安裝配件。死亡會失去身上裝備，安全箱物品永久保留。</p>
-   <p class="empty-d" style="margin:0 0 6px;text-align:left;font-size:11px">槍聲與上膛音效：Free Firearm Sound Library（Ben Jaszczak，CC0）。士兵模型：three.js 範例（Mixamo）。</p><button class="dbtn" id="openSet">靈敏度・開鏡・畫質設定</button>
+   <p class="empty-d" style="margin:0 0 6px;text-align:left;font-size:11px">槍聲與上膛音效：Free Firearm Sound Library（Ben Jaszczak，CC0）。士兵模型：Modern Soldier（Blue Spirit，CC BY 4.0）。其餘素材見 CREDITS.md。</p><button class="dbtn" id="openSet">靈敏度・開鏡・畫質設定</button>
    <button class="sbtn" id="reset" style="margin-top:auto">重置存檔</button>
   </section>
  </div>
@@ -6799,7 +6887,7 @@ const MF=[['all','全部'],['gun','槍械'],['ammo','彈藥'],['att','配件'],[
 function renderMarket(){$('mfilter').innerHTML=MF.map(f=>`<button class="chip${mFilter===f[0]?' on':''}" data-f="${f[0]}">${f[1]}</button>`).join('')+(mFilter==='ammo'?'<span class="sp" style="flex-basis:100%"></span>'+Object.keys(CAL).map(c=>`<button class="chip${mCal===c?' on':''}" data-c="${c}">${CAL[c].n}</button>`).join(''):'');
  const ok=k=>{const t=DEF[k].t;return mFilter==='all'||(mFilter==='gun'&&t==='gun')||(mFilter==='att'&&t==='att')||(mFilter==='armor'&&(t==='helmet'||t==='armor'))||(mFilter==='bag'&&t==='bag')||(mFilter==='med'&&(t==='med'||t==='ammo'||t==='gren'))};
  $('mrows').innerHTML=(mFilter==='ammo'?[1,2,3,4,5].map(l=>amK(mCal,l)):MK.filter(ok)).map(k=>{const d=DEF[k];let s=d.g?`${CAL[d.cal]?CAL[d.cal].n+'・':''}傷害 ${d.g.dmg}${d.g.pel>1?'×'+d.g.pel:''}・射速 ${d.g.rps}/秒・彈匣 ${d.g.mag}・射程 ${d.g.fall[0]}m${d.g.scope?'・內建 4 倍鏡':''}`:d.t==='ammo'?`${d.st} 發一盒・穿透 ${d.lv} 級・${d.d}`:d.t==='att'?d.d:d.dur?`防護 ${d.lv} 級・耐久 ${d.dur}`:d.cw?`容量 ${d.cw}×${d.ch} 格`:d.t==='med'?(d.d||`治療 +${d.heal}`):d.t==='gren'?'破片手榴彈':'補充全部槍彈藥';
-  return `<div class="mrow"><div class="ic t${d.r}" style="border:1px solid">${ii(d)}</div><div><b>${esc(d.n)}</b><small>${esc(s)}</small><button class="buy" data-k="${k}" ${S.money<mPrice(k)?'disabled':''}>¥ ${fmt(mPrice(k))}</button></div></div>`}).join('');
+  const poor=S.money<mPrice(k);return `<div class="mrow${poor?' poor':''}"><div class="ic t${d.r}">${ii(d)}</div><div class="mi"><b>${esc(d.n)}</b><small>${esc(s)}</small><div class="mb"><span class="pr num"><i>¥</i>${fmt(mPrice(k))}</span><button class="buy" data-k="${k}" ${poor?'disabled':''}>購買</button></div></div></div>`}).join('');
  $('stRaids').textContent=S.raids;$('stExt').textContent=S.ext;$('stKills').textContent=S.kills}
 $('mfilter').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){mCal=c.dataset.c;sfx.ui();renderMarket();return}const b=e.target.closest('[data-f]');if(!b)return;mFilter=b.dataset.f;if(mFilter==='ammo'){const g=S.eq.main||S.eq.side;if(g&&DEF[g.k].cal)mCal=DEF[g.k].cal}renderMarket()});
 $('mrows').addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||b.disabled)return;const k=b.dataset.k,d=DEF[k];if(d.t==='ammo'&&d.cal){const left=amAdd(S.stash,d.cal,d.lv,d.st);if(left===d.st){htoast('倉庫空間不足，先整理或出售');return}S.money-=d.price*(d.st-left);sfx.buy();htoast(`已購買 ${d.n} ×${d.st-left}，放入倉庫`);save();refreshHub();return}const it=mkIt(k);if(!autoPlace(S.stash,it)){htoast('倉庫空間不足，先整理或出售');return}S.money-=d.price;sfx.buy();htoast(`已購買 ${d.n}，放入倉庫`);save();refreshHub()});

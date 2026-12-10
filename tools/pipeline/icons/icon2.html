@@ -5,11 +5,47 @@ const S=1024;const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserve
 R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const sc=new THREE.Scene();sc.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.9;
 const key=new THREE.DirectionalLight(0xfff4e6,2.2);sc.add(key);const rim=new THREE.DirectionalLight(0xdfe8ff,1.6);sc.add(rim);const fill=new THREE.DirectionalLight(0xffffff,.5);sc.add(fill);
-let cur;window.show=async(url,o)=>{o=o||{};if(cur)sc.remove(cur);const gl=await new GLTFLoader().loadAsync(url);const g=gl.scene;cur=new THREE.Group();cur.add(g);sc.add(cur);
+
+// procedural parts (barrels, hand stop): lathe / extrude geometry with PBR metal + polymer
+function noiseTex(c1,amt,sz){const cv=document.createElement('canvas');cv.width=cv.height=sz||256;const x=cv.getContext('2d');const id=x.createImageData(cv.width,cv.height);for(let i=0;i<id.data.length;i+=4){const v=128+(Math.random()-.5)*amt;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255}x.putImageData(id,0,0);const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+const steel=()=>new THREE.MeshStandardMaterial({color:'#6a6d70',metalness:.8,roughness:.38,roughnessMap:noiseTex(0,90),bumpMap:noiseTex(0,40),bumpScale:.0004});
+const blued=()=>new THREE.MeshStandardMaterial({color:'#3a3d40',metalness:.6,roughness:.55,roughnessMap:noiseTex(0,80),bumpMap:noiseTex(0,50),bumpScale:.0005});
+const poly=c=>new THREE.MeshStandardMaterial({color:c||'#26282a',metalness:0,roughness:.78,bumpMap:noiseTex(0,120,512),bumpScale:.0012});
+function lathe(prof,m,seg){const pts=prof.map(([r,y])=>new THREE.Vector2(r,y));const g=new THREE.LatheGeometry(pts,seg||64);const me=new THREE.Mesh(g,m);me.rotation.z=-Math.PI/2;return me}
+function threads(r0,y0,y1,n){const p=[];const st=(y1-y0)/n;for(let i=0;i<=n;i++){p.push([r0,y0+i*st]);if(i<n)p.push([r0*1.12,y0+i*st+st/2])}return p}
+function barrel(L,muzzle){const g=new THREE.Group();const R=.0105;
+ // chamber/extension + tapered barrel + muzzle threads
+ const prof=[[0,-.002],[.017,0],[.017,.004],[.0155,.006],[.0155,.035],[.0135,.04],[.0125,.05],[R*1.08,.09]];
+ const tipStart=L-.032;prof.push([R,tipStart-.01],[R*.95,tipStart-.006]);
+ threads(.0078,tipStart,L-.003,9).forEach(p=>prof.push(p));prof.push([.0074,L],[.0032,L],[.0032,0]);
+ g.add(lathe(prof,steel()));
+ // gas block
+ const gb=new THREE.Mesh(new THREE.BoxGeometry(.024,.03,.026),blued());gb.position.set(L*.52,.006,0);g.add(gb);
+ const gt=lathe([[0,0],[.0052,0],[.0052,L*.3],[0,L*.3]],blued(),32);gt.position.set(L*.22,.02,0);g.add(gt);
+ // barrel nut at rear
+ const nut=lathe([[0,0],[.022,0],[.022,.016],[.019,.02],[0,.02]],blued(),12);nut.position.x=.03;g.add(nut);
+ if(muzzle){const fh=lathe([[0,0],[.0115,0],[.0115,.036],[.0105,.04],[.0,.04]],blued(),6);fh.position.x=L-.004;g.add(fh)}
+ return g}
+window.PROC={
+ lbar:()=>barrel(.62,false),
+ sbar:()=>barrel(.27,false),
+ hstop:()=>{const g=new THREE.Group();
+  // picatinny base
+  const sh=new THREE.Shape();sh.moveTo(-.011,0);sh.lineTo(.011,0);sh.lineTo(.011,.004);sh.lineTo(.008,.007);sh.lineTo(-.008,.007);sh.lineTo(-.011,.004);sh.closePath();
+  const base=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.05,bevelEnabled:true,bevelSize:.0006,bevelThickness:.0006,bevelSegments:2}),blued());base.position.z=-.025;g.add(base);for(let i=0;i<4;i++){const sl=new THREE.Mesh(new THREE.BoxGeometry(.024,.0035,.0055),blued());sl.position.set(0,.0058,-.019+i*.0128);g.add(sl)}
+  // angled stop body (polymer)
+  const s2=new THREE.Shape();s2.moveTo(0,0);s2.lineTo(.05,0);s2.bezierCurveTo(.05,.006,.03,.014,.024,.03);s2.lineTo(.008,.03);s2.quadraticCurveTo(0,.03,0,.02);s2.closePath();
+  const body=new THREE.Mesh(new THREE.ExtrudeGeometry(s2,{depth:.022,bevelEnabled:true,bevelSize:.0025,bevelThickness:.0025,bevelSegments:4}),poly('#2b2a27'));
+  body.rotation.y=Math.PI/2;body.position.set(-.011,-.03,.025);g.add(body);
+  // cross bolt
+  const bolt=lathe([[0,0],[.0035,0],[.0035,.03],[0,.03]],steel(),20);bolt.rotation.set(0,Math.PI/2,Math.PI/2);bolt.rotation.set(Math.PI/2,0,0);bolt.position.set(0,.003,-.015);g.add(bolt);
+  g.rotation.x=Math.PI;return g},
+};
+let cur;window.show=async(url,o)=>{o=o||{};if(cur)sc.remove(cur);const g=o.proc?PROC[o.proc]():(await new GLTFLoader().loadAsync(url)).scene;cur=new THREE.Group();cur.add(g);sc.add(cur);
  if(o.rot)g.rotation.set(...o.rot.map(d=>d*Math.PI/180),'YXZ');
  g.updateMatrixWorld(true);
  // optional: keep only meshes matching / pick largest top-level mesh index
- const meshes=[];g.traverse(m=>{if(m.isMesh){meshes.push(m);if(m.material){const ms=[].concat(m.material);ms.forEach(mt=>{mt.side=THREE.DoubleSide;if(o.env!=null)mt.envMapIntensity=o.env;if(o.tint){mt.color.set(o.tint);if(o.sat!=null&&mt.map){}}})}}});
+ const meshes=[];g.traverse(m=>{if(m.isMesh){meshes.push(m);if(m.material){const ms=[].concat(m.material);ms.forEach(mt=>{mt.side=THREE.DoubleSide;if(o.env!=null)mt.envMapIntensity=o.env;if(o.dark&&new RegExp(o.dark,'i').test(mt.name)){mt.map=null;mt.emissiveMap=null;mt.emissive?.set(0);mt.color.set('#0b0c0d');mt.roughness=.15;mt.metalness=0;mt.needsUpdate=true}if(o.tint){mt.color.set(o.tint);if(o.sat!=null&&mt.map){}}})}}});
  if(o.only){const re=new RegExp(o.only,'i');meshes.forEach(m=>{if(!re.test(m.name+' '+(m.parent?.name||'')+' '+[].concat(m.material).map(x=>x.name).join(' ')))m.visible=false})}
  if(o.hide){const re=new RegExp(o.hide,'i');meshes.forEach(m=>{if(re.test(m.name+' '+(m.parent?.name||'')+' '+[].concat(m.material).map(x=>x.name).join(' ')))m.visible=false})}
  if(o.idx!=null){const vis=meshes.filter(m=>m.visible);vis.forEach((m,i)=>{if(!o.idx.includes(i))m.visible=false})}
