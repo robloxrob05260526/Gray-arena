@@ -1,0 +1,246 @@
+{
+"a1": {
+"v": 1
+},
+"a2": {
+"v": 1
+},
+"a3": {
+"v": 1
+},
+"a4": {
+"v": 1
+},
+"ag": {
+"idx": [
+0,
+1,
+2
+],
+"az": 60
+},
+"antib": {
+"only": "^Curative",
+"az": 30,
+"pad": 1.4
+},
+"arep": {
+"v": 1
+},
+"b1": {
+"v": 1
+},
+"b2": {
+"v": 1
+},
+"b3": {
+"v": 1
+},
+"band": {
+"v": 1
+},
+"cigar": {
+"v": 1
+},
+"core": {
+"v": 1
+},
+"docs": {
+"el": 55,
+"az": 25,
+"idx": [
+0
+]
+},
+"drone": {
+"v": 1
+},
+"gold": {
+"v": 1
+},
+"gpu": {
+"v": 1
+},
+"gren": {
+"v": 1
+},
+"ammo": {
+"az": -40
+},
+"board": {
+"el": 40
+},
+"bottle": {
+"idx": [
+4,
+5,
+6,
+7
+],
+"az": 20
+},
+"camera": {
+"v": 1
+},
+"cig": {
+"v": 1
+},
+"fuel": {
+"v": 1
+},
+"battery": {
+"v": 1
+},
+"chip": {
+"el": 50,
+"az": 20
+},
+"h2": {
+"v": 1
+},
+"h3": {
+"v": 1
+},
+"heart": {
+"v": 1
+},
+"ifak": {
+"v": 1
+},
+"jade": {
+"hide": "Plane",
+"tint": "#7fd39a",
+"az": 20
+},
+"laser": {
+"v": 1
+},
+"lighter": {
+"v": 1
+},
+"med": {
+"v": 1
+},
+"statue": {
+"v": 1
+},
+"vase": {
+"v": 1
+},
+"comp": {
+"only": "^Compensator_1_",
+"az": 75,
+"el": 15
+},
+"brake": {
+"only": "^Compensator_3_",
+"az": 75,
+"el": 15
+},
+"flash": {
+"only": "^Flashhider_2_",
+"az": 75,
+"el": 15
+},
+"sup": {
+"only": "^Silencer_2_",
+"az": 75,
+"el": 15
+},
+"hsup": {
+"only": "^Silencer_4_",
+"az": 75,
+"el": 15
+},
+"rd": {
+"only": "^Sight_1_",
+"az": 70,
+"el": 15
+},
+"holo": {
+"only": "^Sight_3_",
+"az": 70,
+"el": 15
+},
+"x2": {
+"only": "^Sight_2_",
+"az": 70,
+"el": 15
+},
+"x3": {
+"only": "^Scope_1_",
+"az": 70,
+"el": 15
+},
+"x4": {
+"only": "^Scope_3",
+"az": 70,
+"el": 15
+},
+"x6": {
+"only": "^Scope_3",
+"az": 115,
+"el": 18
+},
+"emag": {
+"only": "^Object_3[45] ",
+"az": 80,
+"el": 10
+},
+"qmag": {
+"only": "^Object_(29) ",
+"az": 80,
+"el": 10
+},
+"drum": {
+"only": "^Object_(39|40) ",
+"az": 60,
+"el": 20,
+"v": 1
+},
+"h1": {
+"v": 1
+},
+"hdd": {
+"v": 1
+},
+"morph": {
+"v": 1
+},
+"stim": {
+"v": 1
+},
+"nvg": {
+"v": 1
+},
+"pain": {
+"v": 1
+},
+"phase": {
+"tint": "#b98cff",
+"v": 1
+},
+"satphone": {
+"v": 1
+},
+"screw": {
+"v": 1
+},
+"surg": {
+"el": 5,
+"az": 0
+},
+"tablet": {
+"el": 40
+},
+"tape": {
+"v": 1
+},
+"usb": {
+"v": 1
+},
+"energy": {
+"only": "^Soda_1_",
+"az": 25
+}
+}

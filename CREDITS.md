@@ -104,3 +104,59 @@ Procedural cartridges (three.js lathe geometry), made for this game.
 來源：Quaternius「[Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html)」Standard 版，授權 **CC0**（公眾領域）。
 使用的動作：Idle_Loop、Walk_Loop、Jog_Fwd_Loop、Sprint_Loop、Crouch_Idle_Loop、Crouch_Fwd_Loop、Jump_Loop、Death01，以及 Pistol_Idle_Loop 的握槍手指。
 已用 tools/pipeline/anim/retarget.js 重定向到 soldier.glb 的 Mixamo 骨架（世界座標旋轉差、髖部位移依腿長縮放），手指只保留單一姿勢以減少檔案大小。
+## Item icons (art/i/*.webp, rendered from 3D models)
+
+Rendered in three.js with studio lighting. Sketchfab models are CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); Poly Haven models are CC0. Changes: parts isolated, recoloured where noted (jade, phase), rendered to 2D.
+
+| Icon(s) | Model | Author | Source | License |
+|---|---|---|---|---|
+| a1 | Vest | eKross | https://sketchfab.com/3d-models/vest-a1a17b557c464838b9e770d3d5099d54 | CC BY |
+| a2 | Combat Vest | csheffield | https://sketchfab.com/3d-models/combat-vest-ce92c014efd140deb6e918b3c59bf539 | CC BY |
+| a3 | Modern Tactical Vest / Plate Carrier | txyrm70 | https://sketchfab.com/3d-models/modern-tactical-vest-plate-carrier-abe8e567ae72431384ee7535845b6f45 | CC BY |
+| a4 | Tactical Plate Carrier Vest - Game Ready | txyrm70 | https://sketchfab.com/3d-models/tactical-plate-carrier-vest-game-ready-3b51e6329dbb4b0aa14e43f12eb6c42a | CC BY |
+| ag | Low-Poly Magpul AFG | notcplkerry | https://sketchfab.com/3d-models/low-poly-magpul-afg-a92a52cbb5854f7c8e33507f579073f7 | CC BY |
+| antib | Medicines | person-x | https://sketchfab.com/3d-models/medicines-c071c69e73b0495692703cae47d21611 | CC BY |
+| arep | Tactical Pouch, #PBR# | yronthal | https://sketchfab.com/3d-models/tactical-pouch-pbr-e1a44f3ce11b4adfa6cd65270db3b767 | CC BY |
+| b1 | Old Soviet Backpack | twilightfox | https://sketchfab.com/3d-models/old-soviet-backpack-bb89dfa7ec13478e85645497dfeafdcd | CC BY |
+| b2 | military_backpack_-_italian_army__-_free | inreality | https://sketchfab.com/3d-models/military-backpack---italian-army----free-2b4e4303a4ec42f69c3c91c16ea72828 | CC BY |
+| b3 | Tactical Backpack 1T | yronthal | https://sketchfab.com/3d-models/tactical-backpack-1t-62728f54804a4c5fa082bf0fed4f49e3 | CC BY |
+| band | Worn bandages | sousinho | https://sketchfab.com/3d-models/worn-bandages-4de901157af74589b7e30156797d2e8b | CC BY |
+| cigar | Red Dot Cigar Box | IUI-UniversityLibrary | https://sketchfab.com/3d-models/red-dot-cigar-box-bf5152c1f1fc44f4a81dbca1d502304c | CC BY |
+| core | Sci Fi Power Cell | roger.soucy | https://sketchfab.com/3d-models/sci-fi-power-cell-814eedf8b7b345948d733f4f923cbecf | CC BY |
+| drone | Quadrocopter 2 | yanix | https://sketchfab.com/3d-models/quadrocopter-2-6885c5f1a68148e1b2b3a4f69b8b3d70 | CC BY |
+| gold | Gold Bar Single | arpitsaini003 | https://sketchfab.com/3d-models/gold-bar-single-07cee58f90b64f8195f0279e97dea53e | CC BY |
+| gpu | GeForce 256 GPU | TymonG | https://sketchfab.com/3d-models/geforce-256-gpu-bd441b3653fa425e9fc80c931aa3cbd6 | CC BY |
+| gren | M69 Frag Grenade | rileylewandowski | https://sketchfab.com/3d-models/m69-frag-grenade-e94d90f68bdb4fd68d7a0aac6d9c5dd0 | CC BY |
+| battery | Battery 12v DC | LtxxwSibeRia | https://sketchfab.com/3d-models/battery-12v-dc-4f2331084ef24a759580091ff7575fc0 | CC BY |
+| chip | Circuit Board TI | vanart | https://sketchfab.com/3d-models/circuit-board-ti-1f42057bfd3a4a7da383f935576268bb | CC BY |
+| h2 | PBR Tactical Helmet | simoncoenen | https://sketchfab.com/3d-models/pbr-tactical-helmet-ad5de2de22af429cbcaf2a96e3520b80 | CC BY |
+| h3 | altyn_helmet | B4_Cobra | https://sketchfab.com/3d-models/altyn-helmet-f29ab6e7e9684411b82125d3ae5154f6 | CC BY |
+| heart | Realistic Human Heart | neshallads | https://sketchfab.com/3d-models/realistic-human-heart-3f8072336ce94d18b3d0d055a1ece089 | CC BY |
+| ifak | Tactical FIRST AID KIT | ruskoschey | https://sketchfab.com/3d-models/tactical-first-aid-kit-011c33c121284bc88bb765a85511dae1 | CC BY |
+| jade | Open Source Buddha | norgeotloic | https://sketchfab.com/3d-models/open-source-buddha-98fcee769d8040f8a86b9e58e60f76db | CC BY |
+| laser | Zenitco / Зенит Perst 4 Laser Sight Attachment | valterjherson1 | https://sketchfab.com/3d-models/zenitco-perst-4-laser-sight-attachment-3ebaa8bc75c34a538f4dd28e33eda119 | CC BY |
+| h1 | M1 Helmet | Efarys | https://sketchfab.com/3d-models/m1-helmet-6131ae334da74d279af337839fddee22 | CC BY |
+| hdd | SSD NoName Sata | hlupich | https://sketchfab.com/3d-models/ssd-noname-sata-5a182a80361f407e965adaaee077e3cd | CC BY |
+| morph | Autoinjector | MilchFrische | https://sketchfab.com/3d-models/autoinjector-e426b178833847919a1ba24381d0066b | CC BY |
+| stim | Medical Syringe | AlexOlTroi | https://sketchfab.com/3d-models/medical-syringe-22e711221a094a48a6ffe826d3fd6185 | CC BY |
+| nvg | AB NightVision Goggle | Netraraj | https://sketchfab.com/3d-models/ab-nightvision-goggle-b5e66700ecad4bcfb86d08298b66252b | CC BY |
+| pain | Pill Bottle | stfuaahil | https://sketchfab.com/3d-models/pill-bottle-c5bfdf003ead4c4793f4e9b93a9b1b79 | CC BY |
+| phase | Ice Cluster2 (free) | chrismartin1337 | https://sketchfab.com/3d-models/ice-cluster2-free-eb83bbed188e47bf9910b08e41e2956b | CC BY |
+| satphone | Portable Radio – Walkie Talkie (Dual Band) | oblivionhero | https://sketchfab.com/3d-models/portable-radio-walkie-talkie-dual-band-0b44c0e7c01c4ba883d748640c022d8e | CC BY |
+| screw | Nuts And Bolts | ryankingart | https://sketchfab.com/3d-models/nuts-and-bolts-12be63d7149444a69ccc6ab81f52439d | CC BY |
+| surg | SURGICAL INSTRUMENT | ferofluid | https://sketchfab.com/3d-models/surgical-instrument-2971a44d334b45ff926792e92a6bcee7 | CC BY |
+| tablet | Scifi Tablet | Blender3D | https://sketchfab.com/3d-models/scifi-tablet-dc7caedb09dc4e6aa6f9cf9da045a323 | CC BY |
+| tape | Duct Tape | kuroderuta | https://sketchfab.com/3d-models/duct-tape-cc5c8dfdcad44c6d83c0c197d5d24f77 | CC BY |
+| usb | USB Flash Drive | artikdev | https://sketchfab.com/3d-models/usb-flash-drive-b7cfb7e2809e4c64afb713140c982489 | CC BY |
+| energy | HexaBerry Soda Cans | hexabear2020 | https://sketchfab.com/3d-models/hexaberry-soda-cans-96aa6a20264848ab9c5be2478594ec44 | CC BY |
+| ammo | ammo_box | Poly Haven | https://polyhaven.com/a/ammo_box | CC0 |
+| board | circuit_board | Poly Haven | https://polyhaven.com/a/circuit_board | CC0 |
+| bottle | wine_bottles_01 | Poly Haven | https://polyhaven.com/a/wine_bottles_01 | CC0 |
+| camera | Camera_01 | Poly Haven | https://polyhaven.com/a/Camera_01 | CC0 |
+| cig | cigarette_pack | Poly Haven | https://polyhaven.com/a/cigarette_pack | CC0 |
+| fuel | metal_jerrycan | Poly Haven | https://polyhaven.com/a/metal_jerrycan | CC0 |
+| docs | binder_notebook | Poly Haven | https://polyhaven.com/a/binder_notebook | CC0 |
+| lighter | vintage_lighter | Poly Haven | https://polyhaven.com/a/vintage_lighter | CC0 |
+| med | medical_box | Poly Haven | https://polyhaven.com/a/medical_box | CC0 |
+| statue | horse_statue_01 | Poly Haven | https://polyhaven.com/a/horse_statue_01 | CC0 |
+| vase | antique_ceramic_vase_01 | Poly Haven | https://polyhaven.com/a/antique_ceramic_vase_01 | CC0 |
