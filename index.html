@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>灰區 搜打撤</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Saira+Stencil+One&family=Share+Tech+Mono&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 軍事戰術終端，冷硬、資訊即時，參考三角洲行動烽火地帶
    IDEA: 大廳是一間裝備庫：中間站著幹員，左邊配裝、右邊出擊；倉庫是一整面網格貨架
@@ -551,6 +551,64 @@ body.tutOn #timer,body.tutOn #exinfo,body.tutOn #toast{display:none!important}
 #exDone{background:radial-gradient(circle at 50% 50%,#fff 0%,#f2efe6 40%,rgba(210,162,76,.35) 75%)}
 .fig2{border-radius:2px}#back{border-radius:2px}
 #loading .brk{border-color:rgba(210,162,76,.7)}#loading .lt2{color:#d2a24c}#loading .bar i{background:#d2a24c;box-shadow:none}#loading .ring:after{background:conic-gradient(from 0deg,transparent 0deg,transparent 300deg,rgba(210,162,76,.18) 358deg,transparent 360deg)}
+
+/* ===== 真實感軍事介面（v3）：照片材質（Poly Haven CC0：green_metal_rust、metal_plate_02、hessian_230）、模板噴字、鉚釘、等寬數據字 ===== */
+:root{--acc:#c2a86b;--ink:#dcd8c8;--mut:#8f8c7c;--edge:#3a3a30;--stn:'Saira Stencil One','Noto Sans TC',sans-serif;--mono:'Share Tech Mono','Noto Sans TC',monospace}
+.num{font-family:var(--mono);font-weight:400;letter-spacing:.02em}
+.top{background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.55)),url(art/ui/bar.jpg) 0 0/256px;border-bottom:1px solid #000;box-shadow:inset 0 -1px 0 rgba(255,255,255,.06),0 2px 6px rgba(0,0,0,.6)}
+.logo{font-family:var(--stn);font-weight:400;letter-spacing:.22em;color:#d8d2bb}.logo i{background:var(--acc)}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;color:#8d8a7a;font-weight:700;letter-spacing:.14em}
+.tab:before{font:10px var(--stn);letter-spacing:.2em;color:#6b6858;margin-bottom:2px}
+.tab[data-p=pDeploy]:before{content:'DEPLOY'}.tab[data-p=pStash]:before{content:'STASH'}.tab[data-p=pMarket]:before{content:'SUPPLY'}.tab[data-p=pMeta]:before{content:'OPS'}.tab:not([data-p]):before{content:'INTEL'}
+.tab.on{color:#efe9d4}.tab.on:before{color:var(--acc)}.tab.on:after{background:var(--acc);height:2px}
+.wallet small{font:10px var(--stn);letter-spacing:.18em}.wallet b{font-family:var(--mono);font-weight:400;font-size:20px;color:#e6e0c8}
+.coin{border-color:var(--acc);border-radius:0;transform:rotate(45deg);width:8px;height:8px;margin-right:7px}
+.gear,#gearH,.top>button{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url(art/ui/bar.jpg) 0 0/192px!important;border:1px solid #000!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important}
+/* 面板：舊化橄欖綠烤漆鐵板＋四角鉚釘 */
+.panel{background:linear-gradient(180deg,rgba(10,11,8,.42),rgba(10,11,8,.62)),url(art/ui/panel.jpg) 0 0/384px;border:1px solid #000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),inset 0 1px 0 rgba(255,255,255,.08),0 8px 20px rgba(0,0,0,.55)}
+.panel:before{display:block!important;content:'';position:absolute;inset:5px;width:auto;height:auto;border:0;border-radius:0;pointer-events:none;z-index:0;
+ background:radial-gradient(circle at 50% 45%,#8a877a 0 1px,#3b3a33 1.6px,#14140f 2.6px,transparent 3px) 0 0/7px 7px no-repeat,radial-gradient(circle at 50% 45%,#8a877a 0 1px,#3b3a33 1.6px,#14140f 2.6px,transparent 3px) 100% 0/7px 7px no-repeat,radial-gradient(circle at 50% 45%,#8a877a 0 1px,#3b3a33 1.6px,#14140f 2.6px,transparent 3px) 0 100%/7px 7px no-repeat,radial-gradient(circle at 50% 45%,#8a877a 0 1px,#3b3a33 1.6px,#14140f 2.6px,transparent 3px) 100% 100%/7px 7px no-repeat}
+.panel>*{position:relative;z-index:1}
+.ph{border-bottom:1px solid rgba(0,0,0,.6);box-shadow:0 1px 0 rgba(255,255,255,.05)}
+.ph h2,.detail h3,#fmSide h3{font-weight:700;letter-spacing:.24em;color:#e2dcc4}
+.ph h2:before{content:'// ';font-family:var(--mono);color:var(--acc);letter-spacing:0}
+/* 欄位與商品：放在帆布上 */
+.slot{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.5)),url(art/ui/canvas.jpg) 0 0/160px;border:1px solid #000;box-shadow:inset 0 0 12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.05)}
+.rb0,.rb1,.rb2,.rb3,.rb4,.rb5{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.5)),url(art/ui/canvas.jpg) 0 0/160px!important}
+.slot small{font:10px var(--stn);letter-spacing:.16em;color:#8f8a72}
+.slot.empty{background:rgba(0,0,0,.35);border:1px dashed #4a4838}
+.mrow{background:rgba(8,9,6,.55);border:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.mrow:hover{border-color:#5a5640}
+.mrow .ic,.dicon{background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.45)),url(art/ui/canvas.jpg) 0 0/180px!important;box-shadow:inset 0 0 18px rgba(0,0,0,.75)}
+.mrow b{letter-spacing:.06em;color:#e6e0c8}.mrow small{color:#8b8875}
+.mrow .pr{font-family:var(--mono);font-weight:400;font-size:20px;color:#e9dfba}.mrow .pr i{color:#8f8a72}
+.mrow .buy{background:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.2)),url(art/ui/plate.jpg) 0 0/160px!important;color:#15140f!important;border:1px solid #000!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);letter-spacing:.2em;font-weight:900}
+.mrow .buy:hover{filter:sepia(.5) brightness(1.05);background:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.2)),url(art/ui/plate.jpg) 0 0/160px!important}
+.mrow .buy:disabled{background:rgba(0,0,0,.4)!important;color:#55534a!important;box-shadow:none}
+/* 篩選列＝模板噴字分頁 */
+.chips{border-bottom:1px solid rgba(0,0,0,.6);box-shadow:0 1px 0 rgba(255,255,255,.04)}
+.chips button,.chip{color:#8d8a7a;font-weight:700;letter-spacing:.12em}
+.chips button.on,.chip.on{color:#efe9d4!important}
+/* 主行動鈕：橄欖綠烤漆鐵板＋白色噴字 */
+#go{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.25)),url(art/ui/olive.jpg) 0 0/320px;color:#ece6d0;border:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.4),0 6px 16px rgba(0,0,0,.5);text-shadow:0 1px 0 rgba(0,0,0,.6);font-weight:900;letter-spacing:.4em}
+#go:before{content:'DEPLOY';display:block;font:11px var(--stn);letter-spacing:.5em;color:#cfc8a8;opacity:.8;margin-bottom:1px}
+#go small{color:#d9d3b9;opacity:.75;font-weight:500}
+.dbtn{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url(art/ui/bar.jpg) 0 0/192px;border:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);color:#e2dcc4}
+.dbtn.pri{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.25)),url(art/ui/olive.jpg) 0 0/320px!important;border-color:#000!important;color:#ece6d0!important}
+.dbtn.gold{color:#d8bf7c;border-color:#000}
+.sbtn,.chips .sbtn,.smb{background:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.3)),url(art/ui/bar.jpg) 0 0/192px!important;border:1px solid #000!important;color:#e2dcc4!important}
+.mode{background:rgba(0,0,0,.35);border-color:#000}.mode.on{border-color:var(--acc);background:rgba(194,168,107,.12)}
+.mtags span{background:rgba(0,0,0,.45);border-color:#000}
+.mtitle small{font:10px var(--stn);letter-spacing:.3em;color:#c9c0a0}
+.mtitle h3{letter-spacing:.14em}
+.kv b{font-family:var(--mono);font-weight:400}
+#metaTabs button{background:rgba(0,0,0,.35);border-color:#000;color:#9a9684;font-weight:700;letter-spacing:.12em}
+#metaTabs button.on{background:rgba(0,0,0,.55)!important}
+.mq{background:rgba(0,0,0,.4);border-color:#000}
+.gridbox{border-color:#000!important;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px var(--c)),repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px var(--c)),linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.6)),url(art/ui/canvas.jpg) 0 0/180px!important}
+.t0,.t1,.t2,.t3,.t4,.t5{background-color:rgba(0,0,0,.35)}
+.tile .ii,.slot .ii{filter:drop-shadow(0 3px 3px rgba(0,0,0,.85))}
+#tour .tcard,#tutCard,.pick .panel{background:linear-gradient(180deg,rgba(10,11,8,.7),rgba(10,11,8,.85)),url(art/ui/panel.jpg) 0 0/384px}
 </style></head><body>
 <div id="view"></div>
 <div id="loading"><div class="bg"></div><div class="topo"></div><div class="grain"></div><i class="brk a"></i><i class="brk b"></i><i class="brk c"></i><i class="brk d"></i>

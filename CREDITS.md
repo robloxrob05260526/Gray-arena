@@ -181,3 +181,7 @@ Rendered in three.js (tools/pipeline/icons, cfg.json). Sketchfab models are CC B
 | morph | Morphine Auto Injector | doodyk2019 | https://sketchfab.com/3d-models/morphine-auto-injector-338fcd5ea9de466ab71641ff9f528724 |
 | phone | Cell Phone | MattGilchrist | https://sketchfab.com/3d-models/cell-phone-793b092deff04d9fae3a368230bbc06f |
 | energy | Beer can | illusive_skarwing | https://sketchfab.com/3d-models/beer-can-b3257907af8248ab99cd27ff8c6a86d1 |
+
+## UI textures (art/ui/*.jpg)
+
+Poly Haven CC0 (https://polyhaven.com/textures): `green_metal_rust` (panel.jpg, olive.jpg), `metal_plate_02` (bar.jpg, plate.jpg), `hessian_230` (canvas.jpg). Resized, darkened/recoloured. Fonts: Saira Stencil One, Share Tech Mono (Google Fonts, SIL OFL).
