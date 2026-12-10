@@ -5799,7 +5799,7 @@ function loadSoldierLOD(){try{fetch('soldier_lod.json').then(r=>r.ok?r.json():nu
 // 敵人遠距簡化網格：與原網格共用頂點/蒙皮資料，只換索引（用 meshoptimizer 離線簡化，含 UV/法線/蒙皮權重保護）
 function lodGeos(m){const g=m.geometry;if(g.userData.lodSet)return g.userData.lodSet;if(!SLOD||!SLOD[m.userData.lodName])return null;const L=[g];SLOD[m.userData.lodName].forEach(ix=>{const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(new THREE.BufferAttribute(ix,1));if(g.boundingSphere)q.boundingSphere=g.boundingSphere.clone();q.userData.lodSet=null;L.push(q)});g.userData.lodSet=L;L.forEach(q=>q.userData.lodSet=L);return L}
 function lodSet(m,lv){const L=lodGeos(m);if(L&&m.geometry!==L[lv])m.geometry=L[lv]}
-function loadSoldier(onP){loadSoldierLOD();return new Promise(res=>{try{if(!THREE.GLTFLoader||!THREE.SkeletonUtils)return res(false);fetch('soldier.glb').then(r=>r.arrayBuffer()).then(t=>{onP&&onP(.6);return new THREE.GLTFLoader().parse(t,'',g=>{SOLDIER=g;onP&&onP(1);res(true)},e=>{window.__soldierErr='parse '+(e&&e.message||e);res(false)})}).catch(e=>{window.__soldierErr='load '+(e&&e.message||e);res(false)})}catch(e){res(false)}})}
+function loadSoldier(onP){loadSoldierLOD();return new Promise(res=>{try{if(!THREE.GLTFLoader||!THREE.SkeletonUtils)return res(false);fetch('soldier.glb').then(r=>r.arrayBuffer()).then(t=>{onP&&onP(.6);return new THREE.GLTFLoader().parse(t,'',g=>{loadSoldierAnims(g).then(()=>{SOLDIER=g;onP&&onP(1);res(true)})},e=>{window.__soldierErr='parse '+(e&&e.message||e);res(false)})}).catch(e=>{window.__soldierErr='load '+(e&&e.message||e);res(false)})}catch(e){res(false)}})}
 const HBM=new THREE.MeshBasicMaterial({visible:false});
 // 寫實士兵模型（Grab3D CC0，已綁到原本的 Mixamo 骨架）自帶迷彩、頭盔與戰術背心：保留原貼圖，只用色調區分兵種，不再疊程序裝備
 const SOLDIER_REAL=true,REALT={patrol:0xe6dcc4,armored:0xffffff,elite:0x5a5d63,sniper:0xc2c7a4,player:0xf0f0f0};
@@ -5857,22 +5857,23 @@ function bakeGear(root,withOutline){let sk0=null;root.traverse(o=>{if(!sk0&&o.is
 // 敵人手上的槍：多個小方塊依材質合併成少數幾個 Mesh（槍口 muz 與其他子物件保留）
 function mergeWorldGun(grp){grp.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(grp.matrixWorld).invert(),byMat=new Map(),rm=[];
  const dead=[];grp.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh)return;if(!o.visible){dead.push(o);return}const g=o.geometry.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));if(!g.index){const ix=[];for(let i=0;i<g.attributes.position.count;i++)ix.push(i);g.setIndex(ix)}
+  if(Array.isArray(o.material)){(g.groups.length?g.groups:[{start:0,count:g.index.count,materialIndex:0}]).forEach(gr=>{const mt=o.material[gr.materialIndex||0];if(!mt||!gr.count)return;const sub=g.clone();sub.setIndex(Array.from(g.index.array.slice(gr.start,gr.start+gr.count)));sub.clearGroups();if(!byMat.has(mt))byMat.set(mt,[]);byMat.get(mt).push(sub)});g.dispose();rm.push(o);return}
   if(!byMat.has(o.material))byMat.set(o.material,[]);byMat.get(o.material).push(g);rm.push(o)});
- dead.forEach(o=>o.parent.remove(o));if(rm.length<2)return;rm.forEach(o=>o.parent.remove(o));
+ dead.forEach(o=>o.parent.remove(o));if(rm.length<2&&!(rm[0]&&Array.isArray(rm[0].material)))return;rm.forEach(o=>o.parent.remove(o));
  byMat.forEach((list,mat)=>{const m=new THREE.Mesh(mergeG(list),mat);m.castShadow=true;m.userData.gun=1;m.userData.noOL=1;m.frustumCulled=false;grp.add(m)})}
-function makeSoldier(kind,gunModel,noHB,gunKey,seed){if(!SOLDIER)return null;if(seed==null)seed=Math.floor(Math.random()*997);const root=THREE.SkeletonUtils.clone(SOLDIER.scene),g=new THREE.Group();g.add(root);const t=TINT[kind],dH=(Math.random()-.5)*.09,dL=(Math.random()-.5)*.14;
+function makeSoldier(kind,gunModel,noHB,gunKey,seed){if(!SOLDIER)return null;if(seed==null)seed=Math.floor(Math.random()*997);const root=THREE.SkeletonUtils.clone(SOLDIER.scene),g=new THREE.Group();g.add(root);if(window.SOLDIER_ANIM)root.rotation.y=Math.PI;const t=TINT[kind],dH=(Math.random()-.5)*.09,dL=(Math.random()-.5)*.14;
  root.traverse(o=>{if(o.isMesh){o.userData.lodName=o.name;o.castShadow=true;o.receiveShadow=false;o.frustumCulled=false;o.material=o.material.clone();o.material.envMapIntensity=.8;
   if(/visor/i.test(o.name)){o.material.emissive=new THREE.Color(t.v);o.material.emissiveIntensity=.2}else if(SOLDIER_REAL){o.material.color.setRGB(1,1,1);if(kind!=='player'){o.material.color.multiplyScalar(1+dL*.8);if(S.set.rim!==false)addRim(o.material,0x34363a)}soldierLook(o.material,kind,seed)}else{o.material.color=lin(t.c);const cm=CAMO[kind];if(cm){o.material.map=cm;o.material.color=lin(CAMOT[kind])}if(kind!=='player'){o.material.color.offsetHSL(dH,0,dL);if(S.set.rim!==false)addRim(o.material,0x34363a)}}}});
  const B={};root.traverse(o=>{if(o.isBone)B[o.name.replace('mixamorig','')]=o});
  try{if(!window.HUBBUILD&&!SOLDIER_REAL)addGear({g,B},kind==='player'?'armored':kind)}catch(err){console.warn(err)}try{if(!window.NOBAKE)bakeGear(root,false)}catch(err){console.warn('bakeGear',err)}try{if(SOLDIER_REAL)addGearReal({g,B},root,kind,seed)}catch(err){console.warn('gearR',err)}if(kind==='elite')g.scale.setScalar(1.06);else if(kind!=='player')g.scale.setScalar(.96+Math.random()*.1);
  try{if(kind==='player'){const pc=window._PGM||(window._PGM=new Map()),gv=new Set(Object.values(GM));root.traverse(o=>{if(o.isMesh&&gv.has(o.material)){let m=pc.get(o.material);if(!m){m=o.material.clone();m.onBeforeCompile=()=>{};m.color.multiplyScalar(.5).lerp(new THREE.Color(0x242a2e),.4);pc.set(o.material,m)}o.material=m}})}}catch(err){}
  const mixer=new THREE.AnimationMixer(root),A={};SOLDIER.animations.forEach(c=>{if(c.name==='TPose')return;const a=mixer.clipAction(c);a.play();a.setEffectiveWeight(c.name==='Idle'?1:0);A[c.name]=a});
- mixer.update(Math.random()*2);
+ if(window.SOLDIER_ANIM)setupSoldierActions(mixer,A);mixer.update(Math.random()*2);let sp0=null;if(B.Spine2){g.updateMatrixWorld(true);sp0=new THREE.Vector3();B.Spine2.getWorldPosition(sp0);g.worldToLocal(sp0)}
  const gunG=new THREE.Group();g.add(gunG);const wg=worldGun(gunModel,gunG,gunKey||({rifle:['ar','k74','br17','k47'][Math.floor(Math.random()*4)],smg:['smg','vk9','pdw'][Math.floor(Math.random()*3)],dmr:kind==='sniper'?'s98':'dmr',shotgun:'sg',pistol:'p9'}[gunModel]));
  try{mergeWorldGun(wg.g)}catch(err){console.warn('mergeGun',err)}if(false){addOutline(g)}
  const parts=[];const hb=(part,sx,sy,sz)=>{if(noHB)return null;const m=new THREE.Mesh(G,HBM);m.scale.set(sx,sy,sz);m.userData.part=part;m.matrixAutoUpdate=false;scene.add(m);parts.push(m);return m};
  const H={head:hb('head',.3,.32,.3),torso:hb('body',.5,.6,.36),pelvis:hb('body',.42,.28,.3),lt:hb('limb',.2,1,.2),rt:hb('limb',.2,1,.2),ls:hb('limb',.17,1,.17),rs:hb('limb',.17,1,.17),la:hb('limb',.15,1,.15),ra:hb('limb',.15,1,.15)};
- return {g,root,B,mixer,A,gunG,muz:wg.muz,parts,H:noHB?null:H,wt:{Idle:1,Walk:0,Run:0},aimP:0,ready:0,kind,lhZ:gunModel==='pistol'?.03:gunModel==='smg'?.2:.3}}
+ return {g,root,B,mixer,A,gunG,muz:wg.muz,parts,H:noHB?null:H,wt:{Idle:1,Walk:0,Run:0},sp0,aimP:0,ready:0,kind,lhZ:gunModel==='pistol'?.03:gunModel==='smg'?.2:.3}}
 
 // ================= 敵人陣營裝備（民兵／傭兵／重甲兵／狙擊手） =================
 const GM={};{const s=(c,r,m)=>stdM(c,r,m||0);Object.assign(GM,{tan:s(0x8b7a55,.9),cloth:s(0x6b6545,.95),scarf:s(0xa38f68,.95),coy:s(0x6f6045,.85),blk:s(0x24272b,.7,.1),helm:s(0x3b4034,.55,.1),
@@ -5928,10 +5929,9 @@ function addGearReal(s,root,kind,seed){const B=s.B,lists=new Map(),_m=new THREE.
   put(C,GCYL,M.packD,0,py+.24,pz+.01,.06,.3,.06,0,0,Math.PI/2);put(C,GBOX,M.pack,-.165,py-.04,pz+.01,.04,.24,.11);put(C,GBOX,M.pack,.165,py-.04,pz+.01,.04,.24,.11);
   put(H,GBOX,M.packD,0,.16,.13,.05,.045,.04,.5);put(H,GBOX,M.packD,0,.2,-.1,.03,.025,.04)}
  else if(kind==='patrol'){// 民兵：圍巾、奔尼帽
-  put(N,GTOR,M.scarf,0,.03,.01,.095,.095,.08,Math.PI/2);put(H,GBOX,M.scarf,0,.04,.1,.16,.1,.05);
-  put(H,GCYL,M.scarf,0,.155,.0,.2,.012,.2);put(H,GCYL,M.scarf,0,.2,.0,.135,.08,.135)}
+  put(N,GTOR,M.scarf,0,.0,.0,.075,.075,.05,Math.PI/2)}
  else if(kind==='armored'){// 傭兵：黑面罩、背負無線電與天線、腿掛槍套
-  put(H,GBOX,M.mask,0,.035,.105,.15,.12,.04);put(C,GBOX,M.mask,0,-.12,-.29,.18,.24,.09);put(C,GCYL,M.ant,.06,.25,-.3,.006,.5,.006,-.12);
+  put(C,GBOX,M.mask,0,-.12,-.29,.18,.24,.09);put(C,GCYL,M.ant,.06,.25,-.3,.006,.5,.006,-.12);
   put(P0,GBOX,M.mask,.19,-.2,.02,.05,.17,.11)}
  else if(kind==='elite'){// 重甲兵：防彈面罩、厚插板、護肩、護襠
   put(H,GBOX,M.shield,0,.09,.14,.21,.17,.04,-.08);put(C,GBOX,M.hv,0,-.17,.25,.34,.34,.045);put(C,GBOX,M.hv,0,-.17,-.24,.32,.34,.045);
@@ -5950,7 +5950,75 @@ function ik2(up,fo,ha,target,pole){up.getWorldPosition(_A);fo.getWorldPosition(_
  rotBone(up,_F.copy(_B).sub(_A).normalize(),_G.copy(_E).sub(_A).normalize());fo.getWorldPosition(_B);ha.getWorldPosition(_C);rotBone(fo,_F.copy(_C).sub(_B).normalize(),_G.copy(_T).sub(_B).normalize())}
 function segBox(m,a,b,pad){_F.copy(b).sub(a);const L=_F.length();m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(UPV,_F.normalize());m.scale.y=L+pad;m.updateMatrix();m.updateMatrixWorld(true)}
 const _GRIP=new THREE.Vector3(),_HG=new THREE.Vector3(),_POLE=new THREE.Vector3();
-function animSoldier(s,dt,spd,combat,aimPitch,crouch,full){
+// ================= 自然動作 M5.1：Quaternius UAL（CC0）動作重定向到 Mixamo 骨架 =================
+// art/anim/soldier_anim.json：Idle/Walk/Jog/Sprint/CrIdle/CrWalk/Air/Death，由 tools/pipeline/anim/retarget.js 產生。
+// 依「實際移動方向」選動作：前進/後退（倒放）、側移時下半身轉向移動方向、上半身仍朝槍口；步頻跟速度同步，減少滑步。
+let SGRIP=null;
+function decI16(b,sc){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);const a=new Int16Array(u.buffer),o=new Float32Array(a.length);for(let i=0;i<a.length;i++)o[i]=a[i]/sc;return o}
+function soldierClips(J){const out=[];for(const n in J.clips){const c=J.clips[n],T=[],tm=new Float32Array(c.n);for(let i=0;i<c.n;i++)tm[i]=Math.min(c.d,i/30);
+  for(const b in c.q)T.push(new THREE.QuaternionKeyframeTrack('mixamorig'+b+'.quaternion',tm,decI16(c.q[b],32767)));
+  for(const b in (c.f||{}))T.push(new THREE.QuaternionKeyframeTrack('mixamorig'+b+'.quaternion',[0],c.f[b]));
+  T.push(new THREE.VectorKeyframeTrack('mixamorigHips.position',tm,decI16(c.p,100)));const clip=new THREE.AnimationClip(n,c.d,T);clip.userData={o:c.o||0};out.push(clip)}
+ if(J.grip){SGRIP=[];for(const b in J.grip){const q=J.grip[b];SGRIP.push(['Right'+b.slice(5),new THREE.Quaternion(q[0],q[1],q[2],q[3])],['Left'+b.slice(5),new THREE.Quaternion(q[0],-q[1],-q[2],q[3])])}}
+ return out}
+function loadSoldierAnims(g){return fetch('art/anim/soldier_anim.json').then(r=>r.ok?r.json():null).then(J=>{if(J&&J.clips&&J.clips.Jog){g.animations=soldierClips(J);window.SOLDIER_ANIM=1}}).catch(e=>{console.warn('anim',e)})}
+const LOCO=['Walk','Jog','Sprint','CrWalk'],LOCOC={Walk:.75,Jog:1.07,Sprint:1.5,CrWalk:.5},LOCOV={Walk:1.03,Jog:5.67,Sprint:8.7,CrWalk:.79};
+function setupSoldierActions(mixer,A){for(const k in A){const a=A[k];if(k==='Death'){a.stop();a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true}else if(LOCO.includes(k))a.timeScale=0}}
+const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const _YQ=new THREE.Quaternion(),_YQ2=new THREE.Quaternion(),_YQ3=new THREE.Quaternion(),_YV=new THREE.Vector3(),_YR=new THREE.Vector3();
+function wRot(b,axis,a){if(!b||!a)return;_YQ.setFromAxisAngle(axis,a);b.getWorldQuaternion(_YQ2);_YQ.multiply(_YQ2);b.parent.getWorldQuaternion(_YQ3);b.quaternion.copy(_YQ3.invert().multiply(_YQ));b.updateMatrixWorld(true)}
+function animSoldier2(s,dt,spd,combat,aimPitch,crouch,full){
+ const A=s.A,g=s.g,p=g.position;if(s.dA&&!s.dead){s.dA.stop();s.dA=null}
+ if(!s.lp){s.lp=p.clone();s.vx=s.vz=s.vy=0;s.ph=Math.random();s.hy=0;s.cw=crouch?1:0;s.air=0;s.mv=0;s.bk=0;s.lw={}}
+ // 實際速度（位置差分），瞬移時歸零
+ let vx=0,vz=0,vy=0;if(dt>1e-4){vx=(p.x-s.lp.x)/dt;vz=(p.z-s.lp.z)/dt;vy=(p.y-s.lp.y)/dt}s.lp.copy(p);
+ if(dt>.6||vx*vx+vz*vz>196){vx=vz=vy=0}
+ const kv=Math.min(1,dt*9);s.vx+=(vx-s.vx)*kv;s.vz+=(vz-s.vz)*kv;s.vy+=(vy-s.vy)*Math.min(1,dt*6);
+ const mvd=Math.hypot(s.vx,s.vz);let v=spd>.25?(mvd>.2?clamp(mvd,spd*.45,spd*1.15):spd*.45):(mvd>.7?mvd:0);
+ s.mv+=(v-s.mv)*Math.min(1,dt*7);v=s.mv;
+ s.cw+=((crouch?1:0)-s.cw)*Math.min(1,dt*7);const cw=s.cw;
+ s.air+=((Math.abs(s.vy)>2.2&&!crouch?1:0)-s.air)*Math.min(1,dt*6);const air=A.Air?s.air:0;
+ // 移動方向（角色本地座標，+Z 為正前方）
+ const yaw=g.rotation.y,sy=Math.sin(yaw),cy=Math.cos(yaw);let th=0;
+ if(mvd>.25){const lx=s.vx*cy-s.vz*sy,lz=s.vx*sy+s.vz*cy;th=Math.atan2(lx,lz)}
+ const at=Math.abs(th);if(s.bk){if(at<1.75)s.bk=0}else if(at>2.0&&mvd>.25)s.bk=1;
+ const dirS=s.bk?-1:1;let hy=s.bk?th-Math.sign(th)*Math.PI:th;hy=clamp(hy,-1.05,1.05);
+ const m=sstep(.15,.7,v);s.hy+=(hy*m-s.hy)*Math.min(1,dt*8);
+ // 權重
+ const wj=sstep(1.7,3.8,v),ws=sstep(5.2,6.4,v),st=1-cw,W={Idle:st*(1-m),Walk:st*m*(1-wj),Jog:st*m*wj*(1-ws),Sprint:st*m*wj*ws,CrIdle:cw*(1-m),CrWalk:cw*m,Air:0};
+ if(air>0){for(const k in W)W[k]*=1-air;W.Air=air}
+ const cW=LOCOC.Walk*clamp(v/LOCOV.Walk,.7,1.9),cJ=LOCOC.Jog*clamp(v/LOCOV.Jog,.72,1.2),cS=LOCOC.Sprint*clamp(v/LOCOV.Sprint,.75,1.1),cC=LOCOC.CrWalk*clamp(v/LOCOV.CrWalk,.8,2.6);
+ const cad=lerp(lerp(lerp(cW,cJ,wj),cS,ws),cC,cw)*(s.bk?.9:1);if(m>0)s.ph+=cad*dt*dirS;s.ph-=Math.floor(s.ph);
+ for(const k in A){if(k==='Death')continue;const a=A[k],w=W[k]||0;a.setEffectiveWeight(w);if(LOCO.includes(k)){const c=a.getClip();let t=s.ph+(c.userData?c.userData.o:0);t-=Math.floor(t);a.time=t*c.duration}}
+ s.mixer.update(dt);
+ s.ready=lerp(s.ready,combat?1:0,Math.min(1,dt*6));s.aimP=lerp(s.aimP,aimPitch,Math.min(1,dt*8));
+ const r=s.ready,B=s.B,vis=g.visible&&s.gunG.visible;
+ // 下半身轉向移動方向，脊椎反向扭回來，上半身朝前／朝槍口
+ if(vis&&B.Hips&&Math.abs(s.hy)>.02){g.updateMatrixWorld(true);wRot(B.Hips,UPV,s.hy);wRot(B.Spine,UPV,-s.hy*.4);wRot(B.Spine1,UPV,-s.hy*.3);wRot(B.Spine2,UPV,-s.hy*.3)}
+ // 蹲姿舉槍時把駝背的上身拉直，視線才對得上準星
+ if(vis&&B.Neck&&r*cw>.02){g.updateMatrixWorld(true);B.Hips.getWorldPosition(_A);B.Neck.getWorldPosition(_B);_B.sub(_A);_YR.set(1,0,0).applyQuaternion(g.quaternion);_YV.set(0,0,1).applyQuaternion(g.quaternion);const fix=(Math.atan2(_B.dot(_YV),_B.y)-.22)*r*cw;if(fix>0){wRot(B.Spine,_YR,-fix*.5);wRot(B.Spine1,_YR,-fix*.5)}}
+ if(vis&&B.Spine1&&full&&r>.05){g.updateMatrixWorld(true);_YR.set(1,0,0).applyQuaternion(g.quaternion);const pa=-s.aimP*r;wRot(B.Spine1,_YR,pa*.3);wRot(B.Spine2,_YR,pa*.3)}
+ // 槍跟著胸口走（蹲下、衝刺前傾、步伐起伏），不再固定在腰間高度
+ g.updateMatrixWorld(true);let ox=0,oy=0,oz=0;
+ if(B.Spine2&&s.sp0){B.Spine2.getWorldPosition(_YV);g.worldToLocal(_YV);ox=(_YV.x-s.sp0.x)*.8;oy=_YV.y-s.sp0.y;oz=_YV.z-s.sp0.z}else oy=-(cw*.35);
+ // 模型正面是 +Z、右手在 -X：低姿警戒時槍斜放胸前，戰鬥時槍托抵右肩、槍身與視線同高
+ const pis=s.lhZ<.05,gy=lerp(1.13,pis?1.38:1.42,r),gz=lerp(.24,pis?.42:.34,r),gx=lerp(-.1,pis?-.03:-.11,r);s.gunG.position.set(gx+ox,gy+oy,gz+oz);
+ const spr=W.Sprint*(1-r);s.gunG.rotation.set(lerp(.6,-s.aimP,r)+spr*.25,lerp(.55,0,r)+spr*.25,lerp(-.15,0,r));
+ if(!vis){g.updateMatrixWorld(true);return}
+ g.updateMatrixWorld(true);
+ _GRIP.set(0,-.07,-.03);s.gunG.localToWorld(_GRIP);_HG.set(0,-.03,s.lhZ);s.gunG.localToWorld(_HG);
+ if(B.RightArm){_POLE.set(-.7,.75,-.25);g.localToWorld(_POLE);ik2(B.RightArm,B.RightForeArm,B.RightHand,_GRIP,_POLE);_POLE.set(.55,.7,.15);g.localToWorld(_POLE);ik2(B.LeftArm,B.LeftForeArm,B.LeftHand,_HG,_POLE)}
+ if(full&&SGRIP){for(const [n,q] of SGRIP){const b=B[n];if(b){b.quaternion.copy(q);b.updateMatrixWorld(true)}}}
+ if(s.flinch>0&&typeof applyFlinch==='function')applyFlinch(s);if(!full)return;const H=s.H;if(!H)return;B.Head.getWorldPosition(_A);_A.y+=.08;H.head.position.copy(_A);H.head.quaternion.copy(g.quaternion);H.head.updateMatrix();H.head.updateMatrixWorld(true);
+ B.Spine1.getWorldPosition(_A);B.Neck.getWorldPosition(_B);segBox(H.torso,_A,_B,.32);B.Hips.getWorldPosition(_A);H.pelvis.position.copy(_A);H.pelvis.quaternion.copy(g.quaternion);H.pelvis.updateMatrix();H.pelvis.updateMatrixWorld(true);
+ B.LeftUpLeg.getWorldPosition(_A);B.LeftLeg.getWorldPosition(_B);segBox(H.lt,_A,_B,.05);B.LeftFoot.getWorldPosition(_C);segBox(H.ls,_B,_C,.05);
+ B.RightUpLeg.getWorldPosition(_A);B.RightLeg.getWorldPosition(_B);segBox(H.rt,_A,_B,.05);B.RightFoot.getWorldPosition(_C);segBox(H.rs,_B,_C,.05);
+ B.LeftArm.getWorldPosition(_A);B.LeftForeArm.getWorldPosition(_B);segBox(H.la,_A,_B,.02);B.RightArm.getWorldPosition(_A);B.RightForeArm.getWorldPosition(_B);segBox(H.ra,_A,_B,.02)}
+// 倒地：播放倒地動作（往後倒），槍照舊脫手掉地
+function deathAnimStart(e){const a=e.A&&e.A.Death;if(!a)return false;for(const k in e.A)if(k!=='Death')e.A[k].fadeOut(.15);a.reset();a.setEffectiveWeight(1);a.timeScale=1.25;a.fadeIn(.12);a.play();e.dA=a;
+ if(e.hitDir){const want=Math.atan2(-e.hitDir.x,-e.hitDir.z);let d=want-e.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));e.dYaw=clamp(d,-1,1)}return true}
+
+function animSoldier(s,dt,spd,combat,aimPitch,crouch,full){if(s.A&&s.A.Jog)return animSoldier2(s,dt,spd,combat,aimPitch,crouch,full);
  const tgt=spd<.25?'Idle':spd<3.3?'Walk':'Run';for(const k in s.wt){const tw=k===tgt?1:0;let w=lerp(s.wt[k],tw,Math.min(1,dt*8));if(Math.abs(w-tw)<.01)w=tw;s.wt[k]=w;if(s.A[k])s.A[k].setEffectiveWeight(w)}
  if(s.A.Walk)s.A.Walk.timeScale=clamp(spd/1.6,.6,1.6);if(s.A.Run)s.A.Run.timeScale=clamp(spd/4.5,.7,1.3);
  s.mixer.update(dt);s.ready=lerp(s.ready,combat?1:0,Math.min(1,dt*6));s.aimP=lerp(s.aimP,aimPitch,Math.min(1,dt*8));
@@ -6170,7 +6238,7 @@ function eShoot(e,dist){if(e.dummy)return;const rel=angD(heading(),Math.atan2(e.
  V2.set(P.pos.x+(hit?0:rnd(-1.6,1.6)),P.y+(hit?1.2:rnd(.4,2.4)),P.pos.z+(hit?0:rnd(-1.6,1.6)));tracer(V1,V2,0xffa070,3,e.wpn==='dmr'?600:420);
  if(hit){const hd=Math.random()<(e.wpn==='dmr'?.3:.14)*skAcc(e.sk||1);hurtPlayer(e.W.dmg,e,hd,{who:e.name||'敵方士兵',npc:1,w:({smg:'衝鋒槍',rifle:'步槍',erifle:'精英步槍',dmr:'精確射手步槍'})[e.wpn]||'步槍',head:hd,ds:Math.round(dist)})}else{if(dist<35&&Math.random()<.6)sfx.whiz(Math.sin(rel));if(dist<70)showDir(e.g.position,true)}}
 function eUpdate(e,dt){
- if(e.dead){if(e.deadT<1.6){e.deadT+=dt;updDeath(e,dt)}return}
+ if(e.dead){if(e.deadT<2.1){e.deadT+=dt;updDeath(e,dt)}return}
  const p=P.pos,dx=p.x-e.g.position.x,dz=p.z-e.g.position.z,dist=Math.hypot(dx,dz);e.moving=0;
  e.losT-=dt;if(e.losT<=0){e.losT=.18;e.sees=canSee(e,dist,dx,dz)}
  if(e.sees&&e.st!=='combat'&&e.st!=='chase'){const r=visR(e),mv=P.vel.length();e.sus=Math.min(1,e.sus+dt*(.25+1.6*Math.max(0,1-dist/r))*(mv>4?1.5:mv>.5?1:.55)*(P.lastFire<1.2?3:1)*(e.st==='alert'||e.st==='search'?1.8:1)*(e.elite?1.35:1)*(.7+.3*(e.sk||1)));
@@ -6538,10 +6606,10 @@ const _AX=new THREE.Vector3();
 function applyFlinch(s){if(!s.B||!(s.flinch>0)||!s.hitDir)return;_AX.crossVectors(UPV,s.hitDir).normalize();const sp=s.B.Spine2;if(!sp)return;
  _Q1.setFromAxisAngle(_AX,s.flinch*(s.hitHead?.25:.42));sp.getWorldQuaternion(_Q2);_Q1.multiply(_Q2);sp.parent.getWorldQuaternion(_Q3);sp.quaternion.copy(_Q3.invert().multiply(_Q1));sp.updateMatrixWorld(true);
  if(s.hitHead&&s.B.Head){const h=s.B.Head;_Q1.setFromAxisAngle(_AX,s.flinch*.7);h.getWorldQuaternion(_Q2);_Q1.multiply(_Q2);h.parent.getWorldQuaternion(_Q3);h.quaternion.copy(_Q3.invert().multiply(_Q1));h.updateMatrixWorld(true)}}
-function startDeath(e){e.fallAx=new THREE.Vector3().crossVectors(UPV,e.hitDir||_A.set(0,0,1)).normalize();e.baseQ=e.g.quaternion.clone();
+function startDeath(e){e.fallAx=new THREE.Vector3().crossVectors(UPV,e.hitDir||_A.set(0,0,1)).normalize();e.baseQ=e.g.quaternion.clone();try{if(deathAnimStart(e))e.fallAx=null}catch(err){console.warn('death',err)}
  if(e.gunG){e.g.updateMatrixWorld(true);scene.attach(e.gunG);e.drop={v:new THREE.Vector3(rnd(-1,1),2,rnd(-1,1)).addScaledVector(e.hitDir||_A.set(0,0,0),1.5),w:new THREE.Vector3(rnd(-6,6),rnd(-6,6),rnd(-6,6)),done:false}}}
-function updDeath(e,dt){const k=Math.min(1,e.deadT*1.8),es=k<1?k*k*(3-2*k):1;if(e.fallAx){_Q1.setFromAxisAngle(e.fallAx,es*1.5);e.g.quaternion.copy(_Q1).multiply(e.baseQ)}e.g.position.y=e.y0+.12*es;
- if(e.B){const kn=es*.9;['LeftLeg','RightLeg'].forEach(n=>{if(e.B[n])e.B[n].rotation.x=-kn*.8})}
+function updDeath(e,dt){const k=Math.min(1,e.deadT*1.8),es=k<1?k*k*(3-2*k):1;if(e.dA){if(e.dYaw&&e.deadT<.35){e.g.rotation.y+=e.dYaw*dt/.35}e.mixer.update(dt)}else{if(e.fallAx){_Q1.setFromAxisAngle(e.fallAx,es*1.5);e.g.quaternion.copy(_Q1).multiply(e.baseQ)}e.g.position.y=e.y0+.12*es}
+ if(e.B&&!e.dA){const kn=es*.9;['LeftLeg','RightLeg'].forEach(n=>{if(e.B[n])e.B[n].rotation.x=-kn*.8})}
  if(e.drop&&!e.drop.done){const d=e.drop,gp=e.gunG.position;d.v.y-=9.8*dt;gp.addScaledVector(d.v,dt);e.gunG.rotation.x+=d.w.x*dt;e.gunG.rotation.z+=d.w.z*dt;const gh=groundAt(gp.x,gp.z,.1,e.y0+.5)+.04;
   if(gp.y<gh){gp.y=gh;if(Math.abs(d.v.y)<1.5){d.done=true;e.gunG.rotation.set(Math.PI/2*Math.sign(e.gunG.rotation.x||1)*0,e.gunG.rotation.y,Math.PI/2);tone(900,.05,'square',.03)}else{d.v.y*=-.3;d.v.x*=.5;d.v.z*=.5;d.w.multiplyScalar(.5)}}}}
 </script>
@@ -8639,7 +8707,7 @@ function avatarGone(e){if(e.dead||e.gone)return;e.gone=true;e.g.visible=false;re
 const _eu=window.eUpdate;
 window.eUpdate=function(e,dt){const R=RAID;
  if(R&&e.bot&&!e.dead){if(!e.gone)botUpdate(e,dt);return}
- if(R&&e.remote){if(e.gone)return;if(e.dead){if(e.deadT<1.6){e.deadT+=dt;try{updDeath(e,dt)}catch(_){}}return}
+ if(R&&e.remote){if(e.gone)return;if(e.dead){if(e.deadT<2.1){e.deadT+=dt;try{updDeath(e,dt)}catch(_){}}return}
   const r=e.rp;if(r.got){if(r.st===1){avatarGone(e);return}if(r.st===2||r.hp<=0){avatarDie(e);return}}
   // 沒有收到資料太久：當作離線
   if(r.got&&performance.now()-(r.t||0)>12000&&!e.isBot){avatarGone(e);return}

@@ -99,3 +99,8 @@ Rendered from Poly Haven CC0 models (https://polyhaven.com/models): pliers, ligh
 ## Ammo icons (art/i/am_*.webp)
 
 Procedural cartridges (three.js lathe geometry), made for this game.
+
+## 士兵動作（art/anim/soldier_anim.json）
+來源：Quaternius「[Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html)」Standard 版，授權 **CC0**（公眾領域）。
+使用的動作：Idle_Loop、Walk_Loop、Jog_Fwd_Loop、Sprint_Loop、Crouch_Idle_Loop、Crouch_Fwd_Loop、Jump_Loop、Death01，以及 Pistol_Idle_Loop 的握槍手指。
+已用 tools/pipeline/anim/retarget.js 重定向到 soldier.glb 的 Mixamo 骨架（世界座標旋轉差、髖部位移依腿長縮放），手指只保留單一姿勢以減少檔案大小。
