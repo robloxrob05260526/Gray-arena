@@ -8477,7 +8477,7 @@ function avatarDie(e,byMe){if(e.dead||e.gone)return;e.dead=true;e.deadT=0;try{st
 function avatarGone(e){if(e.dead||e.gone)return;e.gone=true;e.g.visible=false;rebuildTargets()}
 const _eu=window.eUpdate;
 window.eUpdate=function(e,dt){const R=RAID;
- if(R&&e.bot&&!e.dead&&!e.gone){botUpdate(e,dt);return}
+ if(R&&e.bot&&!e.dead){if(!e.gone)botUpdate(e,dt);return}
  if(R&&e.remote){if(e.gone)return;if(e.dead){if(e.deadT<1.6){e.deadT+=dt;try{updDeath(e,dt)}catch(_){}}return}
   const r=e.rp;if(r.got){if(r.st===1){avatarGone(e);return}if(r.st===2||r.hp<=0){avatarDie(e);return}}
   // 沒有收到資料太久：當作離線
@@ -8495,38 +8495,132 @@ window.hitEnemy=function(e,d,part,pt,expl){const R=RAID;
   if(e.bot){const was=e.dead,r=_he.apply(this,arguments);if(!was&&e.dead&&window.statPK)statPK();return r}}
  return _he.apply(this,arguments)};
 function botDamage(e,d,head,from){if(e.dead)return;let dm=d*(head?2.1:1);if(!head&&e.ap>0){const ab=dm*.45;e.ap=Math.max(0,e.ap-dm*.85);dm-=ab}e.hp-=Math.round(dm);e.flinch=1;e.bot.hurt=1;
- const f=from&&avByName(from);if(f)hear(e,f.g.position.x,f.g.position.z,f.team,true);if(e.hp<=0){e.hp=0;e.dead=true;e.deadT=0;try{startDeath(e)}catch(_){}rebuildTargets();
+ const f=from&&(typeof from==='object'?from:avByName(from));if(f&&f.g)hear(e,f.g.position.x,f.g.position.z,f.team,true);if(e.hp<=0){e.hp=0;e.dead=true;e.deadT=0;try{startDeath(e)}catch(_){}rebuildTargets();
   const g=gridNew(6,4),zw=ZW[MODE].body,items=[];for(let i=0;i<2+(Math.random()<.5?1:0);i++)items.push(mkLoot(pickW(zw)));if(Math.random()<.6)items.push(mkIt('ammo'));items.forEach(it=>autoPlace(g,it));crates.push({kind:'body',e,x:e.g.position.x,z:e.g.position.z,y:e.y0,grid:g,searchQ:null,sT:0,zone:'body'});if(e.tag)e.g.remove(e.tag)}}
 function avByName(n){const R=RAID;for(const k in R.av)if(R.av[k].name===n)return R.av[k];return null}
 
-// ---------- AI 玩家行為 ----------
-function hostiles(e){const R=RAID,out=[];if(!P.dead&&P.team!==e.team&&running)out.push({pos:P.pos,y:P.y||0,mv:P.vel.length(),cr:P.crouch,kind:'me'});
+// ---------- AI 玩家行為（M5：小隊大腦）----------
+// 每支 AI 小隊有一個「大腦」：挑一個有物資的地點 → 整隊跟著隊長移動（隊形）→ 到了就分頭搜箱子 → 搜完換下一個地點
+// → 時間差不多、背包夠滿或減員受傷就整隊撤離。聽到槍聲會依個性、血量、背包價值決定去「撿漏」或繞開；
+// 打完會舔包、補血、找掩體換彈。AI 玩家也會和地圖上的 NPC 士兵、其他小隊互相交戰（NPC 會還擊）。
+const FC=()=>crates.slice(0,fixedCrates);
+const isNPC=o=>!o.pid&&!o.remote&&!o.bot;
+function hostiles(e){const R=RAID,out=[],p=e.g.position;if(!P.dead&&P.team!==e.team&&running)out.push({pos:P.pos,y:P.y||0,mv:P.vel.length(),cr:P.crouch,kind:'me'});
  for(const k in R.av){const o=R.av[k];if(o===e||o.dead||o.gone||o.team===e.team)continue;
   if(o.bot)out.push({pos:o.g.position,y:o.y0||0,mv:o.moving||0,cr:o.bot.cr,kind:'bot',e:o});
   else if(o.rp&&o.rp.got)out.push({pos:o.g.position,y:o.rp.y||0,mv:o.rp.mv||0,cr:o.rp.cr,kind:'rem',e:o})}
+ for(const o of EN){if(o.dead||!isNPC(o))continue;const q=o.g.position;if(Math.abs(q.x-p.x)+Math.abs(q.z-p.z)>100)continue;out.push({pos:q,y:o.y0||0,mv:o.moving||0,cr:0,kind:'npc',e:o})}
  return out}
 function seeTarget(e,t){const p=e.g.position,dx=t.pos.x-p.x,dz=t.pos.z-p.z,dist=Math.hypot(dx,dz),b=e.bot;
- const range=Math.min(b.W.rng*1.15,((t.cr?48:64)*(t.mv>2?1.2:1)+(b.fireT>0?10:0))*(.75+.25*b.sk));if(dist>range)return null;
+ const range=Math.min(b.W.rng*1.15,((t.cr?48:64)*(t.mv>2?1.2:1)+(b.fireT>0?10:0))*(.75+.25*b.sk)*(t.kind==='npc'?(b.hurt||b.tgt?.8:.42):1));if(dist>range)return null;
  if(dist>14){const dot=(dx*Math.sin(e.g.rotation.y)+dz*Math.cos(e.g.rotation.y))/dist;if(dot<(b.tgt?-.6:0))return null}
  V1.set(p.x,e.y0+1.6,p.z);V2.set(t.pos.x,(t.y||0)+1.25,t.pos.z).sub(V1);const d=V2.length();V2.normalize();RC.set(V1,V2);RC.far=d;if(rayHitsWalls())return null;return dist}
-function hear(b0,x,z,team,force){const e=b0.bot?b0:b0;const b=e.bot;if(!b||e.dead||e.gone||b.tgt)return;if(team===e.team&&team!==undefined)return;const d=Math.hypot(e.g.position.x-x,e.g.position.z-z);
- if(d<(force?80:52)&&(force||Math.random()<.5+b.sk*.3)){b.invest={x:x+rnd(-4,4),z:z+rnd(-4,4),exp:performance.now()+14000};if(b.mode==='loot'||b.mode==='follow')b.mode='invest'}}
-const FC=()=>crates.slice(0,fixedCrates);
-function nextDest(e,hum){const b=e.bot,p=e.g.position,ax=hum?hum.x:p.x,az=hum?hum.z:p.z,lim=hum?42:75;
- const cs=FC().filter(c=>!c.looted&&(!c.bot||c.bot===e||c.bot.dead||c.bot.gone)&&Math.hypot(c.x-ax,c.z-az)<lim&&Math.hypot(c.x-p.x,c.z-p.z)<90);
- const c=cs.length?pick(cs.sort((a1,b2)=>Math.hypot(a1.x-p.x,a1.z-p.z)-Math.hypot(b2.x-p.x,b2.z-p.z)).slice(0,4)):null;
- if(c){c.bot=e;b.dest={x:c.x+rnd(-1,1),z:c.z+rnd(-1,1),c}}else{b.dest={x:clamp(ax+rnd(-35,35),-WH+12,WH-12),z:clamp(az+rnd(-35,35),-WH+12,WH-12)}}
- const f=ci(b.dest.x,b.dest.z);if(f<0||blocked[f]){b.dest.x=p.x+rnd(-10,10);b.dest.z=p.z+rnd(-10,10)}}
-// 隊友喊話：一人發現敵人，同隊的 AI 會朝那個方向支援
+// ---- 小隊 ----
+function squad(e){const R=RAID;if(!R||!e.bot)return null;const Q=R.sq||(R.sq={});let s=Q[e.team];
+ if(!s){const mem=R.bots.filter(o=>o.team===e.team),sk=mem.reduce((a,o)=>a+o.bot.sk,0)/Math.max(1,mem.length),hum=!!(e.bot.leaderId);
+  s=Q[e.team]={team:e.team,mem,sk,hum,phase:'move',poi:null,vis:[],poiT:0,n:0,nT:Math.round(mem.length*rnd(10,16)),tx:rnd(.5,.92)*((elapsed+raidT)||900),hot:rnd(-4,5)*sk,invest:null,caution:0,heardT:0,ex:null,chk:0,n0:mem.length,idle:0,linger:rnd(20,70)};
+  mem.forEach((o,i)=>o.bot.slot=i)}
+ return s}
+function sqLeader(s){for(const o of s.mem)if(!o.dead&&!o.gone)return o;return null}
+function sqAlive(s){let n=0;for(const o of s.mem)if(!o.dead&&!o.gone)n++;return n}
+// 地圖上的搜刮地點：每個區域附近的固定物資箱數量與價值
+const CV={safe:4,weapon:2.5,pc:2,med:1.5,drawer:1.2,tool:1};
+function pois(){const R=RAID;if(R.pois)return R.pois;const L=[];const fc=FC();
+ ZONES.forEach(z=>{let n=0,v=0;const cs=[];for(const c of fc){if(Math.hypot(c.x-z[1],c.z-z[2])<55){n++;v+=CV[c.type]||1;cs.push(c)}}if(n)L.push({n:z[0],x:z[1],z:z[2],c:n,v,cs})});
+ return R.pois=L}
+const poiLeft=q=>{let n=0;for(const c of q.cs)if(!c.looted)n+=CV[c.type]||1;return n};
+function nextPoi(s,p){const R=RAID,L=pois();let best=null,bs=-1e9;const tLeft=s.tx-elapsed;
+ for(const q of L){if(s.vis.includes(q))continue;const left=poiLeft(q);if(left<1)continue;const d=Math.hypot(q.x-p.x,q.z-p.z);if(d/2.6>tLeft-70)continue;
+  let cl=0;for(const k in R.sq){const o=R.sq[k];if(o===s||!o.poi||o.phase==='extract')continue;const dd=Math.hypot(o.poi.x-q.x,o.poi.z-q.z);if(dd<1)cl+=2;else if(dd<80)cl++}
+  const sc=Math.min(left,24)*rnd(.7,1.3)-d*.09-cl*9+(Math.hypot(q.x,q.z)<130?s.hot:0);if(sc>bs){bs=sc;best=q}}
+ return best}
+// 撤離點：只選已開放（或準備開放）、不需要額外條件的
+function exitPoint(e,bad){const p=e.g.position;let best=null,bd=1e9;EX.forEach(x=>{if(x.cond&&!x.ready)return;if(bad&&bad.includes(x))return;if(!x.open&&elapsed<x.openAt)return;const d=Math.hypot(x.x-p.x,x.z-p.z);if(d<bd){bd=d;best=x}});return best||EX[0]}
+// 聽到槍聲：整個小隊一起決定要不要過去
+function hear(b0,x,z,team,force){const e=b0,b=e.bot;if(!b||e.dead||e.gone)return;if(team!==undefined&&team===e.team)return;if(b.tgt)return;
+ const d=Math.hypot(e.g.position.x-x,e.g.position.z-z),s=squad(e),now=performance.now();
+ if(force){if(d>110)return;b.invest={x:x+rnd(-4,4),z:z+rnd(-4,4),exp:now+14000};if(b.mode!=='fight')b.mode='invest';b.act=null;b.heal=0;if(s&&s.phase!=='extract')s.invest={x:b.invest.x,z:b.invest.z,exp:now+16000};return}
+ if(d>75)return;if(!s||s.hum){if(Math.random()<.5+b.sk*.3){b.invest={x:x+rnd(-4,4),z:z+rnd(-4,4),exp:now+14000};if(b.mode==='loot')b.mode='invest'}return}
+ if(now-s.heardT<5000)return;s.heardT=now;
+ if(s.phase==='extract'){if(d<30)s.caution=now+12000;return}
+ const full=s.n/Math.max(1,s.nT),lead=sqLeader(s),hp=lead?lead.hp:100;
+ const agg=.2+s.sk*.45+(hp>70?.12:-.25)-full*.35+(d<35?.15:0)+(sqAlive(s)<s.n0?-.15:0);
+ if(Math.random()<agg)s.invest={x:x+rnd(-7,7),z:z+rnd(-7,7),exp:now+(d<35?16000:24000)};else s.caution=now+15000}
+// 一人發現敵人，同隊附近的 AI 會朝那個方向支援
 function callout(e,t){const R=RAID;if(!R)return;R.bots.forEach(o=>{if(o===e||o.dead||o.gone||o.team!==e.team||o.bot.tgt||o.bot.mode==='extract')return;if(Math.hypot(o.g.position.x-e.g.position.x,o.g.position.z-e.g.position.z)<70){o.bot.invest={x:t.pos.x+rnd(-5,5),z:t.pos.z+rnd(-5,5),exp:performance.now()+12000};o.bot.mode='invest';o.bot.act=null;o.bot.heal=0}})}
-function exitPoint(e){const p=e.g.position;let best=null,bd=1e9;EX.forEach(x=>{if(!x.open&&elapsed<x.openAt)return;const d=Math.hypot(x.x-p.x,x.z-p.z);if(d<bd){bd=d;best=x}});return best||EX[0]}
 function aiLootApply(c){if(!c||c.aiLooted)return;c.aiLooted=1;c.looted=1;try{if(c.grid)c.grid.items=[];c.open=true;c.seen=true}catch(_){}}
-function aiLoot(e,c){aiLootApply(c);const i=crates.indexOf(c);if(i>=0){e.lootL=(e.lootL||[]).concat(i).slice(-4);e.lootN=(e.lootN||0)+1}}
-function botShoot(e,tg,dist){const b=e.bot,W=b.W,p=e.g.position;if(!b._hearT||performance.now()-b._hearT>1200){b._hearT=performance.now();const R=RAID;R&&R.bots.forEach(o=>{if(o!==e)hear(o,p.x,p.z,e.team)})}
+function aiLoot(e,c){const R=RAID;if(c.kind==='body'){c.looted=1;c.aiLooted=1;if(c.grid&&c.grid.items){const it=c.grid.items;it.splice(0,Math.ceil(it.length*.6))}}else aiLootApply(c);
+ const i=crates.indexOf(c);if(i>=0&&i<fixedCrates){e.lootL=(e.lootL||[]).concat(i).slice(-4);e.lootN=(e.lootN||0)+1}
+ const s=squad(e);if(s)s.n+=c.kind==='body'?1.5:(CV[c.type]||1)*.8;e.bot.crates++}
+// 找一個要搜的箱子：小隊目前地點範圍內、沒人搜過、沒被隊友認領的；附近的屍體優先
+function claimCrate(e,cx,cz,lim){const b=e.bot,p=e.g.position;let best=null,bd=1e9;
+ for(let i=fixedCrates;i<crates.length;i++){const c=crates[i];if(c.kind!=='body'||c.looted||c.e===e||(c.bot&&c.bot!==e&&!c.bot.dead))continue;const d=Math.hypot(c.x-p.x,c.z-p.z);if(d<28&&d<bd){bd=d;best=c}}
+ if(!best){const L=FC();for(const c of L){if(c.looted||(c.bot&&c.bot!==e&&!c.bot.dead&&!c.bot.gone))continue;if((c.y||0)>1.2&&Math.random()<.5)continue;if(Math.hypot(c.x-cx,c.z-cz)>lim)continue;const d=Math.hypot(c.x-p.x,c.z-p.z)*rnd(.8,1.25);if(d<bd){bd=d;best=c}}}
+ if(!best)return false;best.bot=e;const a=Math.random()*6.283;b.dest={x:best.x+Math.cos(a)*.9,z:best.z+Math.sin(a)*.9,c:best};b.destT=0;return true}
+// 移動：長距離時少算幾次路徑；細路徑找不到時改走粗路線（避免每幀重算 A* 造成卡頓）；卡住會自己繞一下
+function stepTo(e,x,z,spd,dt){const p=e.g.position,dx=x-p.x,dz=z-p.z,dd=Math.hypot(dx,dz)||1,st=Math.min(dd,spd*dt);p.x+=dx/dd*st;p.z+=dz/dd*st;collide(p,.35);e.moving=spd;e.face=Math.atan2(dx,dz)}
+function bgo(e,x,z,spd,dt){const b=e.bot,p=e.g.position;if(b.det){b.det.t-=dt;if(b.det.t<=0)b.det=null;else{x=b.det.x;z=b.det.z}}
+ const real=Math.hypot(x-p.x,z-p.z);let d;
+ if(b.gf>0){b.gf-=dt;if(!b.rt2G||Math.hypot(b.rt2G.x-x,b.rt2G.z-z)>8){b.rt2=real>6?route(p.x,p.z,x,z):null;b.rt2G={x,z};b.ri2=0}
+  let wx=x,wz=z;if(b.rt2){while(b.ri2<b.rt2.length-1&&Math.hypot(b.rt2[b.ri2].x-p.x,b.rt2[b.ri2].z-p.z)<3)b.ri2++;wx=b.rt2[b.ri2].x;wz=b.rt2[b.ri2].z}
+  if(lineClear(p.x,p.z,wx,wz))go(e,wx,wz,spd,dt);else stepTo(e,wx,wz,spd,dt);d=real}
+ else{const had=e.path;d=go(e,x,z,spd,dt);if(e.path&&e.path!==had&&real>35)e.pathT=2.2;if(d===0&&real>.6){d=real;b.gf=2;b.rt2=null}}
+ b.stT=(b.stT||0)+dt;if(b.stT>2.5){if(b.stP&&real>3&&Math.hypot(p.x-b.stP.x,p.z-b.stP.z)<1){const a=Math.random()*6.283,r=rnd(5,12),dx=p.x+Math.cos(a)*r,dz=p.z+Math.sin(a)*r;if(cellFree(dx,dz)){b.det={x:dx,z:dz,t:2.5};e.path=null}}b.stP={x:p.x,z:p.z};b.stT=0}
+ return b.det?real:d}
+// 長距離路線：4 公尺粗網格上的 A*（很便宜），再用原本的細路徑一段一段走
+let CG=null;const CS=4,OPP=[1,0,3,2,7,6,5,4];
+// 每個粗格取一個代表點（最接近中心的空地），相鄰粗格之間要「細網格直線可通行」才算相連，這樣薄牆、圍欄也會被擋住
+function cgrid(){if(CG)return CG;const n=Math.ceil(GN/CS),rp=new Int32Array(n*n).fill(-1),ed=new Uint8Array(n*n);
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){let best=-1,bd=1e9;for(let y=0;y<CS;y++)for(let x=0;x<CS;x++){const fi=i*CS+x,fj=j*CS+y;if(fi>=GN||fj>=GN||blocked[fj*GN+fi])continue;const d=(x-1.5)*(x-1.5)+(y-1.5)*(y-1.5);if(d<bd){bd=d;best=fj*GN+fi}}rp[j*n+i]=best}
+ const px=c=>c%GN-GO+.5,pz=c=>((c/GN)|0)-GO+.5;
+ // 兩個相鄰粗格的交界上，只要有連續 2 格細格兩邊都是空地（門口），也算相連
+ const fb=(x,z)=>x<0||z<0||x>=GN||z>=GN||blocked[z*GN+x];
+ const seam=(i,j,dx,dz)=>{let run=0;for(let t=0;t<CS;t++){let ax,az,bx,bz;if(dx){ax=dx>0?i*CS+CS-1:i*CS;bx=ax+dx;az=bz=j*CS+t}else{az=dz>0?j*CS+CS-1:j*CS;bz=az+dz;ax=bx=i*CS+t}if(!fb(ax,az)&&!fb(bx,bz)){if(++run>=2)return true}else run=0}return false};
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=rp[j*n+i];if(a<0)continue;for(let k=0;k<8;k++){const [dx,dz]=DIRS[k],x=i+dx,z=j+dz;if(x<0||z<0||x>=n||z>=n)continue;const m=z*n+x,bb=rp[m];if(bb<0||m<j*n+i)continue;if(lineClear(px(a),pz(a),px(bb),pz(bb))||(k<4&&seam(i,j,dx,dz))){ed[j*n+i]|=1<<k;ed[m]|=1<<OPP[k]}}}
+ return CG={n,rp,ed,px,pz,gs:new Float32Array(n*n),cm:new Int32Array(n*n),v:new Uint32Array(n*n),cl:new Uint32Array(n*n),gen:0}}
+function route(sx,sz,tx,tz){const C=cgrid(),n=C.n,cc=(x,z)=>{const i=Math.floor((x+GO)/CS),j=Math.floor((z+GO)/CS);return i<0||j<0||i>=n||j>=n?-1:j*n+i};
+ const free=c=>{if(c<0)return -1;if(C.rp[c]>=0&&C.ed[c])return c;const cx=c%n,cz=(c/n)|0;for(let r=1;r<4;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const x=cx+dx,z=cz+dz;if(x<0||z<0||x>=n||z>=n)continue;const m=z*n+x;if(C.rp[m]>=0&&C.ed[m])return m}return -1};
+ const s=free(cc(sx,sz)),t=free(cc(tx,tz));if(s<0||t<0)return null;const gen=++C.gen,hN=[],hF=[],tx2=t%n,tz2=(t/n)|0,h=c=>Math.hypot(c%n-tx2,((c/n)|0)-tz2);
+ const push=(c,f)=>{hN.push(c);hF.push(f);let i=hN.length-1;while(i>0){const p=(i-1)>>1;if(hF[p]<=hF[i])break;[hN[p],hN[i]]=[hN[i],hN[p]];[hF[p],hF[i]]=[hF[i],hF[p]];i=p}};
+ const pop=()=>{const top=hN[0],ln=hN.pop(),lf=hF.pop();if(hN.length){hN[0]=ln;hF[0]=lf;let i=0;for(;;){const l=i*2+1,r=l+1;let m=i;if(l<hN.length&&hF[l]<hF[m])m=l;if(r<hN.length&&hF[r]<hF[m])m=r;if(m===i)break;[hN[m],hN[i]]=[hN[i],hN[m]];[hF[m],hF[i]]=[hF[i],hF[m]];i=m}}return top};
+ C.gs[s]=0;C.v[s]=gen;C.cm[s]=-1;push(s,h(s));let it=0,ok=false;
+ while(hN.length&&it++<40000){const c=pop();if(c===t){ok=true;break}if(C.cl[c]===gen)continue;C.cl[c]=gen;const cx=c%n,cz=(c/n)|0;
+  const E=C.ed[c];for(let k=0;k<8;k++){if(!(E&1<<k))continue;const [dx,dz,w]=DIRS[k],x=cx+dx,z=cz+dz,m=z*n+x;if(C.cl[m]===gen)continue;const ng=C.gs[c]+w;if(C.v[m]!==gen||ng<C.gs[m]){C.v[m]=gen;C.gs[m]=ng;C.cm[m]=c;push(m,ng+h(m)*1.3)}}}
+ if(!ok)return null;const pts=[];for(let c=t;c!==-1;c=C.cm[c])pts.push({x:C.px(C.rp[c]),z:C.pz(C.rp[c])});pts.reverse();
+ const out=[];let ax=sx,az=sz,i=0;while(i<pts.length){let j=Math.min(pts.length-1,i+6);while(j>i&&!lineClear(ax,az,pts[j].x,pts[j].z))j--;out.push(pts[j]);ax=pts[j].x;az=pts[j].z;i=j+1}out.push({x:tx,z:tz});return out}
+function travel(e,x,z,spd,dt){const b=e.bot,p=e.g.position,d=Math.hypot(x-p.x,z-p.z);if(d<50){b.rt=null;return bgo(e,x,z,spd,dt)}
+ if(!b.rtG||Math.hypot(b.rtG.x-x,b.rtG.z-z)>6||b.rtT<=0){b.rt=route(p.x,p.z,x,z)||astar(p.x,p.z,x,z,true);b.rtG={x,z};b.ri=0;b.rtT=b.rt?40:12}b.rtT-=dt;if(!b.rt)return bgo(e,x,z,spd,dt);
+ while(b.ri<b.rt.length-1&&Math.hypot(b.rt[b.ri].x-p.x,b.rt[b.ri].z-p.z)<6)b.ri++;const w=b.rt[b.ri];bgo(e,w.x,w.z,spd,dt);return d}
+// 跟隊形：在隊長身後左右散開
+const SLOT=[[-3.2,-4],[3.2,-4.5],[0,-8],[-5,-9]];
+function follow(e,L,dt,k){const b=e.bot,p=e.g.position,lp=L.g.position,o=SLOT[(b.slot||1)%4],f=L.face||0,cf=Math.cos(f),sf=Math.sin(f);
+ let tx=lp.x+o[0]*cf+o[1]*sf,tz=lp.z-o[0]*sf+o[1]*cf;if(!cellFree(tx,tz)){tx=lp.x-sf*3;tz=lp.z-cf*3}
+ const d=Math.hypot(tx-p.x,tz-p.z);
+ if(d>2.2){(d>45?travel:bgo)(e,tx,tz,e.speed*(d>20?1.3:d>8?1.08:.85)*(k||1),dt);if(d<8)b.cr=L.bot.cr}
+ else{e.moving=0;b.cr=L.bot.cr;b.lookA=b.lookA??e.face;e.face=f+Math.sin(b.t*.9+(b.slot||1)*2)*1.3}
+ return d}
+function lookAround(e,dt){const b=e.bot;e.face=(b.lookA||0)+Math.sin(b.t*1.7)*1.1}
+// 進度監視：dist 在 lim 秒內沒有縮短 10 公尺就回傳 true
+function prog(s,dt,d,lim){const g=s.pg||(s.pg={t:0,b:d});if(d<g.b-10){g.b=d;g.t=0}g.t+=dt;if(g.t>lim){s.pg=null;return true}return false}
+// 小隊大腦（每次由還活著的第一位隊員推進）
+function sqTick(s,L,dt){const now=performance.now(),p=L.g.position;
+ if(s.invest&&now>s.invest.exp)s.invest=null;
+ if(s.phase!=='extract'){const alive=sqAlive(s),hurt=L.hp<35&&L.bot.heals>=5;
+  const why=elapsed>s.tx?'time':s.n>=s.nT?'full':(alive<s.n0&&(alive===1||L.hp<50))?'loss':hurt?'hurt':(raidT&&raidT<150)?'late':'';if(why)s.why=why;
+  if(why){s.phase='extract';s.invest=null;s.pg=null;s.ex=exitPoint(L);s.mem.forEach(o=>{if(o.bot.dest&&o.bot.dest.c&&o.bot.dest.c.bot===o)o.bot.dest.c.bot=null;o.bot.dest=null;o.bot.act=null})}}
+ if(s.phase==='extract'){if(!s.ex||(s.ex.cond&&!s.ex.ready)||EX.indexOf(s.ex)<0)s.ex=exitPoint(L,s.bad);
+  // 卡住保險：60 秒沒有更接近撤離點就換一個；換了 3 次還不行，在玩家看不到的地方直接離場
+  if(prog(s,dt,Math.hypot(s.ex.x-p.x,s.ex.z-p.z),60)){s.bad=(s.bad||[]).concat(s.ex);s.fails=(s.fails||0)+1;s.ex=exitPoint(L,s.bad);
+   if(s.fails>=3)s.mem.forEach(o=>{if(!o.dead&&!o.gone&&Math.hypot(o.g.position.x-P.pos.x,o.g.position.z-P.pos.z)>140){o.gone=true;o.g.visible=false;rebuildTargets()}})}
+  return}
+ if(!s.poi){s.poi=nextPoi(s,p);s.phase='move';s.pg=null;if(!s.poi){s.phase='extract';s.ex=exitPoint(L);return}}
+ if(s.phase==='move'){const d=Math.hypot(s.poi.x-p.x,s.poi.z-p.z);if(d<28){s.phase='loot';s.poiT=0;s.pg=null}else if(!s.invest&&prog(s,dt,d,90)){s.vis.push(s.poi);s.poi=null;return}}
+ if(s.phase==='loot'){s.poiT+=dt;s.chk-=dt;if(s.chk<=0){s.chk=3;const busy=s.mem.some(o=>!o.dead&&!o.gone&&o.bot.dest&&o.bot.dest.c);const done=!busy&&poiLeft(s.poi)<1;if(done)s.idle=(s.idle||0)+3;if((done&&s.idle>s.linger)||s.poiT>240){s.vis.push(s.poi);s.poi=null;s.idle=0;s.linger=rnd(20,70)}}}}
+function botShoot(e,tg,dist){const b=e.bot,W=b.W,p=e.g.position;if(!b._hearT||performance.now()-b._hearT>1200){b._hearT=performance.now();const R=RAID;R&&R.bots.forEach(o=>{if(o!==e)hear(o,p.x,p.z,e.team)});npcHear(p.x,p.z,e)}
  e.g.updateMatrixWorld(true);let o;try{e.muz.getWorldPosition(V1);o=V1.clone()}catch(_){o=new THREE.Vector3(p.x,e.y0+1.5,p.z)}
  const tp=new THREE.Vector3(tg.pos.x,(tg.y||0)+1.25,tg.pos.z);
  const aim=Math.min(1,b.aimT/(.55*(1.6-.6*b.sk))),mvk=tg.mv>2?.62:1,crk=tg.cr?.85:1;
- const ch=clamp(W.acc*1.05*skAcc(b.sk)*(.4+.6*aim)*clamp(1.12-dist/(W.rng*1.05),.06,1)*mvk*crk*(dist<8?1.15:1)*(e.moving>2?.8:1),.05,.92);
+ const ch=clamp((tg.kind==='npc'?.75:1)*W.acc*1.05*skAcc(b.sk)*(.4+.6*aim)*clamp(1.12-dist/(W.rng*1.05),.06,1)*mvk*crk*(dist<8?1.15:1)*(e.moving>2?.8:1),.05,.92);
  const pellets=W.k==='sg'?6:1;let hits=0,head=false;for(let i=0;i<pellets;i++){if(Math.random()<ch*(W.k==='sg'?clamp(1.4-dist/20,.1,1):1)){hits++;if(Math.random()<(.12+aim*.06)*skAcc(b.sk))head=true}}
  const hit=hits>0;const dir=tp.clone().sub(o);if(!hit){dir.x+=rnd(-1.8,1.8);dir.y+=rnd(-.9,1.1);dir.z+=rnd(-1.8,1.8)}dir.normalize();
  const ev={x:+o.x.toFixed(2),y:+o.y.toFixed(2),z:+o.z.toFixed(2),dx:+dir.x.toFixed(3),dy:+dir.y.toFixed(3),dz:+dir.z.toFixed(3),k:W.k,len:Math.min(dist+4,W.rng+20),sid:e.pid};
@@ -8534,48 +8628,76 @@ function botShoot(e,tg,dist){const b=e.bot,W=b.W,p=e.g.position;if(!b._hearT||pe
  if(hit){const dm=Math.round((W.k==='sg'?11*hits:W.dmg)*rnd(.85,1.05));
   if(tg.kind==='me')hurtPlayer(dm,e,head,{who:e.name,w:({smg:'衝鋒槍',ar:'突擊步槍',k74:'突擊步槍',dmr:'精確射手步槍',sg:'霰彈槍'})[W.k]||(DEF[W.k]&&DEF[W.k].n)||'步槍',head,ds:Math.round(dist)});
   else if(tg.kind==='rem')sendEv(tg.e.owner,{t:'h',d:dm,head:head?1:0,f:e.name,w:({smg:'衝鋒槍',ar:'突擊步槍',k74:'突擊步槍',dmr:'精確射手步槍',sg:'霰彈槍'})[W.k]||'步槍'});
-  else if(tg.kind==='bot')botDamage(tg.e,dm,head,e.name)}}
-function botUpdate(e,dt){const R=RAID,b=e.bot,p=e.g.position;b.t+=dt;b.fireT=Math.max(0,b.fireT-dt);e.moving=0;e.ping=Math.max(0,(e.ping||0)-dt);e.flinch=Math.max(0,(e.flinch||0)-dt*4);
+  else if(tg.kind==='bot')botDamage(tg.e,dm,head,e);
+  else if(tg.kind==='npc')npcHit(tg.e,dm,head,e)}}
+// 找掩體：附近一個能擋住目標視線的點（換彈、受傷時用）
+function botCover(e,t){const p=e.g.position,ty=(t.y||0)+1.5;let best=null,bs=-1e9;
+ for(const r of [2.5,4.5,7])for(let k=0;k<10;k++){const a=k/10*6.283+r,x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r;if(!cellFree(x,z))continue;
+  const dp=Math.hypot(t.pos.x-x,t.pos.z-z);if(dp<5)continue;const h=segHitBox(x,1.5,z,t.pos.x,ty,t.pos.z,1.5);if(!h)continue;if(!lineClear(p.x,p.z,x,z))continue;
+  const s=-r-(Math.hypot((t.pos.x-x)*h.t,(t.pos.z-z)*h.t)>3?3:0)+dp*.05;if(s>bs){bs=s;best={x,z,t:0}}}
+ return best}
+function botUpdate(e,dt){const R=RAID,b=e.bot,p=e.g.position;b.t+=dt;b.fireT=Math.max(0,b.fireT-dt);e.moving=0;e.ping=Math.max(0,(e.ping||0)-dt);e.flinch=Math.max(0,(e.flinch||0)-dt*4);b.covCd=(b.covCd||0)-dt;
  if(e.gone)return;
+ const s=squad(e),L=s?sqLeader(s):null,isL=L===e;if(s&&isL&&!s.hum)sqTick(s,e,dt);
  // 1. 找目標
- b.scan-=dt;if(b.scan<=0){b.scan=.18+Math.random()*.12;let best=null,bd=1e9;if(b.t>8||b.hurt)for(const t of hostiles(e)){const d=seeTarget(e,t);if(d!==null&&d<bd){bd=d;best=t}}
-  if(best){if(!b.tgt||b.tgt.kind!==best.kind||b.tgt.e!==best.e){b.react=rnd(.18,.5)/(.6+b.sk*.5)+skSlow(b.sk)*rnd(.8,1.6);b.aimT=0;b.burst=0;b.act=null;callout(e,best)}b.tgt=best;b.tgtD=bd;b.lost=0;if(b.mode!=='fight'){b.mode='fight';b.prev=b.prev||'loot'}}
-  else if(b.tgt){b.lost=(b.lost||0)+.25;if(b.lost>2.5){const t=b.tgt;b.tgt=null;b.mode='invest';b.invest={x:t.pos.x,z:t.pos.z,exp:performance.now()+9000};if(e.hp<65&&b.heals<2){b.heals++;b.heal=4.5}}}}
+ b.scan-=dt;if(b.scan<=0){b.scan=.18+Math.random()*.12;let best=null,bd=1e9;if(b.t>6||b.hurt)for(const t of hostiles(e)){if(b.ign&&t.e&&b.ign.e===t.e&&performance.now()<b.ign.u)continue;let d=seeTarget(e,t);if(d!==null&&t.kind==='npc')d+=12;if(d!==null&&d<bd){bd=d;best=t}}
+  // 背包快滿或正在撤離：遠處看到別隊、對方還沒開火，多半選擇避戰繞開
+  if(best&&!b.tgt&&!b.hurt&&best.kind!=='npc'&&bd>45&&s&&!s.hum&&(s.phase==='extract'||s.n/s.nT>.55)&&Math.random()<.65){b.ign={e:best.e,u:performance.now()+15000};s.caution=performance.now()+15000;best=null}
+  if(best){if(!b.tgt||b.tgt.kind!==best.kind||b.tgt.e!==best.e){b.react=(rnd(.18,.5)/(.6+b.sk*.5)+skSlow(b.sk)*rnd(.8,1.6))*(b.tgt?.6:1);b.aimT=0;b.burst=0;b.act=null;b.heal=0;if(best.kind!=='npc')callout(e,best)}b.tgt=best;b.tgtD=bd;b.lost=0;if(b.mode!=='fight'){b.mode='fight';b.prev=b.prev||'loot'}}
+  else if(b.tgt){b.lost=(b.lost||0)+.25;const gone=b.tgt.e&&(b.tgt.e.dead||b.tgt.e.gone);if(gone||b.lost>(b.cov?6:2.5)){const t=b.tgt;b.tgt=null;b.cov=null;b.mode=gone?'loot':'invest';if(!gone)b.invest={x:t.pos.x,z:t.pos.z,exp:performance.now()+9000};else{b.act='look';b.wait=rnd(1.5,3);b.lookA=e.face||0}if(e.hp<70&&b.heals<5){b.heals++;b.heal=rnd(3.5,5)}}}}
  // 2. 戰鬥
  if(b.mode==='fight'&&b.tgt){const t=b.tgt,dx=t.pos.x-p.x,dz=t.pos.z-p.z,dist=Math.hypot(dx,dz);b.tgtD=dist;
   const fa=Math.atan2(dx,dz);e.aimPitch=Math.atan2((t.y||0)+1.25-(e.y0+1.45),Math.max(1,dist));
   b.aimT+=dt;b.react-=dt;b.cd-=dt;if(b.rel>0)b.rel-=dt;
-  if(b.react<=0&&b.cd<=0&&b.rel<=0&&dist<=b.W.rng*1.1&&b.aimT>.12+skSlow(b.sk)*.7){botShoot(e,t,dist);if(--b.mag<=0){b.mag=MAGS[b.W.k]||30;b.rel=rnd(1.6,2.4);b.burst=0;b.cd=0}b.burst++;if(b.burst>=Math.round(rnd(...b.W.burst))){b.burst=0;b.cd=rnd(...b.W.pause)/(.7+b.sk*.4)}else b.cd=1/b.W.rps}
+  const inCov=b.cov&&b.cov.ph==='hide';
+  if(!inCov&&b.react<=0&&b.cd<=0&&b.rel<=0&&dist<=b.W.rng*1.1&&b.aimT>.12+skSlow(b.sk)*.7){botShoot(e,t,dist);if(--b.mag<=0){b.mag=MAGS[b.W.k]||30;b.rel=rnd(1.6,2.4);b.burst=0;b.cd=0}b.burst++;if(b.burst>=Math.round(rnd(...b.W.burst))){b.burst=0;b.cd=rnd(...b.W.pause)/(.7+b.sk*.4)}else b.cd=1/b.W.rps}
+  // 換彈或受傷時找掩體
+  if(!b.cov&&b.covCd<=0&&dist>7&&(b.rel>0||e.hp<55)&&Math.random()<.5+b.sk*.4){b.covCd=4;const c=botCover(e,t);if(c){c.ph='go';b.cov=c}}
+  if(b.cov){const c=b.cov;c.t+=dt;const dc=bgo(e,c.x,c.z,e.speed*1.05,dt);b.cr=1;
+   if(c.ph==='go'&&dc<.8){c.ph='hide';c.t=0}
+   if(c.ph==='hide'){e.moving=0;if(b.rel<=0&&(c.t>rnd(1.2,2.6)||e.hp>=55)){if(e.hp<55&&b.heals<5&&c.t<6&&!c.healed){c.healed=1;b.heals++;e.hp=Math.min(b.hpMax,e.hp+30);c.t=0}else{b.cov=null;b.cr=0;b.react=Math.min(b.react,.15)}}}
+   else if(c.t>4)b.cov=null;
+   e.face=fa}
+  else{
   // 走位
   b.strT-=dt;if(b.strT<=0){b.strT=rnd(1.3,2.8);b.strafe=Math.random()<.5?-1:1;b.cr=(Math.random()<.25&&dist>14)?1:0;b.hold2=Math.random()<.45?rnd(.5,1.2):0}
   const ideal=b.W.k==='sg'?9:b.W.k==='smg'?18:b.W.k==='dmr'?45:30;
   if(e.hp<30&&e.hp/(b.hpMax)<.3&&Math.random()<.02)b.flee=3;
-  if(b.flee>0){b.flee-=dt;go(e,p.x-dx/(dist||1)*6,p.z-dz/(dist||1)*6,e.speed*.95,dt)}
-  else if(dist>ideal*1.15)go(e,t.pos.x,t.pos.z,e.speed*.85,dt);
-  else if(dist<ideal*.55)go(e,p.x-dx/(dist||1)*3,p.z-dz/(dist||1)*3,e.speed*.6,dt);
-  else if(b.hold2>0){b.hold2-=dt;e.moving=0}else if(b.rel>0||b.burst===0){const sx=p.x+(-dz/(dist||1))*b.strafe*2,sz=p.z+(dx/(dist||1))*b.strafe*2,c=ci(sx,sz);if(c>=0&&!blocked[c])go(e,sx,sz,e.speed*.55,dt);else b.strafe*=-1}
-  e.face=fa;if(!b.tgt)b.mode=b.prev||'loot'}
- else{b.aimT=0;
+  if(b.flee>0){b.flee-=dt;bgo(e,p.x-dx/(dist||1)*6,p.z-dz/(dist||1)*6,e.speed*.95,dt)}
+  else if(dist>ideal*1.15&&!(t.kind==='npc'&&dist<b.W.rng*.9))bgo(e,t.pos.x,t.pos.z,e.speed*.85,dt);
+  else if(dist<ideal*.55)bgo(e,p.x-dx/(dist||1)*3,p.z-dz/(dist||1)*3,e.speed*.6,dt);
+  else if(b.hold2>0){b.hold2-=dt;e.moving=0}else if(b.rel>0||b.burst===0){const sx=p.x+(-dz/(dist||1))*b.strafe*2,sz=p.z+(dx/(dist||1))*b.strafe*2,c=ci(sx,sz);if(c>=0&&!blocked[c])bgo(e,sx,sz,e.speed*.55,dt);else b.strafe*=-1}
+  e.face=fa}
+  if(!b.tgt)b.mode=b.prev||'loot'}
+ else{b.aimT=0;b.cov=null;
   if(b.mode==='fight')b.mode='loot';
-  b.mv=0;
-  // 3. 一般行為：自己搜刮、巡邏、張望、療傷；有真人隊友時只是「大致跟著」，不會原地等
+  b.mv=0;if(b.rel>0){b.rel-=dt}else if(b.mag<(MAGS[b.W.k]||30)*.5&&Math.random()<dt*.5){b.rel=rnd(1.6,2.4);b.mag=MAGS[b.W.k]||30}
+  const now=performance.now();
+  // 真人隊友：大致跟著真人
   const hum=b.leaderId&&(b.leaderId===R.me?{x:P.pos.x,z:P.pos.z,dead:P.dead}:(()=>{const l=R.av[b.leaderId];return l&&!l.gone&&!l.dead?{x:l.g.position.x,z:l.g.position.z}:null})());
-  const tx=R.tx||(R.tx={});if(tx[e.team]==null)tx[e.team]=rnd(330,760);
-  if(b.heal>0){b.heal-=dt;b.cr=1;if(b.heal<=0){e.hp=Math.min(b.hpMax,e.hp+38);b.cr=0}}
-  else if(b.mode==='invest'){if(!b.invest||performance.now()>b.invest.exp){b.invest=null;b.mode='loot'}else{const d=go(e,b.invest.x,b.invest.z,e.speed*.75,dt);if(d<2.5){b.wait=rnd(2,4);b.act='look';b.lookA=e.face||0;b.invest=null;b.mode='loot'}}}
-  else if(b.mode==='extract'){const ex=b.ex||(b.ex=exitPoint(e)),d=go(e,ex.x,ex.z,e.speed*.9,dt);if(d<3.2){b.hold+=dt;e.moving=0;if(b.hold>5.5){e.gone=true;e.g.visible=false;rebuildTargets()}}}
-  else{
+  if(b.heal>0){b.heal-=dt;b.cr=1;e.moving=0;if(b.heal<=0){e.hp=Math.min(b.hpMax,e.hp+38);b.cr=0}}
+  else if(b.mode==='invest'){if(!b.invest||now>b.invest.exp){b.invest=null;b.mode='loot'}else{const d=travel(e,b.invest.x,b.invest.z,e.speed*.8,dt);b.cr=d<14?1:0;if(d<2.5){b.wait=rnd(2,4);b.act='look';b.lookA=e.face||0;b.invest=null;b.mode='loot';b.cr=0}}}
+  else if(b.act==='search'){b.wait-=dt;b.cr=b.scr;e.moving=0;if(b.dest&&b.dest.c)e.face=Math.atan2(b.dest.c.x-p.x,b.dest.c.z-p.z);if(b.wait<=0){b.act=null;if(b.dest&&b.dest.c)aiLoot(e,b.dest.c);b.dest=null;b.cr=0;if(Math.random()<.6){b.act='look';b.wait=rnd(1,2.5);b.lookA=e.face||0}}}
+  else if(b.act==='look'){b.wait-=dt;lookAround(e,dt);if(b.wait<=0)b.act=null}
+  else if(s&&s.hum){
+   // 有真人隊友的小隊：在真人附近自己搜刮，離太遠就跟上；真人倒下或時間到就撤離
    if(b.leaderId&&hum===null)b.orph+=dt;
    const hd=hum&&!hum.dead?Math.hypot(hum.x-p.x,hum.z-p.z):1e9;
-   if(b.t>tx[e.team]||b.crates>=b.maxCrates||b.orph>28||(hum&&hum.dead&&b.t>45)){b.mode='extract';b.cr=0;b.act=null}
-   else if(hd>46&&hd<1e8){go(e,hum.x+rnd(-3,3),hum.z+rnd(-3,3),e.speed*(hd>70?1:.85),dt);b.act=null;b.dest=null}
-   else if(b.act==='search'){b.wait-=dt;if(b.wait<=0){b.act=null;if(b.dest&&b.dest.c){aiLoot(e,b.dest.c);b.crates++}b.dest=null;b.cr=0}}
-   else if(b.act==='look'){b.wait-=dt;e.face=b.lookA+Math.sin(b.t*1.7)*1.1;if(b.wait<=0)b.act=null}
-   else{if(!b.dest){nextDest(e,hum);b.destT=0}b.destT+=dt;
-    const d=go(e,b.dest.x,b.dest.z,e.speed*(b.t%40<30?.8:.5),dt);
-    if(d<1.6){if(b.dest.c){b.act='search';b.wait=rnd(4,9);b.cr=Math.random()<.3?1:0;e.face=Math.atan2(b.dest.c.x-p.x,b.dest.c.z-p.z)}else{if(Math.random()<.5){b.act='look';b.wait=rnd(2,4);b.lookA=e.face||0}b.dest=null}}
-    else if(b.destT>45||(e.path===null&&!e.moving&&Math.random()<.02)){if(b.dest.c&&b.dest.c.bot===e)b.dest.c.bot=null;b.dest=null}
-    else if(b.destT>8&&Math.random()<dt*.05){b.act='look';b.wait=rnd(1.5,3);b.lookA=e.face||0}}}
+   if(elapsed>s.tx||b.crates>=b.maxCrates||b.orph>28||(hum&&hum.dead&&b.t>45)||(raidT&&raidT<150))b.mode='extract';
+   if(b.mode==='extract'){botExtract(e,dt,null)}
+   else if(hd>40&&hd<1e8){travel(e,hum.x,hum.z,e.speed*(hd>65?1.3:1),dt);b.dest=null}
+   else lootStep(e,dt,hum?hum.x:p.x,hum?hum.z:p.z,40)}
+  else if(s){
+   if(s.phase==='extract')botExtract(e,dt,s);
+   else if(s.invest){const iv=s.invest;
+    if(isL){const d=travel(e,iv.x,iv.z,e.speed*(Math.hypot(iv.x-p.x,iv.z-p.z)>30?1.1:.7),dt);b.cr=d<18?1:0;if(d<3){s.invest=null;b.act='look';b.wait=rnd(2.5,4.5);b.lookA=e.face||0}}
+    else follow(e,L,dt,1.05)}
+   else if(s.phase==='move'&&s.poi){
+    if(isL){let lag=0;for(const o of s.mem)if(o!==e&&!o.dead&&!o.gone)lag=Math.max(lag,Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z));
+     const cau=now<s.caution;if(lag>30){e.moving=0;lookAround(e,dt)}else{const d=Math.hypot(s.poi.x-p.x,s.poi.z-p.z);travel(e,s.poi.x,s.poi.z,e.speed*(cau?.75:d>60?1.15:.9),dt);b.cr=0;if(Math.random()<dt*.04){b.act='look';b.wait=rnd(1,2);b.lookA=e.face||0}}}
+    else{if(b.dest&&b.dest.c&&b.dest.c.bot===e)b.dest.c.bot=null;b.dest=null;follow(e,L,dt,1)}}
+   else lootStep(e,dt,s.poi?s.poi.x:p.x,s.poi?s.poi.z:p.z,55,L)}
+  else lootStep(e,dt,p.x,p.z,70)
  }
  e.cr=b.cr;e.g.rotation.y+=angD(e.g.rotation.y,e.face)*Math.min(1,dt*9);e.stepA=(e.stepA||0)+(e.moving||0)*dt;
  // 腳步聲（與真人相同）
@@ -8583,6 +8705,53 @@ function botUpdate(e,dt){const R=RAID,b=e.bot,p=e.g.position;b.t+=dt;b.fireT=Mat
  if(e.A){e.animT=(e.animT||0)+dt;const near=dist<30,step=near?0:dist<70?.1:.25;if(e.animT>=step){animSoldier(e,e.animT,e.moving,b.mode==='fight'||b.fireT>0,e.aimPitch||0,!!b.cr,near||dist<60);e.animT=0}}
  else{if(e.moving){e.walk=(e.walk||0)+dt*e.moving*3.2;const a=Math.min(.7,e.moving*.22);if(e.legs)e.legs.forEach(l=>{const ph=e.walk+(l.s>0?Math.PI:0);l.th.rotation.x=Math.sin(ph)*a;l.sh.rotation.x=Math.max(0,-Math.sin(ph))*a*1.2})}}
 }
+// 在某地點附近搜箱子；沒得搜就在附近警戒走動
+function lootStep(e,dt,cx,cz,lim,L){const b=e.bot,p=e.g.position;
+ if(!b.dest){if(!claimCrate(e,cx,cz,lim)){if(L&&L!==e&&Math.hypot(L.g.position.x-p.x,L.g.position.z-p.z)>14){follow(e,L,dt,1);return}
+   const a=Math.random()*6.283,r=rnd(6,18),x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(cellFree(x,z))b.dest={x,z};else{b.act='look';b.wait=rnd(1.5,3);b.lookA=e.face||0;return}}b.destT=0}
+ b.destT+=dt;const d=bgo(e,b.dest.x,b.dest.z,e.speed*(b.dest.c?.85:.55),dt);
+ if(d<1.4){if(b.dest.c){const c=b.dest.c;if(c.looted&&c.bot!==e){b.dest=null;return}b.act='search';b.wait=c.kind==='body'?rnd(3,5):c.type==='safe'?rnd(9,13):c.type==='weapon'||c.type==='pc'?rnd(6,9):rnd(4,7);b.scr=(c.y||0)>.6?0:Math.random()<.7?1:0;e.face=Math.atan2(c.x-p.x,c.z-p.z)}else{b.act='look';b.wait=rnd(1.5,3.5);b.lookA=e.face||0;b.dest=null}}
+ else if(b.destT>40||(b.dest.c&&b.dest.c.looted&&b.dest.c.bot!==e)){if(b.dest.c&&b.dest.c.bot===e)b.dest.c.bot=null;b.dest=null}}
+// 撤離：整隊走到撤離點，靠近時放慢、蹲低警戒，站滿 5.5 秒離場
+function botExtract(e,dt,s){const b=e.bot,p=e.g.position;if(b.dest&&b.dest.c&&b.dest.c.bot===e)b.dest.c.bot=null;b.dest=null;
+ const ex=(s&&s.ex)||b.ex||(b.ex=exitPoint(e));const d0=Math.hypot(ex.x-p.x,ex.z-p.z);
+ if(d0<3.2){b.hold+=dt;e.moving=0;b.cr=1;lookAround(e,dt);if(b.hold>5.5){e.gone=true;e.g.visible=false;if(b.dest&&b.dest.c)b.dest.c.bot=null;rebuildTargets()}return}
+ b.hold=0;const cau=s&&performance.now()<s.caution;travel(e,ex.x+(b.slot||0)%2*1.2,ex.z+((b.slot||0)>1?1.2:0),e.speed*(d0<40||cau?.8:1.15),dt);b.cr=0}
+// ---------- NPC 與 AI 玩家互打（只在房主裝置上，因為 AI 玩家由房主模擬）----------
+function losE(a,bx,by,bz){V1.set(a.g.position.x,(a.y0||0)+1.6,a.g.position.z);V2.set(bx,by,bz).sub(V1);const d=V2.length();V2.normalize();RC.set(V1,V2);RC.far=d;return !rayHitsWalls()}
+function npcHear(x,z,src){const R=RAID;if(!R||!R.isHost)return;for(const n of EN){if(n.dead||!isNPC(n)||n.foe||n.st==='combat'||n.st==='chase')continue;const d=Math.hypot(n.g.position.x-x,n.g.position.z-z);if(d<45&&Math.random()<.7){n.foe=src;n.foeT=9;n.fSee=0;n.fLast={x:x+rnd(-5,5),z:z+rnd(-5,5)};n.react=rnd(.6,1.1)/(n.sk||1);n.aim=0}}}
+function npcHit(n,d,head,src){if(n.dead)return;if(head&&n.elite)d*=.8;if(!head&&n.ap>0){const ab=d*.45;n.ap=Math.max(0,n.ap-d*.85);d-=ab}n.hp-=Math.round(d*(head?2.1:1));n.flinch=1;n.supp=(n.supp||0)+.6;
+ if(src&&!src.dead&&(!n.foe||n.foe.dead||n.foe.gone)){n.foe=src;n.foeT=10;n.fLast={x:src.g.position.x,z:src.g.position.z};n.react=Math.min(n.react||1,.5)}
+ if(n.hp<=0){n.hp=0;n.dead=true;n.deadT=0;n.foe=null;try{startDeath(n)}catch(_){}rebuildTargets();
+  const g=gridNew(6,4),zw=ZW[MODE].body,items=Array.from({length:1+(Math.random()<.5?1:0)},()=>mkLoot(pickW(zw)));if(Math.random()<.5)items.push(mkIt('ammo'));if(Math.random()<.3)items.push(mkIt('band'));
+  items.forEach(it=>{if(it.dur)it.dur=Math.round(it.dur*rnd(.35,.8));autoPlace(g,it)});crates.push({kind:'body',e:n,x:n.g.position.x,z:n.g.position.z,y:n.y0,grid:g,searchQ:null,sT:0,zone:'body'})}}
+function npcShootBot(e,f,dist){const gp=e.g.position;e.flash=.05;e.ping=1.2;let o;try{e.g.updateMatrixWorld(true);e.muz.getWorldPosition(V1);o=V1.clone()}catch(_){o=new THREE.Vector3(gp.x,(e.y0||0)+1.5,gp.z)}
+ const pd=Math.hypot(gp.x-P.pos.x,gp.z-P.pos.z);if(pd<220){const rel=angD(heading(),Math.atan2(gp.x-P.pos.x,-(gp.z-P.pos.z)));gunSnd(e.W.snd,clamp(1.05-pd/90,.06,1),Math.sin(rel),clamp(pd/90,0,1),false,rel);svMark('g',gp.x,e.y0||0,gp.z,pd,e)}
+ const ch=clamp(e.W.acc*(.3+.7*e.aim)*clamp(1-dist/(e.W.rng*1.25),.05,1)*((f.moving||0)>2?.72:1)*(f.bot.cr?.8:1)*(e.sk||1),.03,.8),hit=Math.random()<ch;
+ if(pd<160){const tp=new THREE.Vector3(f.g.position.x+(hit?0:rnd(-1.6,1.6)),(f.y0||0)+(hit?1.2:rnd(.4,2.4)),f.g.position.z+(hit?0:rnd(-1.6,1.6)));tracer(o,tp,0xffa070,3,420);emit('spark',o,2)}
+ if(hit)botDamage(f,Math.round(e.W.dmg*1.4),Math.random()<.12*(e.sk||1),e);
+ if(!e._hT||performance.now()-e._hT>1500){e._hT=performance.now();RAID.bots.forEach(o=>{if(o!==f)hear(o,gp.x,gp.z,-1)})}}
+function npcVsBot(e,dt){const R=RAID,gp=e.g.position;e._bs=(e._bs||0)-dt;
+ if(e._bs<=0){e._bs=.45+Math.random()*.25;if(e.foe&&(e.foe.dead||e.foe.gone))e.foe=null;
+  if(!e.foe){let best=null,bd=1e9;const vr=(e.stat?52:e.elite?32:26)*(.8+.2*(e.sk||1))*.85;
+   for(const o of R.bots){if(o.dead||o.gone)continue;const dx=o.g.position.x-gp.x,dz=o.g.position.z-gp.z,d=Math.hypot(dx,dz),r=vr*(o.bot.cr?.7:1)*(o.bot.fireT>0?1.6:1);if(d>r||d>bd)continue;
+    if(d>5){const ry=e.g.rotation.y,dot=(dx*Math.sin(ry)+dz*Math.cos(ry))/d;if(dot<.45)continue}if(!losE(e,o.g.position.x,(o.y0||0)+1.3,o.g.position.z))continue;best=o;bd=d}
+   if(best){e.foe=best;e.foeT=10;e.react=rnd(.7,1.3)/(e.sk||1);e.aim=0;e.fSee=1}}
+  else{const o=e.foe.g.position;e.fSee=Math.hypot(o.x-gp.x,o.z-gp.z)<80&&losE(e,o.x,(e.foe.y0||0)+1.3,o.z);if(e.fSee){e.fLast={x:o.x,z:o.z};e.foeT=10}}}
+ const f=e.foe;if(!f)return false;e.foeT-=dt;if(e.foeT<=0){e.foe=null;return false}
+ const pd=Math.hypot(P.pos.x-gp.x,P.pos.z-gp.z);if(!P.dead&&pd<20)return false; // 玩家就在旁邊：交回原本的 AI（會優先處理玩家）
+ const ngo=(x,z,sp)=>{if(e.gf>0)return;const r=Math.hypot(x-gp.x,z-gp.z);if(go(e,x,z,sp,dt)===0&&r>.6)e.gf=1.5};e.gf=(e.gf||0)-dt;const fp=f.g.position,dx=fp.x-gp.x,dz=fp.z-gp.z,dist=Math.hypot(dx,dz)||1;e.moving=0;
+ if(e.fSee){e.face=Math.atan2(dx,dz);e.aim=Math.min(1,(e.aim||0)+dt/2.4*(e.sk||1));e.react-=dt;e.cd-=dt;
+  if(e.react<=0&&e.cd<=0&&dist<=e.W.rng*1.4){npcShootBot(e,f,dist);e.burst++;if(e.burst>=e.W.burst){e.burst=0;e.cd=rnd(...e.W.pause)}else e.cd=e.W.gap}
+  if(!e.stat){e.strT-=dt;if(e.strT<=0){e.strT=rnd(.8,1.8);e.strafe=Math.random()<.5?-1:1}
+   if(dist>e.W.rng*.85)ngo(fp.x,fp.z,e.speed*.7);else if(dist>8){const sx=gp.x+(-dz/dist)*e.strafe*1.5,sz=gp.z+(dx/dist)*e.strafe*1.5;if(cellFree(sx,sz))ngo(sx,sz,e.speed*.45);else e.strafe*=-1}}}
+ else{e.aim=Math.max(0,(e.aim||0)-dt*.5);if(e.fLast){if(e.stat)e.face=Math.atan2(e.fLast.x-gp.x,e.fLast.z-gp.z);else{ngo(e.fLast.x,e.fLast.z,e.speed*.75);if(Math.hypot(e.fLast.x-gp.x,e.fLast.z-gp.z)<1.5||e.gf>1.4)e.fLast=null}}}
+ e.g.rotation.y+=angD(e.g.rotation.y,e.face)*Math.min(1,dt*9);e.aimPitch=Math.atan2(((f.y0||0)+1.25)-((e.y0||0)+1.4),Math.max(1,dist));e.flinch=Math.max(0,(e.flinch||0)-dt*4);e.ping=Math.max(0,(e.ping||0)-dt);
+ if(e.moving&&pd<SV_FMAX){e.stepA=(e.stepA||0)+e.moving*dt;if(e.stepA>(e.moving>3.3?1.5:1.1)){e.stepA=0;heardStep(e,gp.x,e.y0||0,gp.z,e.moving,false)}}
+ if(e.A){const near=pd<30,step=near?0:pd<70?.1:.25;e.animT=(e.animT||0)+dt;if(e.animT>=step){animSoldier(e,e.animT,e.moving,true,e.aimPitch,false,near||pd<60);e.animT=0}}
+ return true}
+setTimeout(()=>{try{cgrid();if(typeof LOSG!=="undefined"&&!LOSG.built)losBuild()}catch(_){}},4000); // 粗網格在大廳時先算好，開局不卡
+{const _eu2=window.eUpdate;window.eUpdate=function(e,dt){const R=RAID;if(R&&R.isHost&&R.bots.length&&!e.dead&&isNPC(e)&&e.st!=='combat'&&e.st!=='chase'&&npcVsBot(e,dt))return;return _eu2.apply(this,arguments)}}
 
 // ---------- 自己開火 → 傳給其他人 ----------
 const _sh=window.shoot;window.shoot=function(){const r=_sh.apply(this,arguments);const R=RAID;if(R&&!R.dead){try{cam.updateMatrixWorld();const f=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion),g=P.guns[P.cur];
