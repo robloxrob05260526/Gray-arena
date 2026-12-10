@@ -166,19 +166,19 @@ svg{display:block}
 #hud button{pointer-events:auto}
 #mini{position:absolute;left:calc(12px + var(--sl));top:10px;width:140px;height:140px;border-radius:14px;background:#0b0d0acc;border:1px solid #ffffff2e;box-shadow:0 3px 14px #0008,inset 0 0 0 1px #0006;pointer-events:auto;cursor:pointer}
 #miniTip{position:absolute;left:calc(13px + var(--sl));top:127px;width:138px;height:22px;box-sizing:border-box;padding:0 6px 0 9px;display:flex;align-items:center;gap:6px;pointer-events:none;text-shadow:0 1px 3px #000;background:linear-gradient(0deg,#0b0d0ae0,#0b0d0a00);border-radius:0 0 13px 13px}#miniTip b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:.08em;color:#eef0e4}#miniTip span{flex:none;font-size:9px;line-height:1;padding:2px 5px;border:1px solid #ffffff40;border-radius:4px;background:#0006;color:#fffc;letter-spacing:.1em}
-#fmap{position:fixed;inset:0;z-index:45;background:rgba(8,10,8,.88);display:flex;align-items:center;justify-content:center;gap:16px;pointer-events:auto}
+#fmap{position:fixed;inset:0;z-index:45;background:rgba(8,10,8,.92);display:flex;align-items:stretch;gap:10px;box-sizing:border-box;padding:8px calc(8px + var(--sr)) 8px calc(8px + var(--sl));pointer-events:auto}
 #fmap.hidden{display:none}
-#fmw{position:relative;width:min(calc(100vh - 30px),calc(100vw - 40px));height:min(calc(100vh - 30px),calc(100vw - 40px));overflow:hidden;border:1px solid #fff3;border-radius:6px;box-shadow:0 8px 40px #000a;touch-action:none}#fmw #fmc{width:100%;height:100%;border:0;border-radius:0;box-shadow:none;transform-origin:0 0;touch-action:none;display:block}#fmZ{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}#fmZ button{width:44px;height:44px;border-radius:8px;border:1px solid #fff4;background:rgba(10,12,8,.78);color:#e9ecdd;font-size:20px;font-weight:700;padding:0}#fmZ button span{font-size:12px}
-
-#fmc{width:min(calc(100vh - 30px),calc(100vw - 40px));height:min(calc(100vh - 30px),calc(100vw - 40px));border:1px solid #fff3;border-radius:6px;box-shadow:0 8px 40px #000a}
-#fmSide{display:flex;flex-direction:column;gap:10px;color:#e9ecdd;font-size:13px;max-width:180px}
-#fmSide h3{margin:0;font-size:18px;letter-spacing:2px}#fmInfo{opacity:.8;line-height:1.5}
-#fmClr{padding:10px 14px;border-radius:6px;border:1px solid #f6d44a88;background:#f6d44a22;color:#f6d44a;font-size:14px}#fmClr.hidden{display:none}.fmtip{color:#f6d44a;font-size:12px}#fmc{cursor:crosshair}
+#fmw{position:relative;flex:1;min-width:0;height:100%;overflow:hidden;border:1px solid #fff3;border-radius:6px;box-shadow:0 8px 40px #000a;touch-action:none;background:#0c0e0b}#fmw #fmc{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}#fmZ{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}#fmZ button{width:46px;height:46px;border-radius:8px;border:1px solid #fff4;background:rgba(10,12,8,.82);color:#e9ecdd;font-size:20px;font-weight:700;padding:0}#fmZ button span{font-size:12px}
+#fmSide{flex:none;width:178px;display:flex;flex-direction:column;gap:7px;color:#e9ecdd;font-size:13px;overflow-y:auto;overflow-x:hidden}
+#fmSide h3{margin:0;font-size:18px;letter-spacing:2px}#fmInfo{opacity:.85;line-height:1.45;font-size:12px}.fmH{font-size:11px;letter-spacing:.15em;opacity:.6;border-bottom:1px solid #fff2;padding-bottom:2px}
+#fmExL{display:flex;flex-direction:column;gap:4px}.fmEx{display:grid;grid-template-columns:12px 1fr;column-gap:6px;align-items:center;text-align:left;padding:5px 7px;border-radius:5px;border:1px solid #fff2;border-left:3px solid var(--c);background:#ffffff0d;color:#e9ecdd}.fmEx i{grid-row:span 2;width:9px;height:9px;border-radius:50%;background:var(--c)}.fmEx b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fmEx span{font-size:11px;color:var(--c)}
+.fmLg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;opacity:.8}.fmLg span{display:flex;align-items:center;gap:4px}.fmLg i{width:9px;height:9px;border-radius:50%;display:inline-block}
+#fmClr{padding:9px 12px;border-radius:6px;border:1px solid #f6d44a88;background:#f6d44a22;color:#f6d44a;font-size:14px}#fmClr.hidden{display:none}.fmtip{color:#f6d44a;font-size:11px}
 #wpTag{position:absolute;left:0;top:0;margin:-34px 0 0 -30px;width:60px;text-align:center;pointer-events:none;color:#f6d44a;font:600 13px 'Barlow Condensed',sans-serif;text-shadow:0 1px 3px #000}#wpTag.hidden{display:none!important}#wpTag i{display:block;width:12px;height:12px;margin:0 auto 2px;background:#f6d44a;transform:rotate(45deg);box-shadow:0 0 8px #f6d44a}
 .cm.wpm{color:#f6d44a}
-#fmX{padding:12px 18px;border-radius:6px;border:1px solid #fff4;background:#ffffff14;color:#fff;font-size:15px}
+#fmX{padding:10px 14px;border-radius:6px;border:1px solid #fff4;background:#ffffff14;color:#fff;font-size:15px}
 .lg{display:flex;align-items:center;gap:6px;opacity:.85}.lg i{width:10px;height:10px;border-radius:50%;display:inline-block}
-@media(max-width:820px){#fmSide{position:absolute;right:calc(10px + var(--sr));top:10px;max-width:120px}#fmSide .lg{display:none}}
+@media(max-height:360px){.fmLg{display:none}#fmSide{width:160px}}
 #susI{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:46px;height:20px;opacity:0;transition:opacity .2s;pointer-events:none}
 #susI.on{opacity:calc(.35 + var(--s)*.65)}
 #susI svg{width:46px;height:20px;fill:none;stroke:#f1c04a;stroke-width:2}#susI.red svg{stroke:#ff4d4d}
@@ -534,7 +534,7 @@ LP.set(6,'載入 3D 引擎中…');
 </div>
 <div id="htoast"></div>
 
-<div id="fmap" class="hidden"><div id="fmw"><canvas id="fmc" width="800" height="800"></canvas><div id="fmZ"><button data-mz="+">＋</button><button data-mz="-">－</button><button data-mz="r"><span id="fmZL">1.0×</span></button></div></div><div id="fmSide"><h3>戰區地圖</h3><div id="fmInfo"></div><div class="lg"><i style="background:#ff6a2b"></i>你的位置</div><div class="lg"><i style="border:2px solid #57d38c"></i>撤離點（開放）</div><div class="lg"><i style="border:2px solid #ff4d4d"></i>撤離點（未開放）</div><div class="lg"><i style="background:#ff4646"></i>近期槍聲</div><div class="lg"><i style="background:#f6d44a;border-radius:2px"></i>未搜索物資點</div><div class="lg"><i style="background:#e8b84a;transform:rotate(45deg);border-radius:1px"></i>高級物資點</div><div class="lg fmtip">點地圖任一處放標記，點撤離點直接導航</div><button id="fmClr" class="hidden">清除標記</button><button id="fmX">關閉 ✕</button></div></div>
+<div id="fmap" class="hidden"><div id="fmw"><canvas id="fmc" width="800" height="800"></canvas><div id="fmZ"><button data-mz="+">＋</button><button data-mz="-">－</button><button data-mz="r"><span id="fmZL">全圖</span></button></div></div><div id="fmSide"><h3>戰區地圖</h3><div id="fmInfo"></div><div class="fmH">撤離點</div><div id="fmExL"></div><div class="fmLg"><span><i style="background:#ff6a2b"></i>你</span><span><i style="background:#f6d44a;border-radius:2px"></i>物資</span><span><i style="background:#e8b84a;transform:rotate(45deg);border-radius:1px"></i>高級物資</span><span><i style="background:#ff4646"></i>槍聲</span></div><div class="fmtip">點地圖放標記・點撤離點導航・雙指縮放</div><button id="fmClr" class="hidden">清除標記</button><button id="fmX">關閉 ✕</button></div></div>
 <div id="layEd" class="hidden"><b id="leName">點選一個按鍵</b><span>大小</span><input id="leSize" type="range" min="0.6" max="1.8" step="0.05" value="1"><span id="leSizeV"></span><button id="leHide">隱藏此鍵</button><button id="leRst">重置此鍵</button><button id="leOk" class="pri">完成</button></div>
 <div id="game" class="hidden">
  <div id="hud">
@@ -6826,7 +6826,9 @@ const PPD=3;{let h='';for(let d=-180;d<=540;d+=5){const n=((d%360)+360)%360,x=(d
 let _hudL=0,_cwC=0;function drawHUD(){const hd=heading(),deg=((hd*180/Math.PI)+360)%360,cw=_cwC||(_cwC=$('compass').clientWidth||1);$('cstrip').style.transform=`translateX(${cw/2-(deg+180)*PPD}px)`;
  // 小地圖／羅盤標記約 30 次／秒重畫（原本每幀整張地圖旋轉縮放重畫）
  const _hn=performance.now();if(_hn-_hudL<33)return;_hudL=_hn;
- let mk='';EX.forEach(e=>{const b=Math.atan2(e.x-P.pos.x,-(e.z-P.pos.z)),rel=angD(hd,b)*180/Math.PI;if(Math.abs(rel)<cw/2/PPD-10)mk+=`<div class="cm" style="left:${cw/2+rel*PPD}px;color:${e.open?'var(--go)':'var(--bad)'}"><i></i>${Math.round(Math.hypot(e.x-P.pos.x,e.z-P.pos.z))}m</div>`});if(WP){const b=Math.atan2(WP.x-P.pos.x,-(WP.z-P.pos.z)),rel=angD(hd,b)*180/Math.PI,cl=clamp(rel,-(cw/2/PPD-8),cw/2/PPD-8);mk+=`<div class="cm wpm" style="left:${cw/2+cl*PPD}px"><i></i>${Math.round(Math.hypot(WP.x-P.pos.x,WP.z-P.pos.z))}m</div>`}if(typeof vaultCompass==='function')mk+=vaultCompass(hd,cw);$('cmarks').innerHTML=mk;
+ const CMK=[],cmAdd=(x,z,col,cls,ist,clampIt)=>{const b=Math.atan2(x-P.pos.x,-(z-P.pos.z)),lim=cw/2/PPD-(clampIt?8:10);let rel=angD(hd,b)*180/Math.PI;if(Math.abs(rel)>=lim){if(!clampIt)return;rel=clamp(rel,-lim,lim)}CMK.push({l:cw/2+rel*PPD,col,cls,ist,d:Math.round(Math.hypot(x-P.pos.x,z-P.pos.z)),w:cls?1:0})};
+ EX.forEach(e=>cmAdd(e.x,e.z,e.open&&e.ready!==false?'var(--go)':e.cond?'#ffb347':'var(--bad)','',''));if(WP)cmAdd(WP.x,WP.z,'','wpm','',true);if(typeof VAULTS!=='undefined')VAULTS.forEach(v=>{if(vaultLeft(v))cmAdd(v.x,v.z,'#e8b84a','','background:#e8b84a;border-radius:1px')});
+ CMK.sort((a,b)=>b.w-a.w||a.d-b.d);const cmT=[];let mk='';CMK.forEach(m=>{const tx=!cmT.some(q=>Math.abs(q-m.l)<40);if(tx)cmT.push(m.l);mk+=`<div class="cm${m.cls?' '+m.cls:''}" style="left:${m.l}px${m.col?';color:'+m.col:''}"><i${m.ist?` style="${m.ist}"`:''}></i>${tx?m.d+'m':''}</div>`});$('cmarks').innerHTML=mk;
  // 小地圖：圓角方形、隨視角旋轉；以 256×256 為邏輯座標，實際畫布依螢幕解析度放大（手機上不糊）
  const c=mctx,cv=c.canvas,want=Math.round((cv.clientWidth||140)*Math.min(2.5,devicePixelRatio||1));if(want>64&&cv.width!==want){cv.width=cv.height=want}
  const u=cv.width/256,k=2.2,RR=24,EG=110;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(u,0,0,u,0,0);c.imageSmoothingEnabled=true;
@@ -6856,40 +6858,97 @@ let _hudL=0,_cwC=0;function drawHUD(){const hd=heading(),deg=((hd*180/Math.PI)+3
  if(comb){si.className='on red';si.style.setProperty('--s',1)}else if(sus>.05){si.className='on';si.style.setProperty('--s',sus.toFixed(2))}else si.className='';
  if(mapOpen&&(fmT-=1/60)<=0){fmT=.2;drawFullMap()}}
 let mapOpen=false,fmT=0;
-function drawFullMap(){const cv=$('fmc'),W=cv.width,c=cv.getContext('2d'),s=W/MSZ,T=v=>MX(v)*s;c.clearRect(0,0,W,W);c.drawImage(mapBase,0,0,W,W);
- c.textAlign='center';c.font=`600 ${Math.round(W/44)}px sans-serif`;ZONES.forEach(z=>{c.fillStyle='#000a';c.fillText(z[0],T(z[1])+1,T(z[2])+1);c.fillStyle='#e9ecdd';c.fillText(z[0],T(z[1]),T(z[2]))});
- c.font=`${Math.round(W/52)}px sans-serif`;
- EX.forEach(e=>{const x=T(e.x),y=T(e.z),d=Math.round(Math.hypot(e.x-P.pos.x,e.z-P.pos.z));c.strokeStyle=e.open?'#57d38c':'#ff4d4d';c.lineWidth=3;c.beginPath();c.arc(x,y,W/60,0,6.283);c.stroke();c.fillStyle=e.open?'#57d38c':'#ff8a7a';
-  const st=e.open?`${d}m`:`${Math.max(0,Math.ceil((e.openAt-elapsed)/60))} 分後開放`;const ty=y>W*.9?y-W/40:y+W/30;c.fillText(e.name+' · '+st,clamp(x,W*.12,W*.88),ty)});if(typeof drawVaultsFull==='function')drawVaultsFull(c,W,T);if(typeof drawExFull==='function')drawExFull(c,W,T);
- EN.forEach(e=>{if(e.dead||e.ping<=0)return;c.fillStyle=`rgba(255,70,60,${Math.min(1,e.ping)*.8})`;c.beginPath();c.arc(T(e.g.position.x),T(e.g.position.z),W/90,0,6.283);c.fill()});
- if(window.RAID)Object.values(window.RAID.av).forEach(e=>{if(e.team!==window.RAID.team||e.dead||e.gone)return;const x=T(e.g.position.x),y=T(e.g.position.z);c.fillStyle='#57d38c';c.strokeStyle='#000';c.lineWidth=3;c.beginPath();c.arc(x,y,W/110,0,6.283);c.stroke();c.fill();c.fillStyle='#7be08a';c.textAlign='center';c.fillText(e.name,x,y-W/60)});
- crates.forEach(cr=>{if(!cr.seen||cr.kind==='body')return;const st=lootSt(cr);if(st==='empty')return;c.fillStyle=st==='new'?'#f1c04a':'#8f8a78';c.fillRect(T(cr.x)-W/220,T(cr.z)-W/220,W/110,W/110)});
- if(WP){if(WP.path&&WP.path.length){c.strokeStyle='#f6d44a';c.lineWidth=Math.max(2,W/260);c.setLineDash([W/90,W/150]);c.beginPath();c.moveTo(T(P.pos.x),T(P.pos.z));WP.path.forEach(p=>c.lineTo(T(p.x),T(p.z)));c.stroke();c.setLineDash([])}
-  const x=T(WP.x),y=T(WP.z),q=W/70;c.fillStyle='#f6d44a';c.strokeStyle='#000';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x-q*.8,y-q*1.5);c.arc(x,y-q*1.7,q*.85,Math.PI*.82,Math.PI*.18);c.closePath();c.stroke();c.fill();
-  c.textAlign='center';c.fillStyle='#f6d44a';c.fillText(`標記 ${Math.round(Math.hypot(WP.x-P.pos.x,WP.z-P.pos.z))}m`,clamp(x,W*.1,W*.9),y-q*3)}
- const hd=heading(),px=T(P.pos.x),py=T(P.pos.z),r=W/45;c.save();c.translate(px,py);c.rotate(hd);c.fillStyle='#ff6a2b';c.strokeStyle='#000';c.lineWidth=2;c.beginPath();c.moveTo(0,-r*1.3);c.lineTo(r*.8,r);c.lineTo(0,r*.5);c.lineTo(-r*.8,r);c.closePath();c.stroke();c.fill();c.restore();
- c.strokeStyle='#ff6a2b55';c.lineWidth=1.5;c.beginPath();c.arc(px,py,r*2.2,0,6.283);c.stroke();
- const sb=25*MKp*s;c.fillStyle='#e9ecdd';c.fillRect(W-sb-16,W-18,sb,3);c.textAlign='right';c.fillText('25m',W-16,W-24);
- $('fmInfo').innerHTML=`剩餘 ${$('clock').textContent} · 座標 ${Math.round(P.pos.x)}, ${Math.round(-P.pos.z)}`}
-function setMap(v){mapOpen=v;if(v)resetInput();$('fmap').classList.toggle('hidden',!v);if(v){fireEnd();const sz=Math.floor(Math.min(innerWidth-40,innerHeight-30)*(devicePixelRatio>1?1.5:1));$('fmc').width=$('fmc').height=Math.max(300,Math.min(2400,Math.round(sz*1.7)));MZ.z=1;MZ.x=MZ.y=0;mapApply();fmT=0;drawFullMap();sfx.ui&&sfx.ui()}}
+// ===== 戰區地圖（M5 重做）：畫布等於視窗大小，標籤固定螢幕字級、自動避讓、依縮放分層 =====
+const MZ={z:2.6,cx:0,cz:0,s:1,sMin:1,w:1,h:1,d:1};
+const ZMAJ=new Set(['雷達基地','北部礦場','森林保護區','西部小鎮','加油站','農場','鐵路貨場','發電廠','燈塔漁村','海灣']);
+let ZEN=null;const zEn=n=>{if(!ZEN){ZEN={'海灣':'THE BAY'};REGIONS.forEach(r=>{if(!ZEN[r.n])ZEN[r.n]=r.e})}return ZEN[n]};
+function fmSize(){const r=$('fmw').getBoundingClientRect();MZ.w=Math.max(60,r.width);MZ.h=Math.max(60,r.height);MZ.d=Math.min(3,devicePixelRatio||1);
+ const cv=$('fmc'),bw=Math.round(MZ.w*MZ.d),bh=Math.round(MZ.h*MZ.d);if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh}MZ.sMin=Math.min(MZ.w,MZ.h)/(MO*2)}
+function mapApply(){MZ.z=clamp(MZ.z,1,16);MZ.s=MZ.sMin*MZ.z;const hw=MZ.w/2/MZ.s,hh=MZ.h/2/MZ.s;
+ MZ.cx=hw>=MO?0:clamp(MZ.cx,-MO+hw,MO-hw);MZ.cz=hh>=MO?0:clamp(MZ.cz,-MO+hh,MO-hh);const zl=$('fmZL');if(zl)zl.textContent=MZ.z<1.05?'全圖':MZ.z.toFixed(1)+'×'}
+function mapZoomAt(f,px,py){const wx=MZ.cx+(px-MZ.w/2)/MZ.s,wz=MZ.cz+(py-MZ.h/2)/MZ.s;MZ.z*=f;mapApply();MZ.cx=wx-(px-MZ.w/2)/MZ.s;MZ.cz=wz-(py-MZ.h/2)/MZ.s;mapApply();drawFullMap()}
+const exCol=e=>e.open&&e.ready!==false?'#57d38c':e.cond?'#ffb347':'#ff5a4d';
+const exSt=e=>e.open&&e.ready!==false?(e.cond==='pay'?'付費 ¥'+fmt(e.cost||0):'可撤離'):e.cond&&!isFinite(e.openAt)?(EXSUB[e.type]||'未開放'):Math.max(1,Math.ceil((e.openAt-elapsed)/60))+' 分後開放';
+function drawFullMap(){if(!mapOpen)return;fmSize();mapApply();const cv=$('fmc'),c=cv.getContext('2d'),d=MZ.d,W=MZ.w,H=MZ.h,s=MZ.s,X=x=>W/2+(x-MZ.cx)*s,Y=z=>H/2+(z-MZ.cz)*s;
+ const FF='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif',dist=(x,z)=>Math.round(Math.hypot(x-P.pos.x,z-P.pos.z));
+ c.setTransform(1,0,0,1,0,0);c.fillStyle='#0c0e0b';c.fillRect(0,0,cv.width,cv.height);
+ c.setTransform(d*s/MKp,0,0,d*s/MKp,d*X(-MO),d*Y(-MO));c.imageSmoothingEnabled=true;c.drawImage(mapBase,0,0);
+ c.setTransform(d,0,0,d,0,0);c.fillStyle='rgba(6,8,5,.2)';c.fillRect(0,0,W,H);
+ // 地圖外框
+ c.strokeStyle='#ffffff30';c.lineWidth=1;c.strokeRect(X(-MO),Y(-MO),MO*2*s,MO*2*s);
+ // ---- 避讓：已佔用的矩形（圖示、按鈕、比例尺）----
+ const B=[],hit=b=>B.some(o=>b.x0<o.x1&&b.x1>o.x0&&b.y0<o.y1&&b.y1>o.y0),inV=b=>b.x0>=3&&b.y0>=3&&b.x1<=W-3&&b.y1<=H-3,occ=(x,y,r)=>B.push({x0:x-r,y0:y-r,x1:x+r,y1:y+r});
+ B.push({x0:W-62,y0:H-170,x1:W,y1:H});B.push({x0:0,y0:H-30,x1:130,y1:H});
+ const rr=(x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+ // lines:[[文字,字型,顏色]]；mode 'pt'＝貼在圖示旁（右左下上），'ctr'＝置中（區域名稱）
+ function label(lines,x,y,r,o={}){const pad=o.pill?5:1,ms=lines.map(l=>{c.font=l[1];const m=parseFloat(/(\d+(\.\d+)?)px/.exec(l[1])[1]);return{w:c.measureText(l[0]).width+(l[3]||0)*l[0].length,h:m*1.22}});
+  const bw=Math.max(...ms.map(m=>m.w))+pad*2,bh=ms.reduce((a,m)=>a+m.h,0)+pad*2,g=r+4;
+  const C=o.ctr?[[x-bw/2,y-bh/2],[x-bw/2,y-bh/2-bh*.6],[x-bw/2,y-bh/2+bh*.6]]:[[x+g,y-bh/2],[x-g-bw,y-bh/2],[x-bw/2,y+g],[x-bw/2,y-g-bh],[x+g*.7,y+g*.4],[x-g*.7-bw,y+g*.4],[x+g*.7,y-g*.4-bh],[x-g*.7-bw,y-g*.4-bh]];
+  let p=null;for(const q of C){const b={x0:q[0],y0:q[1],x1:q[0]+bw,y1:q[1]+bh};if(inV(b)&&!hit(b)){p=b;break}}
+  if(!p){if(!o.force)return false;const q=C[0];p={x0:clamp(q[0],3,W-3-bw),y0:clamp(q[1],3,H-3-bh)};p.x1=p.x0+bw;p.y1=p.y0+bh}
+  B.push(p);if(o.pill){c.fillStyle='rgba(10,12,9,.8)';rr(p.x0,p.y0,bw,bh,4);c.fill();c.strokeStyle=o.pill;c.lineWidth=1;c.stroke()}
+  let ty=p.y0+pad;c.textBaseline='top';c.lineJoin='round';lines.forEach((l,i)=>{c.font=l[1];c.textAlign=o.ctr?'center':'left';const tx=o.ctr?p.x0+bw/2:p.x0+pad;
+   if('letterSpacing' in c)c.letterSpacing=(l[3]||0)+'px';if(!o.pill){c.strokeStyle='rgba(0,0,0,.85)';c.lineWidth=3.2;c.strokeText(l[0],tx,ty+1)}c.fillStyle=l[2];c.fillText(l[0],tx,ty+1);if('letterSpacing' in c)c.letterSpacing='0px';ty+=ms[i].h});return true}
+ // ---- 次要圖層：物資、槍聲、導航線 ----
+ const lq=clamp(s*1.1,3,7);crates.forEach(cr=>{if(!cr.seen||cr.kind==='body')return;const st=lootSt(cr);if(st==='empty')return;const x=X(cr.x),y=Y(cr.z);if(x<-9||y<-9||x>W+9||y>H+9)return;c.fillStyle=st==='new'?'#f1c04a':'#8f8a78';c.strokeStyle='#000a';c.lineWidth=1;c.fillRect(x-lq/2,y-lq/2,lq,lq);c.strokeRect(x-lq/2,y-lq/2,lq,lq)});
+ EN.forEach(e=>{if(e.dead||e.ping<=0)return;const x=X(e.g.position.x),y=Y(e.g.position.z),a=Math.min(1,e.ping);c.fillStyle=`rgba(255,70,60,${a*.85})`;c.strokeStyle=`rgba(0,0,0,${a*.7})`;c.lineWidth=1.5;c.beginPath();c.arc(x,y,4.5,0,6.283);c.fill();c.stroke()});
+ if(WP&&WP.path&&WP.path.length){c.strokeStyle='#f6d44a';c.lineWidth=2.5;c.setLineDash([7,5]);c.beginPath();c.moveTo(X(P.pos.x),Y(P.pos.z));WP.path.forEach(p=>c.lineTo(X(p.x),Y(p.z)));c.stroke();c.setLineDash([])}
+ // ---- 主要圖示（先佔位，標籤不會蓋到）----
+ const px=X(P.pos.x),py=Y(P.pos.z);occ(px,py,15);
+ let wpx,wpy;if(WP){wpx=X(WP.x);wpy=Y(WP.z);occ(wpx,wpy-9,10)}
+ const exs=EX.filter(e=>{const x=X(e.x),y=Y(e.z);if(x>=-6&&y>=-6&&x<=W+6&&y<=H+6)return true;// 畫面外：邊緣箭頭指向撤離點
+  const col=exCol(e),dx=x-W/2,dy=y-H/2,q=Math.max(Math.abs(dx)/(W/2-14),Math.abs(dy)/(H/2-14)),ex=W/2+dx/q,ey=H/2+dy/q,an=Math.atan2(dy,dx);
+  c.save();c.translate(ex,ey);c.rotate(an);c.fillStyle=col;c.strokeStyle='#000c';c.lineWidth=2;c.beginPath();c.moveTo(9,0);c.lineTo(-6,-7);c.lineTo(-3,0);c.lineTo(-6,7);c.closePath();c.stroke();c.fill();c.restore();return false}).map(e=>{const x=X(e.x),y=Y(e.z),col=exCol(e);occ(x,y,11);
+  c.fillStyle='rgba(10,12,9,.85)';c.beginPath();c.arc(x,y,10,0,6.283);c.fill();c.strokeStyle=col;c.lineWidth=2.5;c.stroke();
+  c.fillStyle=col;c.beginPath();c.moveTo(x,y-6);c.lineTo(x+5,y);c.lineTo(x+2,y);c.lineTo(x+2,y+5);c.lineTo(x-2,y+5);c.lineTo(x-2,y);c.lineTo(x-5,y);c.closePath();c.fill();return{e,x,y,col}});
+ const vs=(typeof VAULTS!=='undefined'?VAULTS:[]).map(v=>{const x=X(v.x),y=Y(v.z),on=vaultLeft(v);occ(x,y,8);c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle=on?'#e8b84a':'#6f6a5c';c.strokeStyle='#000';c.lineWidth=1.5;c.fillRect(-5,-5,10,10);c.strokeRect(-5,-5,10,10);c.restore();return{v,x,y,on}});
+ const sws=EX.filter(e=>e.sw&&!e.sw.on).map(e=>{const x=X(e.sw.x),y=Y(e.sw.z);occ(x,y,8);c.fillStyle='rgba(10,12,9,.85)';c.beginPath();c.arc(x,y,8,0,6.283);c.fill();c.strokeStyle='#4fa8ff';c.lineWidth=2;c.stroke();
+  c.fillStyle='#ffd34a';c.beginPath();c.moveTo(x+1,y-5);c.lineTo(x-3,y+1);c.lineTo(x,y+1);c.lineTo(x-1,y+5);c.lineTo(x+3,y-1);c.lineTo(x,y-1);c.closePath();c.fill();return{e,x,y}});
+ const tms=[];if(window.RAID)Object.values(window.RAID.av).forEach(e=>{if(e.team!==window.RAID.team||e.dead||e.gone)return;const x=X(e.g.position.x),y=Y(e.g.position.z);occ(x,y,6);c.fillStyle='#57d38c';c.strokeStyle='#000';c.lineWidth=2;c.beginPath();c.arc(x,y,5,0,6.283);c.stroke();c.fill();tms.push({e,x,y})});
+ if(WP){const x=wpx,y=wpy,q=7;c.fillStyle='#f6d44a';c.strokeStyle='#000';c.lineWidth=1.5;c.beginPath();c.moveTo(x,y);c.lineTo(x-q*.8,y-q*1.5);c.arc(x,y-q*1.7,q*.85,Math.PI*.82,Math.PI*.18);c.closePath();c.stroke();c.fill()}
+ // ---- 標籤（優先順序：標記 > 撤離點 > 電閘 > 高級物資 > 隊友 > 大區域 > 小區域）----
+ const F1=`700 13px ${FF}`,F2=`600 11px ${FF}`;
+ if(WP)label([[`標記 ${dist(WP.x,WP.z)}m`,F1,'#f6d44a']],wpx,wpy-9,10,{pill:'#f6d44a99',force:true});
+ exs.sort((a,b)=>dist(a.e.x,a.e.z)-dist(b.e.x,b.e.z)).forEach(o=>{const st=exSt(o.e),dd=dist(o.e.x,o.e.z);
+  label([[o.e.name,F1,'#f1f3e6'],[`${st} · ${dd}m`,F2,o.col]],o.x,o.y,10,{pill:o.col+'aa'})||label([[o.e.name.replace(/撤離$/,''),F2,o.col]],o.x,o.y,10,{pill:o.col+'88'})});
+ tms.forEach(o=>label([[o.e.name||'隊友',F2,'#7be08a']],o.x,o.y,6,{}));
+ sws.forEach(o=>label([[o.e.sw.name||'電閘',F2,'#9fd0ff']],o.x,o.y,8,{pill:'#4fa8ff88'}));
+ const inner=s*200>=300;// 中央工業區夠大才顯示細部地名
+ const zl=(n,x,z,maj)=>{const en=zEn(n);const L=[[n,maj?`700 15px ${FF}`:`700 12.5px ${FF}`,maj?'#f4f6ea':'#e6e9d8',maj?2:1]];if(maj&&en&&s>=MZ.sMin*1.6)L.push([en,`600 8.5px ${FF}`,'#c8cbb8cc',1.5]);return label(L,X(x),Y(z),0,{ctr:true})||(L.length>1&&label([L[0]],X(x),Y(z),0,{ctr:true}))};
+ if(!inner)zl('零號工業區',0,0,1);
+ ZONES.filter(z=>ZMAJ.has(z[0])).forEach(z=>zl(z[0],z[1],z[2],1));
+ // 高級物資：放大後才寫字，全圖只看金色菱形
+ if(s>=MZ.sMin*1.8)vs.forEach(o=>label([[o.on?'高級物資':'已搜空',F2,o.on?'#f3cc6a':'#8f8a78']],o.x,o.y,8,{pill:o.on?'#e8b84a88':'#8f8a7866'}));
+ if(inner)ZONES.filter(z=>!ZMAJ.has(z[0])).forEach(z=>zl(z[0],z[1],z[2],0));
+ // ---- 玩家（最上層）----
+ {const hd=heading(),r=9;c.fillStyle='rgba(255,106,43,.16)';c.beginPath();c.arc(px,py,16,0,6.283);c.fill();c.strokeStyle='#ff6a2b';c.lineWidth=1.5;c.stroke();
+  c.save();c.translate(px,py);c.rotate(hd);c.fillStyle='#ff6a2b';c.strokeStyle='#fff';c.lineWidth=1.8;c.beginPath();c.moveTo(0,-r*1.25);c.lineTo(r*.8,r);c.lineTo(0,r*.45);c.lineTo(-r*.8,r);c.closePath();c.fill();c.stroke();c.restore()}
+ // ---- 比例尺、北方 ----
+ {const nice=[5,10,25,50,100,200,500];let m=nice[0];for(const n of nice)if(n*s<=110)m=n;const L=m*s,x0=12,y0=H-12;c.strokeStyle='#000b';c.lineWidth=5;c.beginPath();c.moveTo(x0,y0-5);c.lineTo(x0,y0);c.lineTo(x0+L,y0);c.lineTo(x0+L,y0-5);c.stroke();
+  c.strokeStyle='#e9ecdd';c.lineWidth=2;c.stroke();c.font=`700 12px ${FF}`;c.textAlign='left';c.textBaseline='bottom';c.lineWidth=3;c.strokeStyle='#000c';c.strokeText(m+' m',x0+L+6,y0+2);c.fillStyle='#e9ecdd';c.fillText(m+' m',x0+L+6,y0+2)}
+ {const x=W-20,y=20;c.fillStyle='rgba(10,12,9,.8)';c.beginPath();c.arc(x,y,13,0,6.283);c.fill();c.strokeStyle='#cff33e';c.lineWidth=1.5;c.stroke();c.fillStyle='#cff33e';c.font=`700 13px ${FF}`;c.textAlign='center';c.textBaseline='middle';c.fillText('北',x,y+1)}
+ $('fmInfo').innerHTML=`剩餘 ${$('clock').textContent}<br>座標 ${Math.round(P.pos.x)}, ${Math.round(-P.pos.z)}${curReg?'<br>'+curReg.n:''}`;
+ // 側欄撤離清單（點一下直接導航）
+ const ls=EX.slice().sort((a,b)=>dist(a.x,a.z)-dist(b.x,b.z)).map((e,i)=>`<button class="fmEx" data-ex="${EX.indexOf(e)}" style="--c:${exCol(e)}"><i></i><b>${e.name}</b><span>${exSt(e)} · ${dist(e.x,e.z)}m</span></button>`).join('');
+ const el=$('fmExL');if(el&&el._h!==ls){el._h=ls;el.innerHTML=ls}}
+function setMap(v){mapOpen=v;if(v)resetInput();$('fmap').classList.toggle('hidden',!v);if(v){fireEnd();fmSize();MZ.z=clamp(MZ.z,1,16);MZ.cx=P.pos.x;MZ.cz=P.pos.z;mapApply();fmT=0;drawFullMap();sfx.ui&&sfx.ui()}}
+addEventListener('resize',()=>{if(mapOpen)setTimeout(drawFullMap,60)});
 $('mini').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!running||P.dead)return;setMap(true)});
-const MZ={z:1,x:0,y:0};
-function mapApply(){const w=$('fmw'),r=w.clientWidth;MZ.z=clamp(MZ.z,1,5);const mx=r*(MZ.z-1);MZ.x=clamp(MZ.x,-mx,0);MZ.y=clamp(MZ.y,-mx,0);$('fmc').style.transform=`translate(${MZ.x}px,${MZ.y}px) scale(${MZ.z})`;const zl=$('fmZL');if(zl)zl.textContent=MZ.z.toFixed(1)+'×'}
-function mapZoomAt(f,cx,cy){const nz=clamp(MZ.z*f,1,5),k=nz/MZ.z;MZ.x=cx-(cx-MZ.x)*k;MZ.y=cy-(cy-MZ.y)*k;MZ.z=nz;mapApply()}
-function mapTap(e){const rc=$('fmc').getBoundingClientRect(),wx=(e.clientX-rc.left)/rc.width*MO*2-MO,wz=(e.clientY-rc.top)/rc.height*MO*2-MO;
- if(WP&&Math.hypot(WP.x-wx,WP.z-wz)<6/MZ.z){setWP(null)}else{const rr=9/Math.sqrt(MZ.z),ex=EX.find(x=>Math.hypot(x.x-wx,x.z-wz)<rr)||(typeof VAULTS!=='undefined'&&VAULTS.find(x=>Math.hypot(x.x-wx,x.z-wz)<rr*.8));setWP(ex?{x:ex.x,z:ex.z,name:ex.name}:{x:clamp(wx,-99,99),z:clamp(wz,-99,99)})}drawFullMap()}
-{const ptr=new Map();let moved=0,pd=0,sx=0,sy=0;const fz=()=>{const w=$('fmw');return w.getBoundingClientRect().width/w.clientWidth||1};
+function mapTap(e){const r=$('fmw').getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,wx=MZ.cx+(sx-MZ.w/2)/MZ.s,wz=MZ.cz+(sy-MZ.h/2)/MZ.s,near=(x,z,px)=>Math.hypot(x-wx,z-wz)*MZ.s<px;
+ if(WP&&near(WP.x,WP.z,18)){setWP(null)}else{const ex=EX.find(x=>near(x.x,x.z,22))||(typeof VAULTS!=='undefined'&&VAULTS.find(x=>near(x.x,x.z,18)));setWP(ex?{x:ex.x,z:ex.z,name:ex.name||'高級物資'}:{x:clamp(wx,-WH+2,WH-2),z:clamp(wz,-WH+2,WH-2)})}drawFullMap()}
+{const ptr=new Map();let moved=0,pd=0,sx=0,sy=0;const rel=e=>{const r=$('fmw').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
  $('fmap').addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.id==='fmap'||e.target.closest('#fmX')){setMap(false);return}
   if(e.target.closest('#fmClr')){setWP(null);drawFullMap();return}
-  const zb=e.target.closest('[data-mz]');if(zb){const w=$('fmw'),r=w.clientWidth/2,k=zb.dataset.mz;if(k==='r'){MZ.z=1;MZ.x=MZ.y=0;mapApply()}else mapZoomAt(k==='+'?1.6:1/1.6,r,r);return}
+  const xb=e.target.closest('[data-ex]');if(xb){const x=EX[+xb.dataset.ex];if(x){setWP({x:x.x,z:x.z,name:x.name});MZ.cx=(x.x+P.pos.x)/2;MZ.cz=(x.z+P.pos.z)/2;mapApply();drawFullMap()}return}
+  const zb=e.target.closest('[data-mz]');if(zb){const k=zb.dataset.mz;if(k==='r'){if(MZ.z>1.05)MZ.z=1;else{MZ.z=2.6;MZ.cx=P.pos.x;MZ.cz=P.pos.z}mapApply();drawFullMap()}else mapZoomAt(k==='+'?1.6:1/1.6,MZ.w/2,MZ.h/2);return}
   if(!e.target.closest('#fmw'))return;try{$('fmw').setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;sx=e.clientX;sy=e.clientY;if(ptr.size===2){const [a,b]=[...ptr.values()];pd=Math.hypot(a.x-b.x,a.y-b.y)}});
- $('fmw').addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const f=fz(),dx=(e.clientX-p.x)/f,dy=(e.clientY-p.y)/f;
-  if(ptr.size===1){moved=Math.max(moved,Math.hypot(e.clientX-sx,e.clientY-sy));if(moved>10){MZ.x+=dx;MZ.y+=dy;mapApply()}}
-  else if(ptr.size===2){moved=99;p.x=e.clientX;p.y=e.clientY;const [a,b]=[...ptr.values()],nd=Math.hypot(a.x-b.x,a.y-b.y);if(pd>0){const r=$('fmw').getBoundingClientRect();mapZoomAt(nd/pd,((a.x+b.x)/2-r.left)/f,((a.y+b.y)/2-r.top)/f)}pd=nd}
+ $('fmw').addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
+  if(ptr.size===1){moved=Math.max(moved,Math.hypot(e.clientX-sx,e.clientY-sy));if(moved>10){MZ.cx-=dx/MZ.s;MZ.cz-=dy/MZ.s;mapApply();drawFullMap()}}
+  else if(ptr.size===2){moved=99;p.x=e.clientX;p.y=e.clientY;const [a,b]=[...ptr.values()],nd=Math.hypot(a.x-b.x,a.y-b.y);if(pd>0){const [mx,my]=rel({clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2});mapZoomAt(nd/pd,mx,my)}pd=nd}
   p.x=e.clientX;p.y=e.clientY});
  const up=e=>{if(!ptr.has(e.pointerId))return;const was=ptr.size;ptr.delete(e.pointerId);if(was===1&&moved<=10&&e.type==='pointerup')mapTap(e);if(ptr.size===1)moved=99};
  $('fmw').addEventListener('pointerup',up);$('fmw').addEventListener('pointercancel',up);
- $('fmw').addEventListener('wheel',e=>{e.preventDefault();const r=$('fmw').getBoundingClientRect(),f=fz();mapZoomAt(e.deltaY<0?1.25:.8,(e.clientX-r.left)/f,(e.clientY-r.top)/f)},{passive:false})}
+ $('fmw').addEventListener('wheel',e=>{e.preventDefault();const [x,y]=rel(e);mapZoomAt(e.deltaY<0?1.25:.8,x,y)},{passive:false})}
 // ---- 標記點（導航） ----
 let WP=null,wpT=0;const wpMesh=new THREE.Group();{const m=new THREE.MeshBasicMaterial({color:0xf6d44a,transparent:true,opacity:.35,depthWrite:false,fog:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
  const b=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,60,8,1,true),m);b.position.y=30;const d=new THREE.Mesh(new THREE.OctahedronGeometry(.5),new THREE.MeshBasicMaterial({color:0xf6d44a,fog:false}));d.position.y=2.4;d.name='dia';wpMesh.add(b,d);wpMesh.visible=false;scene.add(wpMesh)}
