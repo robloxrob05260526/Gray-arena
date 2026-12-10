@@ -5710,13 +5710,14 @@ function nearFree(c){const cx=c%GN,cz=(c/GN)|0;for(let r=1;r<6;r++)for(let dz=-r
 function lineClear(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/.4);for(let k=1;k<n;k++){const c=ci(lerp(ax,bx,k/n),lerp(az,bz,k/n));if(c<0||blocked[c])return false}return true}
 const gS=new Float32Array(GN*GN),came=new Int32Array(GN*GN),AV=new Uint32Array(GN*GN),ACL=new Uint32Array(GN*GN);let AGEN=0;
 const DIRS=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
-function astar(sx,sz,tx,tz,full){{const dd=Math.hypot(tx-sx,tz-sz);if(!full&&dd>110){tx=sx+(tx-sx)/dd*110;tz=sz+(tz-sz)/dd*110}}let s=ci(sx,sz),t=ci(tx,tz);if(s<0||t<0)return null;if(blocked[s])s=nearFree(s);if(blocked[t])t=nearFree(t);if(s<0||t<0)return null;
+let ABT=0,ABF=-1;function astar(sx,sz,tx,tz,full,imax){if(!full){const fr=typeof elapsed!=='undefined'?elapsed:0;if(fr!==ABF){ABF=fr;ABT=0}if(ABT>3)return undefined}const _t0=performance.now();try{return astar0(sx,sz,tx,tz,full,imax)}finally{ABT+=performance.now()-_t0}}
+function astar0(sx,sz,tx,tz,full,imax){{const dd=Math.hypot(tx-sx,tz-sz);if(!full&&dd>110){tx=sx+(tx-sx)/dd*110;tz=sz+(tz-sz)/dd*110}}let s=ci(sx,sz),t=ci(tx,tz);if(s<0||t<0)return null;if(blocked[s])s=nearFree(s);if(blocked[t])t=nearFree(t);if(s<0||t<0)return null;
  AGEN++;const hN=[],hF=[];
  const push=(n,f)=>{hN.push(n);hF.push(f);let i=hN.length-1;while(i>0){const p=(i-1)>>1;if(hF[p]<=hF[i])break;[hN[p],hN[i]]=[hN[i],hN[p]];[hF[p],hF[i]]=[hF[i],hF[p]];i=p}};
  const pop=()=>{const top=hN[0],ln=hN.pop(),lf=hF.pop();if(hN.length){hN[0]=ln;hF[0]=lf;let i=0;for(;;){const l=i*2+1,r=l+1;let m=i;if(l<hN.length&&hF[l]<hF[m])m=l;if(r<hN.length&&hF[r]<hF[m])m=r;if(m===i)break;[hN[m],hN[i]]=[hN[i],hN[m]];[hF[m],hF[i]]=[hF[i],hF[m]];i=m}}return top};
  const tx2=t%GN,tz2=(t/GN)|0,h=n=>Math.hypot(n%GN-tx2,((n/GN)|0)-tz2);
  const HW=full?1.8:1.25;gS[s]=0;AV[s]=AGEN;came[s]=-1;push(s,h(s));let it=0,found=false;
- const IMAX=full?200000:50000;while(hN.length&&it++<IMAX){const c=pop();if(c===t){found=true;break}if(ACL[c]===AGEN)continue;ACL[c]=AGEN;const cx=c%GN,cz=(c/GN)|0;
+ const IMAX=imax||(full?200000:50000);while(hN.length&&it++<IMAX){const c=pop();if(c===t){found=true;break}if(ACL[c]===AGEN)continue;ACL[c]=AGEN;const cx=c%GN,cz=(c/GN)|0;
   for(const [dx,dz,cost] of DIRS){const nx=cx+dx,nz=cz+dz;if(nx<0||nz<0||nx>=GN||nz>=GN)continue;const n=nz*GN+nx;if(blocked[n]||ACL[n]===AGEN)continue;if(dx&&dz&&(blocked[cz*GN+nx]||blocked[nz*GN+cx]))continue;
    const ng=gS[c]+cost;if(AV[n]!==AGEN||ng<gS[n]){AV[n]=AGEN;gS[n]=ng;came[n]=c;push(n,ng+h(n)*HW)}}}
  if(!found)return null;const pts=[];for(let c=t;c!==-1&&c!==s;c=came[c])pts.push({x:c%GN-GO+.5,z:((c/GN)|0)-GO+.5});pts.reverse();
@@ -6224,7 +6225,7 @@ function spawnEnemy(x,z,o){o=o||{};const elite=!!o.elite,wpn=o.wpn||(elite?'erif
 function clearEnemies(){EN.forEach(e=>{scene.remove(e.g);if(e.H)e.parts.forEach(m=>scene.remove(m))});EN.length=0}
 function rebuildTargets(){targets=walls.slice();EN.forEach(e=>{if(!e.dead)targets.push(...e.parts)})}
 function go(e,tx,tz,spd,dt){if(e.stat){e.moving=0;return 0}const p=e.g.position,d=Math.hypot(tx-p.x,tz-p.z);if(d<.35){e.moving=0;return d}let wx=tx,wz=tz;
- if(!lineClear(p.x,p.z,tx,tz)){e.pathT-=dt;if(!e.path||e.pathT<=0||!e.pathGoal||Math.hypot(e.pathGoal.x-tx,e.pathGoal.z-tz)>2){e.path=astar(p.x,p.z,tx,tz);e.pathGoal={x:tx,z:tz};e.pathT=.9;e.pi=0}
+ if(!lineClear(p.x,p.z,tx,tz)){e.pathT-=dt;if(!e.path||e.pathT<=0||!e.pathGoal||Math.hypot(e.pathGoal.x-tx,e.pathGoal.z-tz)>2){const np=astar(p.x,p.z,tx,tz,false,30000);if(np===undefined){e.pathT=0}else{e.path=np;e.pathGoal={x:tx,z:tz};e.pathT=.9;e.pi=0}}
   if(!e.path||!e.path.length){e.moving=0;return 0}while(e.pi<e.path.length-1&&Math.hypot(e.path[e.pi].x-p.x,e.path[e.pi].z-p.z)<.6)e.pi++;wx=e.path[e.pi].x;wz=e.path[e.pi].z}else e.path=null;
  const dx=wx-p.x,dz=wz-p.z,dd=Math.hypot(dx,dz)||1,st=Math.min(dd,spd*dt);p.x+=dx/dd*st;p.z+=dz/dd*st;collide(p,.35);e.moving=spd;e.face=Math.atan2(dx,dz);return d}
 const visR=e=>(e.stat?52:e.elite?32:26)*(.8+.2*(e.sk||1))*(P.crouch?.68:1)*(e.st==='combat'||e.st==='chase'?1.35:1)*(inside(P.pos.x,P.pos.z)&&!inside(e.g.position.x,e.g.position.z)?.7:1);
@@ -6263,7 +6264,7 @@ function eUpdate(e,dt){
  // 腳步聲
  if(e.moving&&dist<SV_FMAX){e.stepA+=e.moving*dt;if(e.stepA>(e.moving>3.3?1.5:1.1)){e.stepA=0;heardStep(e,e.g.position.x,e.y0||0,e.g.position.z,e.moving,!!e.cr)}}
  // 動畫
- if(e.A){const near=dist<30,step=near?0:dist<70?.1:.25;e.animT+=dt;if(!e.g.visible){if(e.animT>.5){animSoldier(e,e.animT,e.moving,e.st==='combat',e.aimPitch,false,false);e.animT=0}}else if(e.animT>=step){animSoldier(e,e.animT,e.moving,e.st==='combat',e.aimPitch,false,near||(e.st==='combat'&&dist<60));e.animT=0}
+ if(e.A){const near=dist<30,step=near?0:dist<70?.1:.25;e.animT+=dt;if(!e.g.visible){if(e.animT>.5*(1+(e.animJ||(e.animJ=.05+Math.random()*.4)))){animSoldier(e,e.animT,e.moving,e.st==='combat',e.aimPitch,false,false);e.animT=0}}else if(e.animT>=step*(1+(e.animJ||(e.animJ=.05+Math.random()*.4)))){animSoldier(e,e.animT,e.moving,e.st==='combat',e.aimPitch,false,near||(e.st==='combat'&&dist<60));e.animT=0}
 }
  else{if(e.moving){e.walk+=dt*e.moving*3.2;const a=Math.min(.7,e.moving*.22);e.legs.forEach(l=>{const ph=e.walk+(l.s>0?Math.PI:0);l.th.rotation.x=Math.sin(ph)*a;l.sh.rotation.x=Math.max(0,-Math.sin(ph))*a*1.2})}
   else e.legs.forEach(l=>{l.th.rotation.x*=.85;l.sh.rotation.x*=.85});e.hips.rotation.x=-e.flinch*.22;e.arms.rotation.x=lerp(e.arms.rotation.x,e.st==='combat'?-e.aimPitch:.45,dt*6)}}
@@ -6289,7 +6290,7 @@ function findCover(e){const ex=e.g.position.x,ez=e.g.position.z,px=P.pos.x,pz=P.
   const pk=peekSpot(x,z,px,py,pz),s=-r*.5-Math.abs(dp-16)*.12+(pk?4:0)+(h.b.y1>1.6?1:0);if(s>bs){bs=s;best={x,z,peek:pk}}}
  return best}
 function flankPoint(e){const ex=e.g.position.x,ez=e.g.position.z,px=P.pos.x,pz=P.pos.z,base=Math.atan2(ez-pz,ex-px),fw=Math.atan2(-Math.cos(P.yaw),-Math.sin(P.yaw)),side=e.flkSide||(e.flkSide=Math.sign(Math.atan2(Math.sin(base-fw),Math.cos(base-fw)))||1);
- for(const da of [1.5,1.2,1.85])for(const r of [11,8,14]){const a=base+side*da,x=px+Math.cos(a)*r,z=pz+Math.sin(a)*r;if(!cellFree(x,z))continue;const path=astar(ex,ez,x,z);if(path&&path.length&&path.length<80)return{x,z,t:0,lx:ex,lz:ez,st:0}}
+ for(const da of [1.5,1.2,1.85])for(const r of [11,8,14]){const a=base+side*da,x=px+Math.cos(a)*r,z=pz+Math.sin(a)*r;if(!cellFree(x,z))continue;const path=astar(ex,ez,x,z,false,3000);if(path===undefined)return null;if(path&&path.length&&path.length<80)return{x,z,t:0,lx:ex,lz:ez,st:0}}
  return null}
 const modeCount=m=>{let n=0;for(const o of EN)if(!o.dead&&o.st==='combat'&&o.mode===m)n++;return n};
 function decideMode(e,dist,hpK){const P_=e.pers;
@@ -6993,16 +6994,16 @@ const mctx=$('mini').getContext('2d');
 const PPD=3;{let h='';for(let d=-180;d<=540;d+=5){const n=((d%360)+360)%360,x=(d+180)*PPD;h+=`<i class="ct${n%15===0?' big':''}" style="left:${x}px"></i>`;if(n%45===0){const L={0:'北',90:'東',180:'南',270:'西'}[n];h+=`<span class="cl${L?' cd':''}" style="left:${x}px">${L||n}</span>`}}$('cstrip').innerHTML=h}
 let _hudL=0,_cwC=0;function drawHUD(){const hd=heading(),deg=((hd*180/Math.PI)+360)%360,cw=_cwC||(_cwC=$('compass').clientWidth||1);$('cstrip').style.transform=`translateX(${cw/2-(deg+180)*PPD}px)`;
  // 小地圖／羅盤標記約 30 次／秒重畫（原本每幀整張地圖旋轉縮放重畫）
- const _hn=performance.now();if(_hn-_hudL<33)return;_hudL=_hn;
+ const _hn=performance.now();if(_hn-_hudL<(touchDev?50:33))return;_hudL=_hn;
  const CMK=[],cmAdd=(x,z,col,cls,ist,clampIt)=>{const b=Math.atan2(x-P.pos.x,-(z-P.pos.z)),lim=cw/2/PPD-(clampIt?8:10);let rel=angD(hd,b)*180/Math.PI;if(Math.abs(rel)>=lim){if(!clampIt)return;rel=clamp(rel,-lim,lim)}CMK.push({l:cw/2+rel*PPD,col,cls,ist,d:Math.round(Math.hypot(x-P.pos.x,z-P.pos.z)),w:cls?1:0})};
  EX.forEach(e=>cmAdd(e.x,e.z,e.open&&e.ready!==false?'var(--go)':e.cond?'#ffb347':'var(--bad)','',''));if(WP)cmAdd(WP.x,WP.z,'','wpm','',true);if(typeof VAULTS!=='undefined')VAULTS.forEach(v=>{if(vaultLeft(v))cmAdd(v.x,v.z,'#e8b84a','','background:#e8b84a;border-radius:1px')});
- CMK.sort((a,b)=>b.w-a.w||a.d-b.d);const cmT=[];let mk='';CMK.forEach(m=>{const tx=!cmT.some(q=>Math.abs(q-m.l)<40);if(tx)cmT.push(m.l);mk+=`<div class="cm${m.cls?' '+m.cls:''}" style="left:${m.l}px${m.col?';color:'+m.col:''}"><i${m.ist?` style="${m.ist}"`:''}></i>${tx?m.d+'m':''}</div>`});$('cmarks').innerHTML=mk;
+ CMK.sort((a,b)=>b.w-a.w||a.d-b.d);const cmT=[];let mk='';CMK.forEach(m=>{const tx=!cmT.some(q=>Math.abs(q-m.l)<40);if(tx)cmT.push(m.l);mk+=`<div class="cm${m.cls?' '+m.cls:''}" style="left:${m.l}px${m.col?';color:'+m.col:''}"><i${m.ist?` style="${m.ist}"`:''}></i>${tx?m.d+'m':''}</div>`});if(mk!==drawHUD.mk){drawHUD.mk=mk;$('cmarks').innerHTML=mk}
  // 小地圖：圓角方形、隨視角旋轉；以 256×256 為邏輯座標，實際畫布依螢幕解析度放大（手機上不糊）
  const c=mctx,cv=c.canvas,want=Math.round((cv.clientWidth||140)*Math.min(2.5,devicePixelRatio||1));if(want>64&&cv.width!==want){cv.width=cv.height=want}
  const u=cv.width/256,k=2.2,RR=24,EG=110;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(u,0,0,u,0,0);c.imageSmoothingEnabled=true;
  const rr=(x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
  c.save();rr(2,2,252,252,RR);c.clip();c.fillStyle='#2a2d25';c.fillRect(0,0,256,256);
- c.save();c.translate(128,128);c.rotate(-hd);c.scale(k/MKp,k/MKp);c.drawImage(mapBase,-MX(P.pos.x),-MX(P.pos.z));c.restore();
+ c.save();c.translate(128,128);c.rotate(-hd);c.scale(k/MKp,k/MKp);{const R0=Math.ceil(128*1.45*MKp/k)+4,sx=Math.max(0,Math.floor(MX(P.pos.x)-R0)),sy=Math.max(0,Math.floor(MX(P.pos.z)-R0)),sw=Math.min(MSZ-sx,R0*2),sh=Math.min(MSZ-sy,R0*2);if(sw>0&&sh>0)c.drawImage(mapBase,sx,sy,sw,sh,sx-MX(P.pos.x),sy-MX(P.pos.z),sw,sh)}c.restore();
  // 壓暗一點讓標記更清楚＋視野扇形
  c.fillStyle='rgba(8,10,8,.18)';c.fillRect(0,0,256,256);
  {const g=c.createRadialGradient(128,128,4,128,128,120);g.addColorStop(0,'rgba(255,240,200,.28)');g.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=g;c.beginPath();c.moveTo(128,128);c.arc(128,128,120,-Math.PI/2-.62,-Math.PI/2+.62);c.closePath();c.fill()}
@@ -7134,7 +7135,7 @@ const ringG=new THREE.RingGeometry(1.0,1.35,40);ringG.rotateX(-Math.PI/2);
 let lmT=0;function updLootMarks(dt){lmT-=dt;const full=lmT<=0;if(full)lmT=.2;
  crates.forEach(c=>{const d=Math.hypot(c.x-P.pos.x,c.z-P.pos.z);if(full){if(d<30)c.seen=true;c.ls=lootSt(c)}const show=d<30&&c.ls!=='empty'&&!(P.cont===c);
   if(!c.mk){if(!show)return;c.mk=new THREE.Sprite(new THREE.SpriteMaterial({map:LMT.new,depthWrite:false,transparent:true,fog:false}));c.mk.renderOrder=5;
-   let top=(c.y||0)+.9;if(c.g){const bb=new THREE.Box3().setFromObject(c.g);top=bb.max.y}c.mkY=top+.55;scene.add(c.mk);
+   let top=(c.y||0)+.9;if(c.g){c.g.updateMatrixWorld(true);let my=-1e9;const bb=new THREE.Box3();c.g.traverse(o=>{if(o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);if(bb.max.y>my)my=bb.max.y}});if(my>-1e9)top=my}c.mkY=top+.55;scene.add(c.mk);
    c.rg=new THREE.Mesh(ringG,new THREE.MeshBasicMaterial({color:0xf6d44a,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));c.rg.position.set(c.x,(c.y||0)+.03,c.z);scene.add(c.rg)}
   c.mk.visible=show;c.rg.visible=show&&c.ls==='new'&&d<18;if(!show)return;c.mk.material.map=LMT[c.ls]||LMT.new;
   const s=.62+d*.045;c.mk.scale.set(s,s,1);c.mk.position.set(c.x,c.mkY+Math.sin(elapsed*2.5+c.x)*.06,c.z);c.mk.material.opacity=clamp((30-d)/10,0,1)*(c.ls==='new'?1:.6);
@@ -7319,13 +7320,13 @@ let ambT=25;function ambient(dt){ambT-=dt;if(ambT>0)return;ambT=rnd(25,50);const
 let fpsAcc=0,fpsN=0,fpsLowT=0,fpsMax=30;const QDOWN={ultra:'high',high:'mid',mid:'low'};
 // 幀率節奏：以螢幕更新間隔為單位鎖定幀率，避免 90Hz 下 11ms/22ms 交錯造成的頓挫
 let AUTOFPS=0;const PACE={vs:16.7,raf:0,next:0,acc:0,n:0,miss:0};
-function paceCap(){const f=S.set.fps;if(f&&f!=='auto')return +f;if(!touchDev)return 0;return AUTOFPS||90}
+function paceCap(){const f=S.set.fps;if(f&&f!=='auto')return +f;if(!touchDev)return 0;return AUTOFPS||Math.round(1000/PACE.vs)}
 function paceSkip(t){const d=t-PACE.raf;PACE.raf=t;if(d>3&&d<PACE.vs*1.5)PACE.vs+=(d-PACE.vs)*.05;
  const cap=paceCap();if(!cap||1000/cap<=PACE.vs*1.15){PACE.next=t;return false}const T=1000/cap;
  if(t<PACE.next-PACE.vs*.5)return true;PACE.next=t-PACE.next>T?t+T:PACE.next+T;return false}
-function paceAuto(dt){if(!touchDev||(S.set.fps&&S.set.fps!=='auto'))return;const cap=AUTOFPS||90,eff=Math.max(1000/cap,PACE.vs);
+function paceAuto(dt){if(!touchDev||(S.set.fps&&S.set.fps!=='auto'))return;const cap=AUTOFPS||Math.round(1000/PACE.vs),eff=Math.max(1000/cap,PACE.vs);
  PACE.acc+=dt;PACE.n++;if(dt*1000>eff*1.4)PACE.miss++;if(PACE.acc<3)return;const miss=PACE.miss/PACE.n;PACE.acc=0;PACE.n=0;PACE.miss=0;
- if(miss>.12){const nx=cap>60?60:cap>45?45:0;if(nx){AUTOFPS=nx;if(S.set.perf)console.log('[pace] lock',nx,'miss',miss.toFixed(2))}}}
+ PACE.bad=miss>.12?(PACE.bad||0)+1:0;if(PACE.bad>=2){PACE.bad=0;const hz=1000/PACE.vs;let nx=0;for(let d=2;d<5;d++){const r=Math.round(hz/d);if(r<cap-2&&r>=40){nx=r;break}}if(nx){AUTOFPS=nx;if(S.set.perf)console.log('[pace] lock',nx,'miss',miss.toFixed(2))}}}
 // 效能數據（設定→畫面→效能數據）
 const PERF={el:null,ft:[],acc:0,cpu:0,cpuN:0};
 function perfUI(){if(/[?&]perf=1/.test(location.search))S.set.perf=true;if(S.set.perf&&!PERF.el){const d=document.createElement('div');d.id='perfHud';d.style.cssText='position:fixed;right:max(8px,env(safe-area-inset-right));top:4px;z-index:9999;background:#000a;color:#cfe;font:600 11px/1.35 monospace;padding:3px 7px;border-radius:4px;pointer-events:none;white-space:pre';document.body.appendChild(d);PERF.el=d;R.info.autoReset=false}
@@ -7730,7 +7731,7 @@ let EXSPAWN=0;const EXCAP=()=>rkHi()?10:8;
 // 撤離威脅：只在玩家看不到、可通行、能走到撤離點的位置生成；每局總數有上限
 function spawnOk(x,z,e){if(Math.abs(x)>96||Math.abs(z)>96||!clearAtXZ(Math.round(x),Math.round(z),1))return false;const dp=Math.hypot(x-P.pos.x,z-P.pos.z);if(dp<28)return false;
  const fw=Math.atan2(-Math.cos(P.yaw),-Math.sin(P.yaw)),ang=Math.atan2(z-P.pos.z,x-P.pos.x),off=Math.abs(Math.atan2(Math.sin(ang-fw),Math.cos(ang-fw)));
- const hidden=off>1.25||segHitBox(P.pos.x,P.y+1.6,P.pos.z,x,1.5,z,1.6);if(!hidden)return false;const path=astar(x,z,e.x,e.z);return !!(path&&path.length&&path.length<140)}
+ const hidden=off>1.25||segHitBox(P.pos.x,P.y+1.6,P.pos.z,x,1.5,z,1.6);if(!hidden)return false;const path=astar(x,z,e.x,e.z,false,9000);return !!(path&&path.length&&path.length<140)}
 function threatWave(e,n,dist){n=Math.min(n,EXCAP()-EXSPAWN);if(n<=0)return;const pts=[];for(let k=0;k<n*10&&pts.length<n;k++){const a=Math.random()*6.283,d=dist+rnd(-4,6),x=e.x+Math.cos(a)*d,z=e.z+Math.sin(a)*d;if(pts.some(p=>Math.hypot(p.x-x,p.z-z)<3))continue;if(spawnOk(x,z,e))pts.push({x,z})}
  EXSPAWN+=pts.length;
  pts.forEach((p,i)=>{spawnEnemy(p.x,p.z,{zone:'out',armored:Math.random()<.5,elite:rkHi()&&i===0,pers:i%3===0?'flank':i%3===1?'aggro':'defend'});const o=EN[EN.length-1];if(o){o.st='chase';o.lastSeen={x:e.x+rnd(-3,3),z:e.z+rnd(-3,3)};o.lostT=0;o.sus=1;o.threat=1}});
@@ -8931,7 +8932,7 @@ function botUpdate(e,dt){const R=RAID,b=e.bot,p=e.g.position;b.t+=dt;b.fireT=Mat
  e.cr=b.cr;e.g.rotation.y+=angD(e.g.rotation.y,e.face)*Math.min(1,dt*9);e.stepA=(e.stepA||0)+(e.moving||0)*dt;
  // 腳步聲（與真人相同）
  const dist=Math.hypot(p.x-P.pos.x,p.z-P.pos.z);if(e.moving&&dist<SV_FMAX){if(e.stepA>(e.moving>3.3?1.5:1.1)){e.stepA=0;heardStep(e,p.x,e.y0||0,p.z,e.moving,!!b.cr)}}
- if(e.A){e.animT=(e.animT||0)+dt;const near=dist<30,step=near?0:dist<70?.1:.25;if(e.animT>=step){animSoldier(e,e.animT,e.moving,b.mode==='fight'||b.fireT>0,e.aimPitch||0,!!b.cr,near||dist<60);e.animT=0}}
+ if(e.A){e.animT=(e.animT||0)+dt;const near=dist<30,step=near?0:dist<70?.1:.25;if(e.animT>=step*(1+(e.animJ||(e.animJ=.05+Math.random()*.4)))){animSoldier(e,e.animT,e.moving,b.mode==='fight'||b.fireT>0,e.aimPitch||0,!!b.cr,near||dist<60);e.animT=0}}
  else{if(e.moving){e.walk=(e.walk||0)+dt*e.moving*3.2;const a=Math.min(.7,e.moving*.22);if(e.legs)e.legs.forEach(l=>{const ph=e.walk+(l.s>0?Math.PI:0);l.th.rotation.x=Math.sin(ph)*a;l.sh.rotation.x=Math.max(0,-Math.sin(ph))*a*1.2})}}
 }
 // 在某地點附近搜箱子；沒得搜就在附近警戒走動
@@ -8977,7 +8978,7 @@ function npcVsBot(e,dt){const R=RAID,gp=e.g.position;e._bs=(e._bs||0)-dt;
  else{e.aim=Math.max(0,(e.aim||0)-dt*.5);if(e.fLast){if(e.stat)e.face=Math.atan2(e.fLast.x-gp.x,e.fLast.z-gp.z);else{ngo(e.fLast.x,e.fLast.z,e.speed*.75);if(Math.hypot(e.fLast.x-gp.x,e.fLast.z-gp.z)<1.5||e.gf>1.4)e.fLast=null}}}
  e.g.rotation.y+=angD(e.g.rotation.y,e.face)*Math.min(1,dt*9);e.aimPitch=Math.atan2(((f.y0||0)+1.25)-((e.y0||0)+1.4),Math.max(1,dist));e.flinch=Math.max(0,(e.flinch||0)-dt*4);e.ping=Math.max(0,(e.ping||0)-dt);
  if(e.moving&&pd<SV_FMAX){e.stepA=(e.stepA||0)+e.moving*dt;if(e.stepA>(e.moving>3.3?1.5:1.1)){e.stepA=0;heardStep(e,gp.x,e.y0||0,gp.z,e.moving,false)}}
- if(e.A){const near=pd<30,step=near?0:pd<70?.1:.25;e.animT=(e.animT||0)+dt;if(e.animT>=step){animSoldier(e,e.animT,e.moving,true,e.aimPitch,false,near||pd<60);e.animT=0}}
+ if(e.A){const near=pd<30,step=near?0:pd<70?.1:.25;e.animT=(e.animT||0)+dt;if(e.animT>=step*(1+(e.animJ||(e.animJ=.05+Math.random()*.4)))){animSoldier(e,e.animT,e.moving,true,e.aimPitch,false,near||pd<60);e.animT=0}}
  return true}
 setTimeout(()=>{try{cgrid();if(typeof LOSG!=="undefined"&&!LOSG.built)losBuild()}catch(_){}},4000); // 粗網格在大廳時先算好，開局不卡
 {const _eu2=window.eUpdate;window.eUpdate=function(e,dt){const R=RAID;if(R&&R.isHost&&R.bots.length&&!e.dead&&isNPC(e)&&e.st!=='combat'&&e.st!=='chase'&&npcVsBot(e,dt))return;return _eu2.apply(this,arguments)}}
