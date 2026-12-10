@@ -1,0 +1,446 @@
+{
+ "vault_a": {
+  "src": "s_heavy",
+  "yaw": -90,
+  "h": 1.3,
+  "nbox": [
+   [
+    -1,
+    -1,
+    0.3
+   ],
+   [
+    1,
+    2,
+    0.7
+   ]
+  ],
+  "pivot": [
+   -0.44,
+   0,
+   0.42
+  ],
+  "kind": "door-",
+  "tex": 1024,
+  "ds": true,
+  "metal": 0.6,
+  "rough": 0.45,
+  "target": 8000
+ },
+ "safe_iron": {
+  "src": "s_iron",
+  "h": 0.95,
+  "tbox": [
+   [
+    -0.36,
+    0.12,
+    0.3
+   ],
+   [
+    0.36,
+    0.93,
+    0.6
+   ]
+  ],
+  "pivot": [
+   0.4,
+   0,
+   0.45
+  ],
+  "kind": "door+",
+  "keepMR": true,
+  "ds": true,
+  "target": 2200
+ },
+ "safe_kp": {
+  "src": "s_model",
+  "yaw": -90,
+  "h": 0.8,
+  "nbox": [
+   [
+    -1,
+    -1,
+    0.42
+   ],
+   [
+    1,
+    2,
+    0.7
+   ]
+  ],
+  "pivot": [
+   -0.44,
+   0,
+   0.45
+  ],
+  "kind": "door-",
+  "keepMR": true,
+  "target": 2200
+ },
+ "tool_blue": {
+  "src": "t_scan",
+  "yaw": 90,
+  "w": 0.8,
+  "tbox": [
+   [
+    -1,
+    0.62,
+    -1
+   ],
+   [
+    1,
+    2,
+    1
+   ]
+  ],
+  "pivot": [
+   0,
+   0.62,
+   -0.45
+  ],
+  "kind": "lid",
+  "err": 0.004,
+  "ds": true,
+  "target": 2200
+ },
+ "tool_red": {
+  "src": "t_old",
+  "w": 0.85,
+  "tbox": [
+   [
+    -1,
+    0.72,
+    -1
+   ],
+   [
+    1,
+    2,
+    1
+   ]
+  ],
+  "pivot": [
+   0,
+   0.72,
+   -0.47
+  ],
+  "kind": "lid",
+  "ds": true,
+  "target": 2200
+ },
+ "wpn_green": {
+  "src": "w_soviet",
+  "w": 1.35,
+  "pnodes": "lid",
+  "pivot": [
+   0,
+   0.74,
+   -0.47
+  ],
+  "kind": "lid",
+  "target": 2200
+ },
+ "wpn_case": {
+  "src": "w_crate",
+  "w": 1.3,
+  "tbox": [
+   [
+    -1,
+    0.55,
+    -1
+   ],
+   [
+    1,
+    2,
+    1
+   ]
+  ],
+  "pivot": [
+   0,
+   0.55,
+   -0.47
+  ],
+  "kind": "lid",
+  "ds": true,
+  "target": 2200
+ },
+ "wpn_wood": {
+  "src": "w_ww1",
+  "yaw": 90,
+  "w": 1.3,
+  "tbox": [
+   [
+    -1,
+    0.78,
+    -1
+   ],
+   [
+    1,
+    2,
+    1
+   ]
+  ],
+  "pivot": [
+   0,
+   0.78,
+   -0.47
+  ],
+  "kind": "lid",
+  "ds": true,
+  "target": 2200
+ },
+ "med_red": {
+  "src": "m_creepy",
+  "w": 0.8,
+  "tbox": [
+   [
+    -1,
+    0.56,
+    -1
+   ],
+   [
+    1,
+    2,
+    1
+   ]
+  ],
+  "pivot": [
+   0,
+   0.56,
+   -0.47
+  ],
+  "kind": "lid",
+  "ds": true,
+  "target": 2200
+ },
+ "med_wood": {
+  "src": "m_crate",
+  "w": 0.85,
+  "tbox": [
+   [
+    -1,
+    0.8,
+    -1
+   ],
+   [
+    1,
+    2,
+    1
+   ]
+  ],
+  "pivot": [
+   0,
+   0.8,
+   -0.47
+  ],
+  "kind": "lid",
+  "ds": true,
+  "target": 2200
+ },
+ "med_kit": {
+  "src": "m_kit",
+  "w": 0.75,
+  "pnodes": "MetalCover|Scissor1|Spinle|Cutter|^Barbiturics|polySurface39|SpecialBarb|Biiotics|HydrantCream|DamageCream|Closer|Trigger",
+  "pivot": [
+   0,
+   0.14,
+   -0.42
+  ],
+  "pclose": [
+   1.5708
+  ],
+  "kind": "lid",
+  "target": 2200
+ },
+ "pc_case": {
+  "src": "p_basic",
+  "h": 0.5,
+  "tbox": [
+   [
+    0.44,
+    -1,
+    -1
+   ],
+   [
+    1,
+    2,
+    1
+   ]
+  ],
+  "pivot": [
+   0.48,
+   0,
+   -0.47
+  ],
+  "kind": "door+",
+  "ds": true,
+  "target": 2200
+ },
+ "pc_tower": {
+  "src": "p_tower",
+  "h": 0.5,
+  "tbox": [
+   [
+    0.45,
+    -1,
+    -1
+   ],
+   [
+    1,
+    2,
+    1
+   ]
+  ],
+  "pivot": [
+   0.48,
+   0,
+   -0.47
+  ],
+  "kind": "door+",
+  "ds": true,
+  "target": 2200
+ },
+ "pc_server": {
+  "src": "p_rack2",
+  "h": 1.2,
+  "tbox": [
+   [
+    -1,
+    -1,
+    0.45
+   ],
+   [
+    1,
+    2,
+    1
+   ]
+  ],
+  "pivot": [
+   -0.48,
+   0,
+   0.48
+  ],
+  "kind": "door-",
+  "target": 2200
+ },
+ "drw_file": {
+  "src": "d_file",
+  "h": 1.25,
+  "pnodes": "FileCab_01_D",
+  "pivot": [
+   0,
+   0,
+   0
+  ],
+  "kind": "drawer",
+  "target": 2200
+ },
+ "drw_green": {
+  "src": "d_rusty",
+  "h": 1.3,
+  "nshift": {
+   "drawer_04": [
+    0,
+    0,
+    -29.5
+   ],
+   "drawer_03": [
+    0,
+    0,
+    -11.6
+   ],
+   "drawer_02": [
+    0,
+    0,
+    -23
+   ],
+   "drawer_01": [
+    0,
+    0,
+    -13.2
+   ]
+  },
+  "pnodes": "drawer_01",
+  "pivot": [
+   0,
+   0,
+   0
+  ],
+  "kind": "drawer",
+  "target": 2200
+ },
+ "drw_black": {
+  "src": "d_free",
+  "h": 1.15,
+  "nshift": {
+   "Object004": [
+    0,
+    0,
+    -0.1
+   ],
+   "Object018": [
+    0,
+    0,
+    -0.18
+   ],
+   "Object019": [
+    0,
+    0,
+    -0.08
+   ],
+   "Object020": [
+    0,
+    0,
+    -0.12
+   ]
+  },
+  "pnodes": "Object004",
+  "pivot": [
+   0,
+   0,
+   0
+  ],
+  "kind": "drawer",
+  "target": 2200
+ },
+ "safe_heavy": {
+  "src": "s_heavy",
+  "yaw": -90,
+  "h": 0.92,
+  "nbox": [
+   [
+    -1,
+    -1,
+    0.3
+   ],
+   [
+    1,
+    2,
+    0.7
+   ]
+  ],
+  "pivot": [
+   -0.44,
+   0,
+   0.42
+  ],
+  "kind": "door-",
+  "tex": 512,
+  "ds": true,
+  "metal": 0.25,
+  "rough": 0.6,
+  "drop": "Object_63",
+  "target": 2200,
+  "mod": {
+   "brightness": 1.0
+  },
+  "lin": [
+   1.2,
+   48
+  ],
+  "tint": {
+   "r": 110,
+   "g": 118,
+   "b": 104
+  }
+ }
+}

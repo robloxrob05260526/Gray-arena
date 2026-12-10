@@ -200,3 +200,24 @@ Rendered in three.js (tools/pipeline/icons, cfg.json). Sketchfab models are CC B
 | mstock | AR15 M4 M16 Sniper Rifle Stock | Socksthecat | https://sketchfab.com/3d-models/ar15-m4-m16-sniper-rifle-stock-98cda92940374da49c55d62f3b2f5a2a |
 | flight | Surefire M952V Weapon Light | RedRogueXIII | https://sketchfab.com/3d-models/surefire-m952v-weapon-light-208f42ab474b40f08453ee8df016a8e6 |
 | ldm | PEQ-15 | martintruong | https://sketchfab.com/3d-models/peq-15-10297c09417949e8ac10ea6ededee68b |
+## Loot containers (art/c)
+
+In-world loot containers (tools/pipeline/containers: mk.mjs + ctable.json). Sketchfab models under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) unless noted; med_wood is CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) and the modified file art/c/med_wood.glb is shared under the same license. Changes: lid/door/drawer split into a separate hinged part, open parts closed, rescaled, simplified, textures recompressed (safe_heavy recoloured).
+
+- art/c/{vault_a,safe_heavy}.glb — "Heavy Duty Steel Safe with Digital Keypad" by MK2468 (https://sketchfab.com/3d-models/heavy-duty-steel-safe-with-digital-keypad-6fc5ead0c035452c9876e683b2d460c5), CC Attribution
+- art/c/{safe_iron}.glb — "Antique Iron Safe" by pixelgrapher (https://sketchfab.com/3d-models/antique-iron-safe-196cf0d3d5094b50874dbf51064a7d3e), CC Attribution
+- art/c/{safe_kp}.glb — "Safe model" by Jusai (https://sketchfab.com/3d-models/safe-model-4803501357d74061b7ae818cad809c31), CC Attribution
+- art/c/{tool_blue}.glb — "Metal Tool Box Photoscan PBR" by Kless (https://sketchfab.com/3d-models/metal-tool-box-photoscan-pbr-9eaaee2e4aaa46849346407d26d7a2ba), CC Attribution
+- art/c/{tool_red}.glb — "Old Tool Box" by Марк (https://sketchfab.com/3d-models/old-tool-box-31b3d48ddc8f4b40a4099647fa016305), CC Attribution
+- art/c/{wpn_green}.glb — "Soviet Weapons Ammo Crate Box Animated Low Poly" by lil_bentley (https://sketchfab.com/3d-models/soviet-weapons-ammo-crate-box-animated-low-poly-e8566467ba3f4dffb686a669add07b3f), CC Attribution
+- art/c/{wpn_case}.glb — "Military crate" by Noah (https://sketchfab.com/3d-models/military-crate-b658f15a9708442c956f5d0baa0ea665), CC Attribution
+- art/c/{wpn_wood}.glb — "FREE Old war ammo case WW1-WW2" by remidoes3d (https://sketchfab.com/3d-models/free-old-war-ammo-case-ww1-ww2-d5d50decc3464768ad979bbee29e51af), CC Attribution
+- art/c/{med_red}.glb — "First aid box" by N4N (https://sketchfab.com/3d-models/first-aid-box-1427d011f6ea4ad89f377380f379698e), CC Attribution
+- art/c/{med_wood}.glb — "Medical Crate [derivative]" by romullus (https://sketchfab.com/3d-models/medical-crate-derivative-54c8842fd98845ea88147001f61e2dc9), CC Attribution-ShareAlike
+- art/c/{med_kit}.glb — "Medical First Aid Emergency Kit" by RayznGames (https://sketchfab.com/3d-models/medical-first-aid-emergency-kit-d588fee3c3a94c0d82884c2fc1505e9c), CC Attribution
+- art/c/{pc_case}.glb — "Basic PC case" by Sousinho (https://sketchfab.com/3d-models/basic-pc-case-2869fb18575d49128a3115d42d5d3826), CC Attribution
+- art/c/{pc_tower}.glb — "PC Tower" by Aroy (https://sketchfab.com/3d-models/pc-tower-ce36e083019d4ed2a4ea883648c2791a), CC Attribution
+- art/c/{pc_server}.glb — "Server Rack" by Spellkaze (https://sketchfab.com/3d-models/server-rack-62f6779cb7e448b19aaf58544c3c7218), CC Attribution
+- art/c/{drw_file}.glb — "File Cabinet" by Siberia (https://sketchfab.com/3d-models/file-cabinet-f0742791a0ea432db1f432c24de83867), CC Attribution
+- art/c/{drw_green}.glb — "Rusty Filing Cabinet" by Amiel Goco (https://sketchfab.com/3d-models/rusty-filing-cabinet-619484b78fbe449ea5c0cdb68e8f2bd6), CC Attribution
+- art/c/{drw_black}.glb — "File Cabinets-Freepoly.org" by Freepoly.org (https://sketchfab.com/3d-models/file-cabinets-freepolyorg-5baf2ce73afb40dc9d04035f2fbcfa6e), CC Attribution

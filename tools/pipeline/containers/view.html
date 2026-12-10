@@ -1,0 +1,17 @@
+<!doctype html><html><body style="margin:0;background:#888"><script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';import {RoomEnvironment} from './jsm/environments/RoomEnvironment.js';
+const W=512,H=512;const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);document.body.appendChild(R.domElement);
+R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x7a7f85);sc.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.7;
+const sun=new THREE.DirectionalLight(0xfff0dd,2.2);sun.position.set(3,5,4);sc.add(sun);
+const cam=new THREE.PerspectiveCamera(35,W/H,.01,100);
+window.show=async(url,az,el,hl)=>{for(const c of [...sc.children])if(c.userData.m)sc.remove(c);
+ const g=await new GLTFLoader().loadAsync(url);const o=g.scene;o.userData.m=1;sc.add(o);o.updateMatrixWorld(true);
+ const P=o.getObjectByName('P');if(P&&hl&&hl.startsWith('open')){const k=hl.slice(5);if(k==='lid')P.rotation.x=-1.4;else if(k==='door+')P.rotation.y=1.6;else if(k==='door-')P.rotation.y=-1.6;else if(k==='drawer')P.position.z+=.3;hl=null}const info=[];let tris=0;o.traverse(n=>{if(n.isMesh){const t=(n.geometry.index?n.geometry.index.count:n.geometry.attributes.position.count)/3;tris+=t;const b=new THREE.Box3().setFromObject(n);info.push(n.name+'|'+(n.parent&&n.parent.name)+'|'+(Array.isArray(n.material)?'multi':n.material.name)+'|'+t+'|'+b.min.toArray().map(v=>v.toFixed(2))+'..'+b.max.toArray().map(v=>v.toFixed(2)));
+  if(hl&&new RegExp(hl).test(n.name+' '+n.parent.name))n.material=new THREE.MeshBasicMaterial({color:0xff00ff})}});
+ const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;
+ const a=(az??35)*Math.PI/180,e=(el??20)*Math.PI/180;cam.position.set(c.x+Math.sin(a)*Math.cos(e)*r*3.1,c.y+Math.sin(e)*r*3.1,c.z+Math.cos(a)*Math.cos(e)*r*3.1);cam.near=r/50;cam.far=r*20;cam.updateProjectionMatrix();cam.lookAt(c);
+ R.render(sc,cam);return {tris,size:b.getSize(new THREE.Vector3()).toArray().map(v=>+v.toFixed(3)),info:info.slice(0,60),n:info.length}};
+window.ready=1;
+</script></body></html>
