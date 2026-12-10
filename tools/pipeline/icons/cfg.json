@@ -299,5 +299,108 @@
 "proc": "hstop",
 "az": 90,
 "el": 12
+},
+"mrd": {
+"az": 60,
+"el": 15
+},
+"x8": {
+"az": 25,
+"el": 15
+},
+"osup": {
+"only": "^MD3_low",
+"az": 75,
+"el": 15
+},
+"mbrake": {
+"proc": "mbrake",
+"az": 25,
+"el": 10,
+"fov": 20
+},
+"sgrip": {
+"az": 35,
+"tint": "#2b2c2e"
+},
+"tgrip": {
+"az": 35,
+"tint": "#2b2c2e"
+},
+"lmag": {
+"az": 80,
+"el": 10,
+"env": 2.2
+},
+"cmag": {
+"az": 25,
+"el": 12,
+"dup": [
+0.21,
+0,
+-0.02
+],
+"env": 2.2
+},
+"hbar": {
+"proc": "hbar",
+"az": 8,
+"el": 14,
+"fov": 18
+},
+"pbar": {
+"proc": "pbar",
+"az": 8,
+"el": 14,
+"fov": 18
+},
+"ibar": {
+"proc": "ibar",
+"az": 8,
+"el": 14,
+"fov": 18
+},
+"bipod": {
+"az": 45,
+"el": 20
+},
+"xmag": {
+"az": 80,
+"el": 10
+},
+"wstock": {
+"az": 90,
+"el": 12
+},
+"mstock": {
+"az": 95,
+"el": 12
+},
+"flight": {
+"az": 60,
+"el": 15,
+"tint": "#2c2d2f"
+},
+"ldm": {
+"az": 40,
+"el": 20,
+"tint": "#7d6f55"
+},
+"mdev": {
+"v": 1
+},
+"x8c": {
+"az": 70,
+"el": 15
+},
+"x8b": {
+"az": 70,
+"el": 15
+},
+"tcomp": {
+"proc": "tcomp",
+"az": 28,
+"el": 26,
+"fov": 20
 }
 }

@@ -182,6 +182,21 @@ Rendered in three.js (tools/pipeline/icons, cfg.json). Sketchfab models are CC B
 | phone | Cell Phone | MattGilchrist | https://sketchfab.com/3d-models/cell-phone-793b092deff04d9fae3a368230bbc06f |
 | energy | Beer can | illusive_skarwing | https://sketchfab.com/3d-models/beer-can-b3257907af8248ab99cd27ff8c6a86d1 |
 
-## UI textures (art/ui/*.jpg)
+## 改槍配件圖示（2026-12-10 第二批，art/i/*.webp）
 
-Poly Haven CC0 (https://polyhaven.com/textures): `green_metal_rust` (panel.jpg, olive.jpg), `metal_plate_02` (bar.jpg, plate.jpg), `hessian_230` (canvas.jpg). Resized, darkened/recoloured. Fonts: Saira Stencil One, Share Tech Mono (Google Fonts, SIL OFL).
+Rendered in three.js (tools/pipeline/icons, cfg.json). Sketchfab models are CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: parts isolated, recoloured (sgrip, tgrip, flight, ldm), rendered to 2D. `cmag` reuses the lmag model twice. `tcomp`, `mbrake`, `hbar`, `pbar`, `ibar` are procedural (made for this game, icon2.html PROC).
+
+| Icon | Model | Author | Source |
+|---|---|---|---|
+| mrd | (PBR) Mini Red Dot | Ericwallbank | https://sketchfab.com/3d-models/pbr-mini-red-dot-3527f5608bca4a90869e7a1c385c3d29 |
+| x8 | 8x Tactical Scope / Rifle Sight | sumitsvlv | https://sketchfab.com/3d-models/8x-tactical-scope-rifle-sight-bb642aa00c214546974e764b1cff8ede |
+| osup | Silencers Pack 1 | pedrobelthori | https://sketchfab.com/3d-models/silencers-pack-1-e96a019757a6440390edfef888f0867e |
+| bipod | Harris Bipod (Low-Poly) | GoldbergR | https://sketchfab.com/3d-models/harris-bipod-low-poly-daa7dd1e247e453496974a5d252396f4 |
+| sgrip | Tango_down_stubby_grip | artist_dudu | https://sketchfab.com/3d-models/tango-down-stubby-grip-8b676e29ee0e46f1a4948aa5ad3a45c8 |
+| tgrip | TAC Vertical grip | artist_dudu | https://sketchfab.com/3d-models/tac-vertical-grip-cf61913aeb2d422da63ba5d21aa09b1e |
+| lmag, cmag | Magpul PMAG M3 Magazine | RendyK | https://sketchfab.com/3d-models/magpul-pmag-m3-magazine-8f31e94190134b6b8a7242dcc2f6d597 |
+| xmag | 60 Rounds Ak Magazine | dimas.karmanov | https://sketchfab.com/3d-models/60-rounds-ak-magazine-5c94f139a2f5466ab889508bcbbd950b |
+| wstock | AKM stock | Diamonddogkz | https://sketchfab.com/3d-models/akm-stock-d55e6f5c8a454d9fb2c06eb1e89770e9 |
+| mstock | AR15 M4 M16 Sniper Rifle Stock | Socksthecat | https://sketchfab.com/3d-models/ar15-m4-m16-sniper-rifle-stock-98cda92940374da49c55d62f3b2f5a2a |
+| flight | Surefire M952V Weapon Light | RedRogueXIII | https://sketchfab.com/3d-models/surefire-m952v-weapon-light-208f42ab474b40f08453ee8df016a8e6 |
+| ldm | PEQ-15 | martintruong | https://sketchfab.com/3d-models/peq-15-10297c09417949e8ac10ea6ededee68b |
