@@ -62,7 +62,8 @@
 "v": 1
 },
 "gren": {
-"v": 1
+"only": "^m67_[a-z_]+_m_m67",
+"az": 30
 },
 "ammo": {
 "az": -40
@@ -205,7 +206,7 @@
 "v": 1
 },
 "morph": {
-"v": 1
+"az": 20
 },
 "stim": {
 "v": 1
@@ -240,7 +241,63 @@
 "v": 1
 },
 "energy": {
-"only": "^Soda_1_",
-"az": 25
+"az": 200
+},
+"cpu": {
+"az": 20,
+"el": 40
+},
+"sample": {
+"rot": [
+0,
+0,
+-20
+],
+"az": 20
+},
+"vg": {
+"az": 35
+},
+"hstock": {
+"az": 95
+},
+"lstock": {
+"az": 5,
+"el": 15
+},
+"thermal": {
+"az": 40
+},
+"wire": {
+"dark": "^CableRoll",
+"az": 50,
+"el": 20
+},
+"phone": {
+"dark": "Screen",
+"az": 25,
+"el": 15
+},
+"diamond": {
+"v": 1
+},
+"pack": {
+"v": 1
+},
+"lbar": {
+"proc": "lbar",
+"az": 8,
+"el": 14,
+"fov": 18
+},
+"sbar": {
+"proc": "sbar",
+"az": 15,
+"el": 16
+},
+"hstop": {
+"proc": "hstop",
+"az": 90,
+"el": 12
 }
 }
