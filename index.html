@@ -5090,7 +5090,7 @@ const sfx={
 // ================= 渲染器 / 環境 =================
 const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.95;
-R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.autoClear=false;$('view').appendChild(R.domElement);
+R.shadowMap.enabled=true;R.shadowMap.type=touchDev?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;R.autoClear=false;$('view').appendChild(R.domElement);
 const lin=h=>new THREE.Color(h).convertSRGBToLinear();
 const pmrem=new THREE.PMREMGenerator(R);
 function makeEnv(top,hor,gr,sd,sunI){const s=new THREE.Scene();s.add(new THREE.Mesh(new THREE.SphereGeometry(10,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,
@@ -5126,24 +5126,24 @@ scene.add(sky);
 const POST={on:false,bloom:false,ms:false,ao:false,rays:false,rt:null,b1:null,b2:null,a1:null,a2:null,w:0,h:0,dtx:false};
 {const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),qs=new THREE.Scene(),qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);q.frustumCulled=false;qs.add(q);POST.q=q;POST.qs=qs;POST.qc=qc;
  const M=(u,f)=>new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:f,depthTest:false,depthWrite:false,toneMapped:false});
- POST.mBright=M({t:{value:null},thr:{value:.82}},'uniform sampler2D t;uniform float thr;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(thr,thr+.25,l),1.);}');
+ POST.SC=new THREE.Vector2(1,1);POST.ds=1;POST.mBright=M({t:{value:null},thr:{value:.82},sc:{value:POST.SC}},'uniform sampler2D t;uniform float thr;uniform vec2 sc;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv*sc).rgb;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(thr,thr+.25,l),1.);}');
  POST.mBlur=M({t:{value:null},d:{value:new THREE.Vector2()}},'uniform sampler2D t;uniform vec2 d;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb*.227;c+=(texture2D(t,vUv+d*1.38).rgb+texture2D(t,vUv-d*1.38).rgb)*.316;c+=(texture2D(t,vUv+d*3.23).rgb+texture2D(t,vUv-d*3.23).rgb)*.07;gl_FragColor=vec4(c,1.);}');
- POST.mComp=M({tS:{value:null},tB:{value:null},tA:{value:null},tR:{value:null},aoOn:{value:0},rayK:{value:0},res:{value:new THREE.Vector2(1,1)},time:{value:0},bk:{value:.35},sharp:{value:.12},sat:{value:1.05},con:{value:1.1},vig:{value:.55},grain:{value:.005},ca:{value:.0011},hurt:{value:0},fx:{value:0}},
- 'uniform sampler2D tS,tB,tA,tR;uniform float aoOn,rayK;uniform vec2 res;uniform float time,bk,sharp,sat,con,vig,grain,ca,hurt,fx;varying vec2 vUv;vec3 tx(vec2 u){return texture2D(tS,u).rgb;}'+
+ POST.mComp=M({sc:{value:POST.SC},tS:{value:null},tB:{value:null},tA:{value:null},tR:{value:null},aoOn:{value:0},rayK:{value:0},res:{value:new THREE.Vector2(1,1)},time:{value:0},bk:{value:.35},sharp:{value:.12},sat:{value:1.05},con:{value:1.1},vig:{value:.55},grain:{value:.005},ca:{value:.0011},hurt:{value:0},fx:{value:0}},
+ 'uniform sampler2D tS,tB,tA,tR;uniform float aoOn,rayK;uniform vec2 res,sc;uniform float time,bk,sharp,sat,con,vig,grain,ca,hurt,fx;varying vec2 vUv;vec2 S_(vec2 u){return min(u*sc,sc-.5/res);}vec3 tx(vec2 u){return texture2D(tS,S_(u)).rgb;}'+
  'vec3 fxaa(vec2 u,vec2 px){vec3 a=tx(u+vec2(-1.,-1.)*px),b=tx(u+vec2(1.,-1.)*px),c=tx(u+vec2(-1.,1.)*px),d=tx(u+vec2(1.,1.)*px),m=tx(u);vec3 L=vec3(.299,.587,.114);float la=dot(a,L),lb=dot(b,L),lc=dot(c,L),ld=dot(d,L),lm=dot(m,L);float mn=min(lm,min(min(la,lb),min(lc,ld))),mx=max(lm,max(max(la,lb),max(lc,ld)));if(mx-mn<max(.03,mx*.1))return m;vec2 dr=vec2(-((la+lb)-(lc+ld)),((la+lc)-(lb+ld)));float re=max((la+lb+lc+ld)*.03125,1./128.);float rc=1./(min(abs(dr.x),abs(dr.y))+re);dr=clamp(dr*rc,-8.,8.)*px;vec3 A=.5*(tx(u+dr*(1./3.-.5))+tx(u+dr*(2./3.-.5)));vec3 B=A*.5+.25*(tx(u-dr*.5)+tx(u+dr*.5));float lB=dot(B,L);return (lB<mn||lB>mx)?A:B;}'+
- 'void main(){vec2 u=vUv,px=1./res,dc=u-.5;float r2=dot(dc,dc);vec3 c;if(fx>0.){c=fxaa(u,px);float cr=texture2D(tS,u+dc*ca).r-texture2D(tS,u).r,cb=texture2D(tS,u-dc*ca).b-texture2D(tS,u).b;c.r+=cr*.6;c.b+=cb*.6;}else c=vec3(texture2D(tS,u+dc*ca).r,texture2D(tS,u).g,texture2D(tS,u-dc*ca).b);'+
+ 'void main(){vec2 u=vUv,px=1./(res*sc),dc=u-.5;float r2=dot(dc,dc);vec3 c;if(fx>0.){c=fxaa(u,px);float cr=texture2D(tS,S_(u+dc*ca)).r-texture2D(tS,S_(u)).r,cb=texture2D(tS,S_(u-dc*ca)).b-texture2D(tS,S_(u)).b;c.r+=cr*.6;c.b+=cb*.6;}else c=vec3(texture2D(tS,S_(u+dc*ca)).r,texture2D(tS,S_(u)).g,texture2D(tS,S_(u-dc*ca)).b);'+
  'vec3 n=tx(u+vec2(px.x,0.))+tx(u-vec2(px.x,0.))+tx(u+vec2(0.,px.y))+tx(u-vec2(0.,px.y));c=max(c+(c*4.-n)*sharp,0.);if(aoOn>0.){float ao=texture2D(tA,u).r;c*=mix(1.,ao,aoOn);}c+=texture2D(tB,u).rgb*bk;if(rayK>0.)c+=texture2D(tR,u).r*rayK*vec3(1.,.82,.58);'+
  'float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,sat);c=clamp((c-.5)*con+.5,0.,1.5);c+=mix(vec3(-.015,-.004,.02),vec3(.03,.014,-.022),smoothstep(.15,.85,l));'+
  'c*=1.-vig*r2*1.5;c=mix(c,c*vec3(1.25,.55,.5),hurt*smoothstep(.05,.45,r2));c+=(fract(sin(dot(u*res+fract(time)*91.7,vec2(12.9898,78.233)))*43758.5453)-.5)*grain;gl_FragColor=vec4(clamp(c,0.,1.),1.);}');
- POST.mAO=M({tD:{value:null},pInv:{value:new THREE.Matrix4()},p11:{value:1},res:{value:new THREE.Vector2(1,1)},rad:{value:.75},k:{value:1.15}},
- 'uniform sampler2D tD;uniform mat4 pInv;uniform float p11,rad,k;uniform vec2 res;varying vec2 vUv;vec3 vp(vec2 u){float z=texture2D(tD,u).x*2.-1.;vec4 v=pInv*vec4(u*2.-1.,z,1.);return v.xyz/v.w;}'+
+ POST.mAO=M({sc:{value:POST.SC},tD:{value:null},pInv:{value:new THREE.Matrix4()},p11:{value:1},res:{value:new THREE.Vector2(1,1)},rad:{value:.75},k:{value:1.15}},
+ 'uniform sampler2D tD;uniform mat4 pInv;uniform float p11,rad,k;uniform vec2 res,sc;varying vec2 vUv;vec3 vp(vec2 u){float z=texture2D(tD,min(u*sc,sc)).x*2.-1.;vec4 v=pInv*vec4(u*2.-1.,z,1.);return v.xyz/v.w;}'+
  'float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}'+
- 'void main(){float d0=texture2D(tD,vUv).x;if(d0>=.99999){gl_FragColor=vec4(1.);return;}vec3 p=vp(vUv);if(-p.z<.7){gl_FragColor=vec4(1.);return;}vec2 tx=1./res;vec3 n=normalize(cross(vp(vUv+vec2(tx.x,0.))-p,vp(vUv+vec2(0.,tx.y))-p));'+
+ 'void main(){float d0=texture2D(tD,vUv*sc).x;if(d0>=.99999){gl_FragColor=vec4(1.);return;}vec3 p=vp(vUv);if(-p.z<.7){gl_FragColor=vec4(1.);return;}vec2 tx=1./res;vec3 n=normalize(cross(vp(vUv+vec2(tx.x,0.))-p,vp(vUv+vec2(0.,tx.y))-p));'+
  'float rp=clamp(rad*p11*.5*res.y/-p.z,3.,70.),a=h(gl_FragCoord.xy)*6.283,ao=0.;for(int i=0;i<12;i++){float fi=(float(i)+.5)/12.;float r=fi*rp;float an=a+fi*29.;vec2 o=vec2(cos(an),sin(an))*r*tx;vec3 q=vp(vUv+o)-p;float L=length(q);ao+=max(0.,dot(n,q)/max(L,.001)-.12)*(1.-smoothstep(rad*.6,rad*1.6,L));}'+
  'ao=clamp(1.-k*ao/12.,0.,1.);ao=mix(1.,ao,smoothstep(.7,1.4,-p.z)*(1.-smoothstep(60.,120.,-p.z)));gl_FragColor=vec4(vec3(ao),1.);}');
- POST.mRay=M({tS:{value:null},tD:{value:null},sun:{value:new THREE.Vector2(.5,.5)},vis:{value:0}},
- 'uniform sampler2D tS,tD;uniform vec2 sun;uniform float vis;varying vec2 vUv;void main(){if(vis<=0.){gl_FragColor=vec4(0.);return;}vec2 d=(vUv-sun)/40.;vec2 u=vUv;float dec=1.,acc=0.;'+
- 'for(int i=0;i<40;i++){u-=d;float s=step(.99999,texture2D(tD,u).x);vec3 c=texture2D(tS,u).rgb;acc+=s*smoothstep(.68,1.,dot(c,vec3(.33)))*dec;dec*=.965;}acc/=14.;float f=1.-smoothstep(0.,.9,length(vUv-sun));gl_FragColor=vec4(vec3(acc*vis*(.4+.6*f)),1.);}');
+ POST.mRay=M({sc:{value:POST.SC},tS:{value:null},tD:{value:null},sun:{value:new THREE.Vector2(.5,.5)},vis:{value:0}},
+ 'uniform sampler2D tS,tD;uniform vec2 sun,sc;uniform float vis;varying vec2 vUv;void main(){if(vis<=0.){gl_FragColor=vec4(0.);return;}vec2 d=(vUv-sun)/40.;vec2 u=vUv;float dec=1.,acc=0.;'+
+ 'for(int i=0;i<40;i++){u-=d;vec2 us=clamp(u,0.,1.)*sc;float s=step(.99999,texture2D(tD,us).x);vec3 c=texture2D(tS,us).rgb;acc+=s*smoothstep(.68,1.,dot(c,vec3(.33)))*dec;dec*=.965;}acc/=14.;float f=1.-smoothstep(0.,.9,length(vUv-sun));gl_FragColor=vec4(vec3(acc*vis*(.4+.6*f)),1.);}');
 }
 function postSize(){if(!POST.on)return;const s=new THREE.Vector2();R.getDrawingBufferSize(s);const w=s.x,h=s.y;if(w===POST.w&&h===POST.h&&POST.rt&&(POST.rt.isWebGLMultisampleRenderTarget?1:0)===(POST.ms?1:0))return;POST.w=w;POST.h=h;
  [POST.rt,POST.b1,POST.b2].forEach(r=>r&&r.dispose());const o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,encoding:THREE.sRGBEncoding};
@@ -5154,8 +5154,8 @@ function postSize(){if(!POST.on)return;const s=new THREE.Vector2();R.getDrawingB
  const bw=Math.max(1,w>>2),bh=Math.max(1,h>>2);POST.b1=new THREE.WebGLRenderTarget(bw,bh,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});POST.b2=POST.b1.clone();POST.mComp.uniforms.res.value.set(w,h)}
 function postPass(m,dst){POST.q.material=m;R.setRenderTarget(dst);R.render(POST.qs,POST.qc)}
 const _sv=new THREE.Vector3(),_sf=new THREE.Vector3();
-let _shF=0;function renderRaid(){foliageCull();R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=!touchDev||!S.set.shHalf||(_shF++&1)===0;if(typeof OLU!=='undefined')OLU.k.value=1.7*2/(Math.max(200,innerHeight)*cam.projectionMatrix.elements[5]);if(!POST.on){R.setRenderTarget(null);R.clear();R.render(scene,cam);R.clearDepth();R.render(vmScene,vmCam);return}
- postSize();R.setRenderTarget(POST.rt);R.clear();R.render(scene,cam);R.clearDepth();R.render(vmScene,vmCam);const C=POST.mComp.uniforms;
+let _shF=0;function renderRaid(){foliageCull();R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=!touchDev||S.set.shHalf===false||(_shF++&1)===0;if(typeof OLU!=='undefined')OLU.k.value=1.7*2/(Math.max(200,innerHeight)*cam.projectionMatrix.elements[5]);if(!POST.on){R.setRenderTarget(null);R.clear();R.render(scene,cam);R.clearDepth();R.render(vmScene,vmCam);return}
+ postSize();{const ds=touchDev?POST.ds:1,vw=Math.round(POST.w*ds),vh=Math.round(POST.h*ds);POST.SC.set(vw/POST.w,vh/POST.h);POST.rt.viewport.set(0,0,vw,vh);POST.rt.scissor.set(0,0,vw,vh);POST.rt.scissorTest=ds<1}R.setRenderTarget(POST.rt);R.clear();R.render(scene,cam);R.clearDepth();R.render(vmScene,vmCam);const C=POST.mComp.uniforms;
  if(POST.bloom){const b=POST.mBlur.uniforms;POST.mBright.uniforms.t.value=POST.rt.texture;postPass(POST.mBright,POST.b1);
   for(let k=0;k<2;k++){b.t.value=POST.b1.texture;b.d.value.set((1+k)/POST.b1.width,0);postPass(POST.mBlur,POST.b2);b.t.value=POST.b2.texture;b.d.value.set(0,(1+k)/POST.b1.height);postPass(POST.mBlur,POST.b1)}C.bk.value=.16}else C.bk.value=0;
  C.aoOn.value=0;C.rayK.value=0;
@@ -7166,7 +7166,7 @@ function applyQuality(){const q=QS||S.set.q;if(q===QApplied)return;QApplied=q;co
 function showScreen(s){SCREEN=s;$('hub').classList.toggle('hidden',s!=='hub');$('game').classList.toggle('hidden',s!=='raid');$('result').classList.toggle('hidden',s!=='result');setWind(s==='raid')}
 const RAID=1500,EXHOLD=5;let cullT=0;
 function startRaid(){SV.L.length=0;const e=S.eq;if(!e.main&&!e.side){htoast('請先裝備武器');return}if(typeof duelWalls==='function')duelWalls(false);
- QS=null;resToast=0;DRS=1;QApplied=null;applyQuality();MODE='normal';startWind();AUTOFPS=0;PACE.n=0;perfUI();
+ QS=null;resToast=0;DRS=1;POST.ds=1;QApplied=null;applyQuality();MODE='normal';startWind();AUTOFPS=0;PACE.n=0;perfUI();
  clearEnemies();crates.splice(fixedCrates);if(typeof spawnVaults==='function')spawnVaults();
  crates.forEach(c=>{c.grid=null;c.searchQ=null;c.open=0;c.aiLooted=0;c.looted=0;c.bot=null;if(c.lidP)c.lidP.rotation.x=0;if(c.door)c.door.rotation.y=0;if(c.drawer)c.drawer.position.z=c.drawerZ});ACT=null;HANDS.visible=false;GRN.forEach(g=>scene.remove(g.m));GRN.length=0;
  const sec=!TUT&&rkHi();// 高段位：敵兵配置加強
@@ -7338,16 +7338,20 @@ function paceCap(){const f=S.set.fps;if(f&&f!=='auto')return +f;if(!touchDev)ret
 function paceSkip(t){const d=t-PACE.raf;PACE.raf=t;if(d>3&&d<PACE.vs*1.5)PACE.vs+=(d-PACE.vs)*.05;
  const cap=paceCap();if(!cap||1000/cap<=PACE.vs*1.15){PACE.next=t;return false}const T=1000/cap;
  if(t<PACE.next-PACE.vs*.5)return true;PACE.next=t-PACE.next>T?t+T:PACE.next+T;return false}
-function paceAuto(dt){if(!touchDev||(S.set.fps&&S.set.fps!=='auto'))return;const cap=AUTOFPS||Math.round(1000/PACE.vs),eff=Math.max(1000/cap,PACE.vs);
+const DS={acc:0,n:0,m:0,good:0};
+// 手機動態解析度：畫面照常全尺寸配置，只縮小場景實際繪製的區域（不重建渲染目標，不會頓一下）
+function dsTick(dt){if(!touchDev||!POST.on)return;const cap=paceCap()||Math.round(1000/PACE.vs),T=1000/cap;DS.acc+=dt;DS.n++;if(dt*1000>T*1.3)DS.m++;if(DS.acc<1)return;const f=DS.m/DS.n;DS.acc=DS.n=DS.m=0;
+ if(f>.06){POST.ds=Math.max(.67,POST.ds-(f>.25?.1:.05));DS.good=0}else if(f<.015){if(++DS.good>=3){POST.ds=Math.min(1,POST.ds+.03);DS.good=1}}else DS.good=0}
+function paceAuto(dt){dsTick(dt);if(!touchDev||(S.set.fps&&S.set.fps!=='auto'))return;const cap=AUTOFPS||Math.round(1000/PACE.vs),eff=Math.max(1000/cap,PACE.vs);
  PACE.acc+=dt;PACE.n++;if(dt*1000>eff*1.4)PACE.miss++;if(PACE.acc<3)return;const miss=PACE.miss/PACE.n;PACE.acc=0;PACE.n=0;PACE.miss=0;
- PACE.bad=miss>.12?(PACE.bad||0)+1:0;if(PACE.bad>=2){PACE.bad=0;const hz=1000/PACE.vs;let nx=0;for(let d=2;d<5;d++){const r=Math.round(hz/d);if(r<cap-2&&r>=40){nx=r;break}}if(nx){AUTOFPS=nx;if(S.set.perf)console.log('[pace] lock',nx,'miss',miss.toFixed(2))}}}
+ PACE.bad=miss>.12?(PACE.bad||0)+1:0;if(PACE.bad>=2&&(!POST.on||POST.ds<=.68)){PACE.bad=0;const hz=1000/PACE.vs;let nx=0;for(let d=2;d<5;d++){const r=Math.round(hz/d);if(r<cap-2&&r>=40){nx=r;break}}if(nx){AUTOFPS=nx;if(S.set.perf)console.log('[pace] lock',nx,'miss',miss.toFixed(2))}}}
 // 效能數據（設定→畫面→效能數據）
 const PERF={el:null,ft:[],acc:0,cpu:0,cpuN:0};
 function perfUI(){if(/[?&]perf=1/.test(location.search))S.set.perf=true;if(S.set.perf&&!PERF.el){const d=document.createElement('div');d.id='perfHud';d.style.cssText='position:fixed;right:max(8px,env(safe-area-inset-right));top:4px;z-index:9999;background:#000a;color:#cfe;font:600 11px/1.35 monospace;padding:3px 7px;border-radius:4px;pointer-events:none;white-space:pre';document.body.appendChild(d);PERF.el=d;R.info.autoReset=false}
  else if(!S.set.perf&&PERF.el){PERF.el.remove();PERF.el=null;R.info.autoReset=true}}
 function perfTick(dt,cpu){if(!PERF.el)return;PERF.ft.push(dt*1000);PERF.cpu+=cpu;PERF.cpuN++;PERF.acc+=dt;const ri=R.info.render;PERF.calls=ri.calls;PERF.tris=ri.triangles;R.info.reset();
  if(PERF.acc<.5)return;const a=PERF.ft,n=a.length,avg=a.reduce((x,y)=>x+y,0)/n,mx=Math.max(...a),cap=paceCap();
- PERF.el.textContent=`${(1000/avg).toFixed(0)} FPS  最慢 ${mx.toFixed(0)}ms  CPU ${(PERF.cpu/PERF.cpuN).toFixed(1)}ms\n繪製 ${PERF.calls}  三角 ${(PERF.tris/1000).toFixed(0)}k  ${R.domElement.width}×${R.domElement.height}\n${QS||S.set.q}${QS?'(降)':''}  上限 ${cap||'無'}  螢幕 ${(1000/PACE.vs).toFixed(0)}Hz`;
+ PERF.el.textContent=`${(1000/avg).toFixed(0)} FPS  最慢 ${mx.toFixed(0)}ms  CPU ${(PERF.cpu/PERF.cpuN).toFixed(1)}ms\n繪製 ${PERF.calls}  三角 ${(PERF.tris/1000).toFixed(0)}k  ${R.domElement.width}×${R.domElement.height}${POST.ds<1?' ×'+POST.ds.toFixed(2):''}\n${QS||S.set.q}${QS?'(降)':''}  上限 ${cap||'無'}  螢幕 ${(1000/PACE.vs).toFixed(0)}Hz`;
  PERF.ft=[];PERF.acc=0;PERF.cpu=0;PERF.cpuN=0}
 function loop(t){requestAnimationFrame(loop);if(paceSkip(t))return;if(touchDev&&SCREEN==='hub'&&!hubDrag&&hubPtr.size===0&&Math.abs(opRotV)<.02&&t-last<30)return;const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
  if(SCREEN==='raid'&&running&&!PAUSED&&dt>0){fpsAcc+=dt;fpsN++;if(fpsAcc>=1){const fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0;fpsMax=Math.max(fps,fpsMax*.995);const thr=Math.min(40,fpsMax*.8);fpsLowT=fps<thr?fpsLowT+1:0;const auto=S.set.autoRes===true,cq=QS||S.set.q;if(auto&&fps>fpsMax*.95&&fps>thr+8&&DRS<1){DRS=Math.min(1,DRS+.05);setPR()}if(auto&&fpsLowT>=2&&DRS>.71){DRS=Math.max(.7,DRS-.05);setPR();fpsLowT=0}}}
