@@ -7009,6 +7009,7 @@ function nearestCont(){let best=null,bd=2.4;for(const c of crates){if(Math.abs((
 function rollFrom(pool,zw){const r=pickW(zw),TK=k=>k==='ammo'||k==='gear';let c=pool.filter(k=>TK(k)?r<=4:DEF[k].r===r);if(!c.length){const P2=pool.filter(k=>!TK(k));let best=9;P2.forEach(k=>best=Math.min(best,Math.abs(DEF[k].r-r)));c=P2.filter(k=>Math.abs(DEF[k].r-r)===best)}const k=c[Math.floor(Math.random()*c.length)];return k==='ammo'?rndAmmo(r+1):k==='gear'?rndGear(r+1):mkIt(k)}
 function fillCrate(c){const t=CT[c.type];c.grid=gridNew(t.gw,t.gh);let zw=ZW[MODE][c.zone].slice();if(t.up)zw=zw.map((v,i)=>i<2?0:v+(i>2?6:0)+(t.up>1&&i>3?8:0));let n=Math.round(rnd(t.n0,t.n1)+(c.zone==='lab'||c.zone==='up'?.5:0));
  if(c.type==='safe'){zw=[0,40,30,20,10];const q=Math.random();n=q<.5?2:q<.8?3:4}
+ if(c.type==='vault')zw=[0,0,35,40,17,8];// 高級保險箱：藍35 紫40 金17 紅8（每件）
  for(let i=0;i<n;i++){const it=rollFrom(t.pool,zw);if(it.dur)it.dur=Math.round(it.dur*rnd(.4,.9));autoPlace(c.grid,it)}}
 function openCont(c){if(P.dead||busy())return;if(!c.grid){fillCrate(c);if(c.aiLooted&&c.grid)c.grid.items=[]}if(!c.open&&typeof metaEv==='function')metaEv('open',c);c.open=1;startAction('open',()=>{if(P.dead)return;P.cont=c;c.searchQ=c.grid.items.filter(i=>!i.rev).sort((a,b)=>a.y-b.y||a.x-b.x);c.sT=0;setInv(true)})}
 let selIt=null,selFrom=null,lastTap={id:0,t:0};
