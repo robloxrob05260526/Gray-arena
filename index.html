@@ -5495,7 +5495,12 @@ function swapMat(m,name,tint,ns){if(!m)return;addDetail(m,5,.38);photo(name,o=>{
  ['truck','greenmetal',0xffffff],['bus','rust',0xffffff],['c0','corr'],['c1','corr'],['c2','corr'],['c3','corr'],['shed','corr',0xb8bcbf],['grass','grass2',0xffffff],['forest','forest',0xffffff],['road','asphalt',0xffffff],['pad','concrete',0xffffff],
  ['plaster','plaster',0xffffff],['brick','brick',0xffffff],['tiles','roof',0xffffff],['barrel','greenmetal',0x9fb4d0],['rbarrel','rust',0xffffff]].forEach(([k,n,t])=>swapMat(MAT[k],n,t));
 {const gt=ltex('art/t/grass.jpg',{rep:GREP});ground.material.map=gt;ground.material.needsUpdate=true}
-antiTile(ground.material,.09,.2);[['grass',.12,.2],['forest',.12,.18],['road',.1,.14],['pad',.1,.14],['concrete',.14,.12],['bwall',.14,.12],['plaster',.14,.1],['brick',.14,.1]].forEach(([k,f,v])=>antiTile(MAT[k],f,v));
+antiTile(ground.material,.09,.2);
+// 地面：三種 Poly Haven 照片地表（草地／林地／乾草）用大尺度雜訊混合，遠看不再是一整片均勻的黃綠色
+{const gm=ground.material,tF=ltex('art/t/ground_forest.jpg',{rep:GREP}),tD=ltex('art/t/ground_dry.jpg',{rep:GREP});const ob=gm.onBeforeCompile,ck=gm.customProgramCacheKey;
+ gm.onBeforeCompile=(sh,r)=>{ob.call(gm,sh,r);sh.uniforms.tF={value:tF};sh.uniforms.tD={value:tD};
+  sh.fragmentShader='uniform sampler2D tF,tD;\n'+sh.fragmentShader.replace('texelColor.rgb*=1.','{vec2 uF=vec2(vUv.x*.5-vUv.y*.66,vUv.x*.66+vUv.y*.5);float gsA=smoothstep(.42,.66,texture2D(noiT,vUv*.061+vec2(.21,.67)).r);float gsB=smoothstep(.6,.82,texture2D(noiT,vUv*.027+vec2(.73,.19)).r);vec4 cF=mapTexelToLinear(texture2D(tF,uF));vec4 cD=mapTexelToLinear(texture2D(tD,vUv*.9));texelColor=mix(texelColor,cF,gsA*.85);texelColor=mix(texelColor,cD,gsB*.5);}\ntexelColor.rgb*=1.')};
+ gm.customProgramCacheKey=()=>(ck?ck.call(gm):'')+'|gs';gm.needsUpdate=true}[['grass',.12,.2],['forest',.12,.18],['road',.1,.14],['pad',.1,.14],['concrete',.14,.12],['bwall',.14,.12],['plaster',.14,.1],['brick',.14,.1]].forEach(([k,f,v])=>antiTile(MAT[k],f,v));
 for(const k in CM){if(['red','olive','steel','gray','dark'].includes(k))swapMat(CM[k],k==='olive'?'greenmetal':'g_metal',undefined,.7)}
 // 植物（照片剪影交叉片，樹幹有碰撞）
 const outOK=(x,z,m)=>!(Math.abs(x)<106&&Math.abs(z)<106)&&Math.abs(x)<WH-8&&Math.abs(z)<WH-8&&!(x>96&&Math.abs(z)<BAYZ+4)&&!inOutZ(x,z,m)&&!onRoad(x,z,m*.6+1);

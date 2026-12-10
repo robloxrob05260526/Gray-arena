@@ -50,3 +50,11 @@ Downloaded from Sketchfab, licensed CC BY 4.0 (https://creativecommons.org/licen
 ## Sky (art/env/)
 
 `sky.jpg` and `sky_512.hdr` are cut down from a Poly Haven HDRI (CC0, https://polyhaven.com/hdris).
+
+## Ground textures (art/t/ground_forest.jpg, art/t/ground_dry.jpg)
+
+Poly Haven CC0: `forrest_ground_01`, `grass_ground` (https://polyhaven.com/textures), brightness adjusted.
+
+## Gun inventory icons (art/i/<gun>.webp)
+
+Rendered from the CC BY gun models listed above.
