@@ -5802,7 +5802,7 @@ function lodGeos(m){const g=m.geometry;if(g.userData.lodSet)return g.userData.lo
 function lodSet(m,lv){const L=lodGeos(m);if(L&&m.geometry!==L[lv])m.geometry=L[lv]}
 function loadSoldier(onP){loadSoldierLOD();return new Promise(res=>{try{if(!THREE.GLTFLoader||!THREE.SkeletonUtils)return res(false);fetch('soldier.glb').then(r=>r.arrayBuffer()).then(t=>{onP&&onP(.6);return new THREE.GLTFLoader().parse(t,'',g=>{loadSoldierAnims(g).then(()=>{SOLDIER=g;onP&&onP(1);res(true)})},e=>{window.__soldierErr='parse '+(e&&e.message||e);res(false)})}).catch(e=>{window.__soldierErr='load '+(e&&e.message||e);res(false)})}catch(e){res(false)}})}
 const HBM=new THREE.MeshBasicMaterial({visible:false});
-// 寫實士兵模型（Grab3D CC0，已綁到原本的 Mixamo 骨架）自帶迷彩、頭盔與戰術背心：保留原貼圖，只用色調區分兵種，不再疊程序裝備
+// 寫實士兵模型（Sketchfab「Modern Soldier」by Blue Spirit，CC BY 4.0；tools/pipeline/soldier_new 綁到原本的 Mixamo 骨架）自帶迷彩、頭盔與戰術背心：保留原貼圖，只用色調區分兵種，不再疊程序裝備
 const SOLDIER_REAL=true,REALT={patrol:0xe6dcc4,armored:0xffffff,elite:0x5a5d63,sniper:0xc2c7a4,player:0xf0f0f0};
 const TINT={patrol:{c:0x4d4934,v:0x24241f},armored:{c:0x8c7b58,v:0x24241f},elite:{c:0x18191c,v:0x24241f},sniper:{c:0x3f3a2a,v:0x24241f},player:{c:0xd8cdb0,v:0x10303a}};
 // ===== 兵種外觀：同一個寫實士兵模型，依部位（制服／背心／頭盔／手套靴子）重新上色，保留原貼圖的迷彩紋理與細節 =====
@@ -5817,11 +5817,12 @@ function soldierLook(m,kind,seed){const L=LOOK[kind]||LOOK.patrol,P=L[Math.abs(s
  m.userData.look=u;const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);Object.assign(sh.uniforms,u);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vBP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBP=position;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vBP;uniform vec3 rcA,rcB,rcC,rcV,rcH;uniform float rcK;').replace('#include <map_fragment>',
-  'vec4 texelColor=mapTexelToLinear(texture2D(map,vUv));vec3 tc=texelColor.rgb;float Lm=dot(tc,vec3(.2126,.7152,.0722));\n'+
-  'float sk=smoothstep(.025,.06,tc.r-tc.g)*step(tc.b,tc.r);float ax=abs(vBP.x),by=vBP.y;\n'+
-  'float hand=smoothstep(.66,.70,ax),boot=1.-smoothstep(.13,.17,by),helm=smoothstep(1.62,1.66,by),vest=(1.-smoothstep(.22,.25,ax))*smoothstep(.93,.97,by)*(1.-smoothstep(1.44,1.48,by));\n'+
-  'float t=clamp(Lm/.13,0.,1.);vec3 cam=t<.45?mix(rcA,rcB,t/.45):mix(rcB,rcC,(t-.45)/.55);float q=clamp(Lm/.065,.3,1.8);\n'+
-  'vec3 o=mix(cam,rcV*q,vest);o=mix(o,rcH*q,helm);o=mix(o,vec3(Lm)*rcK*1.1,max(hand,boot)*(1.-helm));o=mix(o,tc,sk);\n'+
+  'vec4 texelColor=mapTexelToLinear(texture2D(map,vUv));vec3 tc=texelColor.rgb;float Lm=dot(tc,vec3(.2126,.7152,.0722));vec2 U=vUv;\n'+
+  // 貼圖集分區（soldier.glb 單一 2048 貼圖：左上制服、右上背心/頭盔、鞋/手套、下排腰帶/槍套/彈袋…），依 UV 判斷部位比用位置準
+  'float uni=step(U.x,.5)*step(U.y,.5),hx=step(.5,U.x),qx=step(.75,U.x),top=step(U.y,.25),mid=step(.25,U.y)*step(U.y,.5);\n'+
+  'float helm=qx*top,vest=hx*(1.-qx)*top+step(U.x,.75)*step(.5,U.y)*step(U.y,.75)+step(.75,U.y)*step(U.y,.875)*(step(U.x,.125)+step(.25,U.x)*step(U.x,.375)),hand=hx*mid;\n'+
+  'float t=clamp((Lm-.002)/.04,0.,1.);vec3 cam=t<.45?mix(rcA,rcB,t/.45):mix(rcB,rcC,(t-.45)/.55);\n'+
+  'vec3 o=mix(tc,cam,uni);o=mix(o,rcV*clamp((Lm+.003)/.006,.5,4.),vest);o=mix(o,rcH*clamp(Lm/.03,.45,3.),helm);o=mix(o,vec3(.015+.35*min(Lm,.05))*rcK*1.3,hand);\n'+
   'diffuseColor*=vec4(o,texelColor.a);')};
  m.customProgramCacheKey=()=>'look'+(prev?'r':'');m.needsUpdate=true}
 function addRim(m,col){m.userData.rim={value:new THREE.Color(col)};m.onBeforeCompile=sh=>{sh.uniforms.rimC=m.userData.rim;sh.fragmentShader='uniform vec3 rimC;\n'+sh.fragmentShader.replace('#include <output_fragment>','float vd=length(vViewPosition),fk=clamp((vd-12.)/45.,0.,1.);outgoingLight*=1.-fk*.35;\n#include <output_fragment>')
@@ -5930,28 +5931,25 @@ const GMR={};function gmr(){if(GMR.gear)return GMR;GMR.gear=stdM(0xffffff,.85,0,
 // 裝備直接寫在網格的綁定姿勢空間（公尺、y 朝上），每個頂點綁在一根骨頭上，所以跟著動畫走、也不受骨架靜止姿勢影響
 function addGearReal(s,root,kind,seed){const B=s.B,lists=new Map(),_m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_s=new THREE.Vector3(),_p=new THREE.Vector3(),M=gmr();
  let sk0=null;root.traverse(o=>{if(!sk0&&o.isSkinnedMesh&&!/visor/i.test(o.name))sk0=o});if(!sk0)return;const skel=sk0.skeleton,BI=new THREE.Matrix4().copy(sk0.bindMatrix).invert(),bpos={};
- // 同一根骨頭上的裝備整組沿用一個身體頂點的蒙皮權重（軀幹取背後、頭取頭部中心）：這個模型的軀幹由多根骨頭混合，只綁單一骨頭會在動畫中歪掉
+ // 裝備整組沿用一個身體頂點的蒙皮權重：背上裝備取最近的背心頂點，其他取骨頭位置最近的頂點
  const BP=sk0.geometry.attributes.position,BJ=sk0.geometry.attributes.skinIndex,BW=sk0.geometry.attributes.skinWeight,NC=SOLDIER._near||(SOLDIER._near={});
  const near=v=>{const key=v.x.toFixed(2)+','+v.y.toFixed(2)+','+v.z.toFixed(2);let r=NC[key];if(!r){let bi=0,bd=1e9;for(let i=0;i<BP.count;i++){const dx=BP.getX(i)-v.x,dy=BP.getY(i)-v.y,dz=BP.getZ(i)-v.z,d=dx*dx+dy*dy+dz*dz;if(d<bd){bd=d;bi=i}}
   r=NC[key]=[BJ.getX(bi),BJ.getY(bi),BJ.getZ(bi),BJ.getW(bi),BW.getX(bi),BW.getY(bi),BW.getZ(bi),BW.getW(bi)]}return r};
+ // 背上裝備：取最靠近裝備中心的「背心」頂點（貼圖集右上 Vest 格）的權重，跟背板一起動
+ const BU=sk0.geometry.attributes.uv,nearBack=v=>{const key='b'+v.x.toFixed(2)+','+v.y.toFixed(2)+','+v.z.toFixed(2);let r=NC[key];if(r)return r;let bi=-1,bd=1e9;for(let i=0;i<BP.count;i++){const u=BU.getX(i),w=BU.getY(i);if(u<.5||u>.75||w>.25)continue;const dx=BP.getX(i)-v.x,dy=BP.getY(i)-v.y,dz=BP.getZ(i)-v.z,d=dx*dx+dy*dy+dz*dz;if(d<bd){bd=d;bi=i}}
+  if(bi<0)return near(v);return NC[key]=[BJ.getX(bi),BJ.getY(bi),BJ.getZ(bi),BJ.getW(bi),BW.getX(bi),BW.getY(bi),BW.getZ(bi),BW.getW(bi)]};
  const bp=bone=>{const i=skel.bones.indexOf(bone);if(i<0)return null;if(!bpos[i])bpos[i]=new THREE.Vector3().setFromMatrixPosition(_m.copy(skel.boneInverses[i]).invert().premultiply(BI));return {i,v:bpos[i]}};
  // 這個模型面向 -z：裝備座標照「+z 為前」寫，放上去時轉 180°
- const _v=new THREE.Vector3(),_bk=new THREE.Vector3(0,0,.2),_z0=new THREE.Vector3(),FLIP=new THREE.Matrix4().makeRotationY(Math.PI);
- const put=(bone,geo,mat,px,py,pz,sx,sy,sz,rx,ry,rz)=>{if(!bone)return;const b=bp(bone);if(!b)return;const col=mat;mat=(col===M.gh||col===M.gh2)?M.leaf:M.gear;if(!lists.has(mat))lists.set(mat,{mat,gs:[],bi:[]});const gg=geo.clone();_e.set(rx||0,ry||0,rz||0);_q.setFromEuler(_e);_m.compose(_p.set(px,py,pz),_q,_s.set(sx,sy,sz)).premultiply(FLIP).setPosition(_p.set(-px,py,-pz).add(b.v));gg.applyMatrix4(_m);const L=lists.get(mat);L.gs.push(gg);L.bi.push([near(_v.copy(b.v).add(bone===C?_bk:_z0)),gg.attributes.position.count,col])};
+ const _v=new THREE.Vector3(),_z0=new THREE.Vector3(),FLIP=new THREE.Matrix4().makeRotationY(Math.PI);
+ const put=(bone,geo,mat,px,py,pz,sx,sy,sz,rx,ry,rz)=>{if(!bone)return;const b=bp(bone);if(!b)return;const col=mat;mat=(col===M.gh||col===M.gh2)?M.leaf:M.gear;if(!lists.has(mat))lists.set(mat,{mat,gs:[],bi:[]});const gg=geo.clone();_e.set(rx||0,ry||0,rz||0);_q.setFromEuler(_e);_m.compose(_p.set(px,py,pz),_q,_s.set(sx,sy,sz)).premultiply(FLIP).setPosition(_p.set(-px,py,-pz).add(b.v));gg.applyMatrix4(_m);const L=lists.get(mat);L.gs.push(gg);L.bi.push([bone===C?nearBack(_v.set(-px,py,-pz).add(b.v)):near(_v.copy(b.v).add(_z0)),gg.attributes.position.count,col])};
  const H=B.Head,C=B.Spine2,P0=B.Hips,N=B.Neck||H;if(!H||!C)return;
- if(kind==='player'){// 玩家：撤離用背包（主袋＋頂部睡墊＋側袋＋肩帶）、頭盔夜視鏡座＋識別燈
-  const pz=-.25,py=-.26;put(C,GBOX,M.pack,0,py,pz,.3,.4,.15);put(C,GBOX,M.pack,0,py-.08,pz-.095,.22,.2,.05);put(C,GBOX,M.packD,0,py+.11,pz-.08,.24,.03,.02);
-  put(C,GCYL,M.packD,0,py+.24,pz+.01,.06,.3,.06,0,0,Math.PI/2);put(C,GBOX,M.pack,-.165,py-.04,pz+.01,.04,.24,.11);put(C,GBOX,M.pack,.165,py-.04,pz+.01,.04,.24,.11);
-  put(H,GBOX,M.packD,0,.16,.13,.05,.045,.04,.5);put(H,GBOX,M.packD,0,.2,-.1,.03,.025,.04)}
- else if(kind==='patrol'){// 民兵：圍巾、奔尼帽
-  put(N,GTOR,M.scarf,0,.0,.0,.075,.075,.05,Math.PI/2)}
- else if(kind==='armored'){// 傭兵：黑面罩、背負無線電與天線、腿掛槍套
-  put(C,GBOX,M.mask,0,-.12,-.29,.18,.24,.09);put(C,GCYL,M.ant,.06,.25,-.3,.006,.5,.006,-.12);
-  put(P0,GBOX,M.mask,.19,-.2,.02,.05,.17,.11)}
- else if(kind==='elite'){// 重甲兵：防彈面罩、厚插板、護肩、護襠
-  put(H,GBOX,M.shield,0,.09,.14,.21,.17,.04,-.08);put(C,GBOX,M.hv,0,-.17,.25,.34,.34,.045);put(C,GBOX,M.hv,0,-.17,-.24,.32,.34,.045);
-  put(C,GBOX,M.hv,-.2,.05,0,.12,.04,.17,0,0,.45);put(C,GBOX,M.hv,.2,.05,0,.12,.04,.17,0,0,-.45);
-  put(P0,GBOX,M.hv,0,-.1,.16,.22,.18,.04)}
+ if(kind==='player'){// 玩家：撤離用背包（主袋＋頂部睡墊＋側袋）；新模型自帶頭盔夜視鏡座、背心、腿掛槍套
+  const pz=-.21,py=-.26;put(C,GBOX,M.pack,0,py,pz,.3,.4,.15);put(C,GBOX,M.pack,0,py-.08,pz-.095,.22,.2,.05);put(C,GBOX,M.packD,0,py+.11,pz-.08,.24,.03,.02);
+  put(C,GCYL,M.packD,0,py+.24,pz+.01,.06,.3,.06,0,0,Math.PI/2);put(C,GBOX,M.pack,-.165,py-.04,pz+.01,.04,.24,.11);put(C,GBOX,M.pack,.165,py-.04,pz+.01,.04,.24,.11)}
+ else if(kind==='patrol'){}// 民兵：模型自帶頭套與戰術頭盔，不另加
+ else if(kind==='armored'){// 傭兵：背負無線電與天線
+  put(C,GBOX,M.mask,0,-.12,-.22,.18,.24,.09);put(C,GCYL,M.ant,.06,.25,-.23,.006,.5,.006,-.12)}
+ else if(kind==='elite'){}// 重甲兵：原模型的全黑插板背心造型，只靠配色與體型（1.06 倍）區分
  else if(kind==='sniper'){// 狙擊手：吉利服
   const leaf=(bone,cx,cy,cz,r,n,sz)=>{if(!bone)return;for(let i=0;i<n;i++){const a=Math.random()*6.28,b=rnd(-1,1),x=cx+Math.cos(a)*r*Math.sqrt(1-b*b),z=cz+Math.sin(a)*r*Math.sqrt(1-b*b),y=cy+b*r*.9;put(bone,GPL,Math.random()<.5?M.gh:M.gh2,x,y,z,sz*rnd(.7,1.3),sz*rnd(.9,1.5),1,rnd(-.6,.6),a+rnd(-.5,.5),rnd(-.4,.4))}};
   leaf(H,0,.12,0,.17,22,.16);leaf(C,0,0,0,.26,40,.24);leaf(P0,0,-.1,0,.23,28,.24);leaf(B.LeftUpLeg,0,-.2,0,.13,12,.2);leaf(B.RightUpLeg,0,-.2,0,.13,12,.2);leaf(B.LeftArm,0,-.12,0,.11,8,.16);leaf(B.RightArm,0,-.12,0,.11,8,.16)}
