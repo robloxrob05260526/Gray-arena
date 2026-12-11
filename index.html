@@ -5689,6 +5689,68 @@ loot(448,-142,'pc');loot(320,-146,'weapon');loot(240,-140,'tool');
 foe(300,-188,{});foe(238,-288,{zone:'off',armored:true});foe(400,-188,{});foe(448,-160,{});foe(350,-230,{});
 FORESTS.push([200,-420,130,60,320],[430,-320,50,60,160],[100,-180,40,40,120]);
 
+// ---- 東北：核心區（M7）：圍欄營地＋中央核心金庫（門禁卡開門，內有 3 個保險箱），8 名傭兵守衛 ----
+const COREC={x:126,z:-300,bx0:117,bx1:135,bz0:-308,bz1:-294,H:5,posts:[[118,-282],[134,-282],[152,-292],[148,-322],[126,-326],[104,-322],[100,-292],[126,-262]]};
+MAT.coreLed=new THREE.MeshBasicMaterial({color:0xe08a2e,toneMapped:false});MAT.coreLed.userData.ts=1;NOSHADOW.coreLed=1;NOHIT.coreLed=1;DETM.coreLed=1;
+MAT.coreGold=new THREE.MeshStandardMaterial({color:lin(0xb8913f),roughness:.28,metalness:.95,envMapIntensity:1.3});MAT.coreGold.userData.ts=1;DETM.coreGold=1;
+MAT.coreSteel=new THREE.MeshStandardMaterial({map:TX.metal,normalMap:NM.metal,color:lin(0x4a4f55),roughness:.42,metalness:.8,envMapIntensity:1.1});MAT.coreSteel.userData.ts=2;
+MAT.coreWall=new THREE.MeshStandardMaterial({map:TX.labwall,color:lin(0x4c5058),roughness:.4,metalness:.55,envMapIntensity:1});MAT.coreWall.userData.ts=4.2;
+MAT.coreOut=new THREE.MeshStandardMaterial({map:TX.concrete,normalMap:NM.concrete,color:lin(0x6b6a66),roughness:.9,envMapIntensity:.7});MAT.coreOut.userData.ts=4;
+zoneR(82,-346,170,-254);road(126,-256,126,-244,6);
+{const {x:cx,bx0,bx1,bz0,bz1,H}=COREC,cz=(bz0+bz1)/2,W=bx1-bx0,Dd=bz1-bz0,T=.6;
+ pl(cx,-300,84,88,'pad',.016);pl(cx,-288,30,22,'pad',.018);
+ // 圍欄（南大門、北後門、東西側門）
+ chain(84,-344,120,-344,3);chain(132,-344,168,-344,3);chain(84,-256,116,-256,3);chain(136,-256,168,-256,3);
+ chain(84,-344,84,-306,3);chain(84,-294,84,-256,3);chain(168,-344,168,-306,3);chain(168,-294,168,-256,3);
+ [[116,-256],[136,-256]].forEach(([x,z])=>{sbox(x,1.8,z,.5,3.6,.5,'concrete');sbox(x,3.7,z,.7,.2,.7,'trim',false)});
+ jersey(121,-252,1);jersey(131,-249,1);
+ // 金庫外殼：深色水泥＋金屬護板、基座斑馬警示帶、壁柱、女兒牆
+ sbox(cx,H/2,bz0,W+T,H,T,'coreOut');sbox(bx0,H/2,cz,T,H,Dd,'coreOut');sbox(bx1,H/2,cz,T,H,Dd,'coreOut');
+ sbox((bx0-T/2+124.7)/2,H/2,bz1,124.7-(bx0-T/2),H,T,'coreOut');sbox((127.3+bx1+T/2)/2,H/2,bz1,bx1+T/2-127.3,H,T,'coreOut');sbox(cx,3.2+(H-3.2)/2,bz1,2.6,H-3.2,T,'coreOut');
+ for(const [s,f] of [[-1,bz0],[1,bz1]])sbox(cx,.22,f+s*.33,W+T+.12,.44,.06,'stripe',false);
+ for(const [s,f] of [[-1,bx0],[1,bx1]])sbox(f+s*.33,.22,cz,.06,.44,Dd+T,'stripe',false);
+ for(let x=bx0;x<=bx1+.01;x+=4.5){if(Math.abs(x-cx)<2)continue;sbox(x,H/2,bz1+.42,.5,H,.25,'coreSteel',false);sbox(x,H/2,bz0-.42,.5,H,.25,'coreSteel',false)}
+ for(let z=bz0;z<=bz1+.01;z+=4.66){sbox(bx0-.42,H/2,z,.25,H,.5,'coreSteel',false);sbox(bx1+.42,H/2,z,.25,H,.5,'coreSteel',false)}
+ for(const [s,f] of [[-1,bz0],[1,bz1]]){sbox(cx,H-.55,f+s*.36,W+T+.3,1.1,.12,'coreSteel',false);sbox(cx,H-1.14,f+s*.43,W+T+.3,.05,.03,'coreLed',false)}
+ for(const [s,f] of [[-1,bx0],[1,bx1]]){sbox(f+s*.36,H-.55,cz,.12,1.1,Dd+T+.3,'coreSteel',false);sbox(f+s*.43,H-1.14,cz,.03,.05,Dd+T+.3,'coreLed',false)}
+ sbox(cx,H+.35,cz,W+1.2,.7,Dd+1.2,'coreOut',false);sbox(cx,H+.74,cz,W+1.3,.08,Dd+1.3,'coreSteel',false);
+ sbox(cx,H+.05,cz,W-.6,.1,Dd-.6,'roof',false);
+ // 屋頂：冷卻機組、天線
+ [[121,-304],[129,-304]].forEach(([x,z])=>{sbox(x,H+1.15,z,2.4,1.4,1.6,'shed',false);sbox(x,H+1.9,z,1.6,.1,1.1,'dark',false)});sbox(133,H+4,-298,.12,8,.12,'pole',false);sbox(133,H+7.9,-298,.6,.06,.06,'pole',false);
+ // 大門外框：金屬門框＋上方燈箱＋地面警示
+ sbox(124.45,1.65,bz1+.45,.5,3.3,.35,'coreSteel',false);sbox(127.55,1.65,bz1+.45,.5,3.3,.35,'coreSteel',false);sbox(cx,3.45,bz1+.45,3.6,.4,.35,'coreSteel',false);
+ sbox(cx,3.25,bz1+.63,3.1,.05,.02,'coreLed',false);
+ sbox(cx,.025,bz1+1.6,3.2,.02,2.2,'stripe',false);sbox(cx,.03,bz1+2.9,4.4,.02,.18,'coreLed',false);
+ sbox(cx,4.6,bz1+1.3,4.6,.14,2.4,'coreSteel',false);[[124,-292.1],[128,-292.1]].forEach(([x,z])=>sbox(x,4.52,z,.8,.03,.2,'lamp',false));
+ // 室內：拋光地板、內牆、吊頂、燈條
+ sbox(cx,.03,cz,W-T,.06,Dd-T,'lab',false);
+ sbox(cx,H/2,bz0+.33,W-T,H,.06,'coreWall',false);sbox(bx0+.33,H/2,cz,.06,H,Dd-T,'coreWall',false);sbox(bx1-.33,H/2,cz,.06,H,Dd-T,'coreWall',false);
+ sbox((bx0+T/2+124.7)/2,H/2,bz1-.33,124.7-(bx0+T/2),H,.06,'coreWall',false);sbox((127.3+bx1-T/2)/2,H/2,bz1-.33,bx1-T/2-127.3,H,.06,'coreWall',false);
+ sbox(cx,H-.06,cz,W-T,.12,Dd-T,'dark',false);
+ for(const x of [121.5,126,130.5])sbox(x,H-.14,cz,.3,.05,Dd-2.4,'labLamp',false);
+ // 地板金色飾條＋牆腳燈帶
+ sbox(cx,.065,bz0+.62,W-1.4,.01,.06,'coreGold',false);sbox(cx,.065,bz1-.62,W-1.4,.01,.06,'coreGold',false);sbox(bx0+.62,.065,cz,.06,.01,Dd-1.4,'coreGold',false);sbox(bx1-.62,.065,cz,.06,.01,Dd-1.4,'coreGold',false);
+ sbox(cx,.12,bz0+.37,W-T,.04,.03,'coreLed',false);sbox(bx0+.37,.12,cz,.03,.04,Dd-T,'coreLed',false);sbox(bx1-.37,.12,cz,.03,.04,Dd-T,'coreLed',false);
+ for(const z of [-305,-301,-297]){sbox(bx0+.37,2.6,z,.03,4.2,.07,'coreLed',false);sbox(bx1-.37,2.6,z,.03,4.2,.07,'coreLed',false)}
+ // 立柱（金屬包覆）
+ [[120,-297.2],[132,-297.2]].forEach(([x,z])=>{sbox(x,H/2,z,.7,H,.7,'coreSteel');sbox(x,.2,z,.86,.4,.86,'dark',false);sbox(x,H-.4,z,.86,.12,.86,'coreGold',false)});
+ // 三座保險箱展台（台面＋燈帶＋上方投射燈）
+ for(const x of [120.5,126,131.5]){sbox(x,.15,-305.75,1.6,.3,1.45,'dark');sbox(x,.305,-305.75,1.64,.03,1.49,'coreGold',false);sbox(x,.06,-305.0,1.6,.04,.03,'coreLed',false);sbox(x,H-.2,-305.4,1.4,.04,.5,'labLamp',false)}
+ // 中央戰情台
+ sbox(cx,.45,-300.4,1.9,.9,.9,'coreSteel');sbox(cx,.905,-300.4,1.8,.01,.8,'coreLed',false);sbox(cx,.915,-300.4,1.66,.01,.66,'dark',false);
+ // 門內側警示線
+ sbox(cx,.07,bz1-1.2,2.6,.01,.12,'stripe',false);
+ ao(cx,bz0-.8,W+3,2.4);ao(cx,bz1+.8,W+3,2.4);ao(bx0-.8,cz,2.4,Dd+3);ao(bx1+.8,cz,2.4,Dd+3);
+ INDOOR.push({x0:bx0,x1:bx1,z0:bz0,z1:bz1,iy:H-.1,core:1,noLamp:1});
+ // 門：碰撞先放進 aabbs（導航格網會把門當牆），開門後移除
+ COREC.doorBB={x0:124.7,x1:127.3,z0:bz1-.3,z1:bz1+.3,y0:0,y1:3.2};aabbs.push(COREC.doorBB);
+ // 營地：探照燈塔、貨櫃掩體、拒馬
+ [[96,-334],[156,-334],[96,-266],[156,-266]].forEach(([x,z])=>{sbox(x,4.5,z,.22,9,.22,'pole');sbox(x,9,z,1.2,.35,.6,'coreSteel',false);sbox(x,8.8,z+(z>-300?-.32:.32),1,.12,.05,'lamp',false)});
+ contP(106,1.3,-270,1,0);contP(146,1.3,-334,1,2);contP(158,1.3,-306,0,3);contP(92,1.3,-310,0,1);contP(92,3.9,-310,0,2);
+ [[110,-292,0],[142,-292,0],[118,-318,1],[134,-318,1]].forEach(([x,z,r])=>jersey(x,z,r));
+ OUTT.push(['tower',90,-338],['tower',162,-338],['truck',142,-264,1]);
+ COREC.posts.forEach(([x,z])=>{const dx=x-cx,dz=z+300,ax=Math.abs(dx)>Math.abs(dz);OUTT.push(['sand',x+(ax?Math.sign(dx)*1.6:0),z+(ax?0:Math.sign(dz)*1.6),3.6,ax?1:0])});
+ loot(110,-302,'weapon','off',0,1.57);loot(143,-298,'med','off');loot(112,-336,'tool','off');loot(150,-268,'weapon','off');loot(100,-268,'tool','out')}
 // ---- 海岸與地圖邊界 ----
 sbox(100.4,.55,-114,.8,1.1,28,'trim');sbox(100.4,.55,114,.8,1.1,28,'trim');
 for(const s of [-1,1]){sbox(302,.55,s*128.4,404,1.1,.8,'trim');for(let x=104;x<500;x+=6)sbox(x,1.2,s*128.3,.12,1.2,.12,'pole',false);sbox(302,1.75,s*128.3,400,.08,.08,'pole',false)}
@@ -5736,6 +5798,11 @@ function mkCont(type,x,z,zone,y,rot,vk){y=y||0;rot=rot||0;const g=new THREE.Grou
 [[-30,72,'drawer'],[-25.5,68,'med'],[18,72.5,'pc'],[12,68,'tool'],[36,74.5,'drawer'],[-46,84,'safe'],[-12,90.5,'pc'],[-20,86,'drawer'],[22,90.5,'med'],[40,86,'tool'],[-82,13.5,'drawer'],[-78,10,'med']].forEach(p=>mkCont(p[2],p[0],p[1],'off',0,p[3]));
 [[70,26,'weapon'],[86,34,'weapon'],[78,36,'safe']].forEach(p=>mkCont(p[2],p[0],p[1],'up',0,p[3]));
 OUTC.forEach(p=>mkCont(p[2],p[0],p[1],p[3],p[4],p[5]));
+// 核心金庫的 3 個保險箱（固定容器，每局重置；AI 玩家不會去搜）
+CT.core={n:'核心保險箱',ic:'safebox',gw:5,gh:3,n0:4,n1:6,pool:['gold','gold','diamond','jade','statue','vase','core','phase','heart','sample','chip','tablet','gpu','docs','thermal','drone','moonr','spinst','dagger','bronze','bust','pwatch'].filter(k=>DEF[k]),sp:1.6,up:2};
+COREC.safes=[[120.5,'safe_heavy'],[126,'vault_a'],[131.5,'safe_kp']].map(([x,vk])=>{const c=mkCont('safe',x,-305.75,'up',.31,0,vk);c.type='core';c.name=CT.core.n;c.lock=1;c.vault=1;return c});
+DEF.kcard={n:'核心區門禁卡',t:'loot',r:4,w:1,h:1,min:9000,max:14000,ic:'kcard',price:11500,key:'kcard',desc:'打開核心金庫大門，用一次就會被讀卡機回收'};
+ICONS.kcard=['0 0 32 32','M3 8h26v17H3zM6 12h7v6H6zM8 13h3v1H8zM8 15h3v1H8zM15 12h11v2H15zM15 16h8v1H15zM15 19h10v1H15zM5 22h22v1H5z'];
 const fixedCrates=crates.length;
 flush();colFlush();loadProps();
 // 電線
@@ -6529,7 +6596,7 @@ function hitEnemy(e,d,part,pt,expl,am){if(e.dead)return;e.sus=1;let cls=part==='
   const g=gridNew(6,4),zw=ZW[MODE].body;const items=e.elite||e.stat?[mkLoot(Math.random()<.2?4:3),mkLoot(pickW(zw)),mkIt('med'),mkIt('ammo')]:Array.from({length:1+(Math.random()<.5?1:0)},()=>mkLoot(pickW(zw))).concat(Math.random()<.55?[mkIt('ammo')]:[],Math.random()<.35?[mkIt('band')]:[]);
   if(e.wpn==='dmr'&&Math.random()<.5)items.unshift(mkIt('dmr'));else if(e.elite&&Math.random()<.45)items.unshift(mkIt('ar'));else if(!e.elite&&Math.random()<.18)items.unshift(mkIt(Math.random()<.5?'smg':'p9'));
   if(e.elite&&Math.random()<.3)items.push(mkIt(Math.random()<.5?'a3':'h2'));if(Math.random()<.3){const L=['rd','holo','comp','vg','ag','emag','x2','sup','x3','brake','flash','hstop','qmag','lstock','hstock','sbar','laser','mrd','sgrip','lmag','wstock','flight','osup','tgrip','hbar'];items.push(mkIt(L[Math.floor(Math.random()*L.length)]))}if(Math.random()<.35){const L=['ifak','pain','energy','band','lighter','cig','phone','watch','usb','medal'];items.push(mkIt(L[Math.floor(Math.random()*L.length)]))}if(e.elite&&Math.random()<.35)items.push(mkIt(['morph','arep','surg','nvg','docs'][Math.floor(Math.random()*5)]));
-  aiDrops(e,items);items.forEach(it=>{if(it.dur)it.dur=Math.round(it.dur*rnd(.35,.8));autoPlace(g,it)});crates.push({kind:'body',e,x:e.g.position.x,z:e.g.position.z,y:e.y0,grid:g,searchQ:null,sT:0,zone:'body'});alertNear(14)}
+  aiDrops(e,items);items.forEach(it=>{if(it.dur)it.dur=Math.round(it.dur*rnd(.35,.8));autoPlace(g,it)});if(e.core)coreDrop(e,g);crates.push({kind:'body',e,x:e.g.position.x,z:e.g.position.z,y:e.y0,grid:g,searchQ:null,sT:0,zone:'body'});alertNear(14)}
  else{hitMark(part==='head'?'head':cls==='a'?'armor':'');if(part==='head'){sfx.head();if(typeof sfx.crack==='function')sfx.crack()}else if(cls!=='a')sfx.hit()}}
 function alertNear(r){EN.forEach(e=>{if(e.dead||e.st==='combat')return;const d=Math.hypot(e.g.position.x-P.pos.x,e.g.position.z-P.pos.z);if(d<r){e.lastSeen={x:P.pos.x+rnd(-3,3),z:P.pos.z+rnd(-3,3)};if(e.st==='patrol'||e.st==='alert'||e.st==='search'){e.st='alert';e.lookT=0;e.srch=null}}})}
 
@@ -7040,7 +7107,8 @@ function nearestCont(){let best=null,bd=2.4;for(const c of crates){if(Math.abs((
 function rollFrom(pool,zw){const r=pickW(zw),TK=k=>k==='ammo'||k==='gear';let c=pool.filter(k=>TK(k)?r<=4:DEF[k].r===r);if(!c.length){const P2=pool.filter(k=>!TK(k));let best=9;P2.forEach(k=>best=Math.min(best,Math.abs(DEF[k].r-r)));c=P2.filter(k=>Math.abs(DEF[k].r-r)===best)}const k=c[Math.floor(Math.random()*c.length)];return k==='ammo'?rndAmmo(r+1):k==='gear'?rndGear(r+1):mkIt(k)}
 function fillCrate(c){const t=CT[c.type];c.grid=gridNew(t.gw,t.gh);let zw=ZW[MODE][c.zone].slice();if(t.up)zw=zw.map((v,i)=>i<2?0:v+(i>2?6:0)+(t.up>1&&i>3?8:0));let n=Math.round(rnd(t.n0,t.n1)+(c.zone==='lab'||c.zone==='up'?.5:0));
  if(c.type==='safe'){zw=[0,40,30,20,10];const q=Math.random();n=q<.5?2:q<.8?3:4}
- if(c.type==='vault')zw=[0,0,35,40,17,8];// 高級保險箱：藍35 紫40 金17 紅8（每件）
+ if(c.type==='vault')zw=[0,0,35,40,17,8];
+ if(c.type==='core')zw=[0,0,18,40,28,14];// 核心保險箱：藍18 紫40 金28 紅14// 高級保險箱：藍35 紫40 金17 紅8（每件）
  for(let i=0;i<n;i++){const it=rollFrom(t.pool,zw);if(it.dur)it.dur=Math.round(it.dur*rnd(.4,.9));autoPlace(c.grid,it)}}
 function openCont(c){if(P.dead||busy())return;if(!c.grid){fillCrate(c);if(c.aiLooted&&c.grid)c.grid.items=[]}if(!c.open&&typeof metaEv==='function')metaEv('open',c);c.open=1;startAction('open',()=>{if(P.dead)return;P.cont=c;c.searchQ=c.grid.items.filter(i=>!i.rev).sort((a,b)=>a.y-b.y||a.x-b.x);c.sT=0;setInv(true)})}
 let selIt=null,selFrom=null,lastTap={id:0,t:0};
@@ -7157,13 +7225,13 @@ btn('fireR',fireDown);btn('fireL',fireDown);
 btn('adsB',e=>{adsId=e.pointerId;adsPress();grabLook(e)});
 btn('relB',()=>{if(!busy())reload()});btn('crB',()=>setCrouch(!P.crouch));btn('jpB',jump);btn('swB',switchW);btn('fmB',toggleMode);
 btn('lnL',()=>setLean(-1));btn('lnR',()=>setLean(1));btn('brB',e=>{brId=e.pointerId;P.holdB=true;grabLook(e)});
-btn('useB',()=>{const c=nearestCont();if(c)openCont(c)});btn('grenB',()=>{if(!busy())prepThrow()});btn('medB',()=>{if(!busy())quickHeal()});
+btn('useB',()=>{if(typeof coreDoorUse==='function'&&coreDoorUse())return;const c=nearestCont();if(c)openCont(c)});btn('grenB',()=>{if(!busy())prepThrow()});btn('medB',()=>{if(!busy())quickHeal()});
 $('bagBtn').addEventListener('click',()=>{if(!running||P.dead)return;setInv(!invOpen)});
 function jump(){if(P.ground&&!invOpen){P.vy=4.8;P.ground=false;if(P.crouch)setCrouch(false);SPR.pv.y-=.25}}
 const KB=()=>S.set.keys,kd=a=>!!keys[KB()[a]];let sprTog=false;
 function actsFor(k){const r=[];for(const a in KB())if(KB()[a]===k)r.push(a);return r}
 function actDown(a){if(a==='map'){setMap(!mapOpen);return}if(a==='bag'){setInv(!invOpen);return}if(invOpen||mapOpen||P.dead)return;
- if(a==='reload'){if(!busy())reload()}else if(a==='use'){const c=nearestCont();if(c)openCont(c)}else if(a==='crouch'){S.set.crMode==='hold'?setCrouch(true):setCrouch(!P.crouch)}else if(a==='jump')jump();
+ if(a==='reload'){if(!busy())reload()}else if(a==='use'){if(!(typeof coreDoorUse==='function'&&coreDoorUse())){const c=nearestCont();if(c)openCont(c)}}else if(a==='crouch'){S.set.crMode==='hold'?setCrouch(true):setCrouch(!P.crouch)}else if(a==='jump')jump();
  else if(a==='swap')switchW();else if(a==='ammo')amCycle();else if(a==='fire')fireStart();else if(a==='ads')adsPress();else if(a==='mode')toggleMode();else if(a==='gren'){if(!busy())prepThrow()}else if(a==='heal'){if(!busy())quickHeal()}
  else if(a==='stim'){if(!busy())useStim()}else if(a==='inspect'){if(!ACT)startAction('inspect')}else if(a==='leanL'){P.leanT=S.set.leanMode==='toggle'&&P.leanT===-1?0:-1}else if(a==='leanR'){P.leanT=S.set.leanMode==='toggle'&&P.leanT===1?0:1}
  else if(a==='sprint'&&S.set.sprMode==='toggle')sprTog=!sprTog;if(a==='hold'&&P.ads)P.holdB=true}
@@ -7352,7 +7420,7 @@ function startRaid(){SV.L.length=0;const e=S.eq;if(!e.main&&!e.side){htoast('請
  spawnEnemy(70,-10,{sniper:true,wpn:'rifle',y:5.2,face:-Math.PI/2});
  [[-40,28],[-28,22],[28,-24],[38,-36]].forEach((p,i)=>spawnEnemy(p[0],p[1],{zone:'off',elite:sec&&i===0,armored:sec}));
  spawnEnemy(24.4,-27,{sniper:true,elite:true,wpn:'dmr',y:4.5,face:-Math.PI/2});spawnEnemy(40,-21,{y:4.5,face:0,sniper:true,wpn:'rifle'});
- OUTE.forEach(([x,z,o],i)=>{const oo=Object.assign({zone:'out'},o);if(sec&&i%3===0)oo.armored=true;spawnEnemy(x,z,oo)});
+ OUTE.forEach(([x,z,o],i)=>{const oo=Object.assign({zone:'out'},o);if(sec&&i%3===0)oo.armored=true;spawnEnemy(x,z,oo)});if(typeof coreSpawn==='function')coreSpawn();
  spawnEnemy(-4,6,{zone:'lab',elite:true});spawnEnemy(5,-6,{zone:'lab',elite:true});spawnEnemy(8,0,{zone:'lab',armored:sec});if(sec){spawnEnemy(-8,-4,{zone:'lab',elite:true});spawnEnemy(30,40,{zone:'out',armored:true})}}rebuildTargets();
  P.bag=S.pack;P.guns=[e.main,e.side].filter(Boolean).map(gunInit);P.cur=0;
  {const dc=document.getElementById('dcause');if(dc)dc.style.display='none'}setMap(false);setWP(null);clearLootMarks();Object.assign(P,{y:0,vy:0,ground:true,yaw:Math.PI,pitch:0,pool:0,camKick:0,camKickV:0,fovKick:0,hp:100,cd:0,rel:0,sg:null,sw:0,kills:0,killer:null,hurt:0,exT:0,cont:null,dead:false,deadT:0,shots:0,swX:0,swY:0,heal:null,shake:0,eye:1.62,lastFire:9,dmgDealt:0,
@@ -7478,7 +7546,7 @@ function update(dt){
   else if(c.searchQ&&c.searchQ.length){const it=c.searchQ[0];c.sT+=dt*(typeof OPK==='function'?OPK('search')*(c.vault?OPK('vault'):1):1);const T=REVT[itR(it)];const el=document.querySelector('#inv .tile.cur');if(el)el.style.setProperty('--p',Math.min(100,c.sT/T*100)+'%');
    if(c.sT>=T){it.rev=true;it.pop=true;if(typeof metaEv==='function')metaEv('reveal',it);c.searchQ.shift();c.sT=0;sfx.reveal(itR(it));if(!c.searchQ.length&&c.strip)c.strip.material.color.set(0x555555);renderInv()}}}
  let inEx=null;for(const e of EX)if(e.open&&P.y<1&&Math.hypot(e.x-P.pos.x,e.z-P.pos.z)<4)inEx=e;
- if(typeof exTick==='function')exTick(dt,inEx);if(typeof worldTick==='function'){worldTick(dt);vaultDecoTick()}
+ if(typeof exTick==='function')exTick(dt,inEx);if(typeof worldTick==='function'){worldTick(dt);vaultDecoTick();if(typeof coreTick==='function')coreTick(dt)}
  if(inEx){P.exT+=dt;const hold=typeof exHold==='function'?exHold(inEx):EXHOLD+OPK('exAdd');if(P.exT>=hold){if(typeof exCanFinish!=='function'||exCanFinish(inEx)){endRaid(true);return}P.exT=hold}}else P.exT=0;
  // HUD
  P.hurt=Math.max(0,P.hurt-dt*2.2);$('vig').style.opacity=Math.max(P.hurt*.9,P.hp<35?.4+Math.sin(elapsed*5)*.1:0);
@@ -7486,8 +7554,8 @@ function update(dt){
  if(kbT>0){kbT-=dt;$('killbn').style.opacity=Math.min(1,kbT*2)}if(abT>0){abT-=dt;if(abT<=0)$('abrk').style.opacity=0}
  svTick(dt);dirEls.forEach(o=>{if(o.t>0){o.t-=dt;o.d.style.opacity=Math.min(1,o.t*1.6);if(o.src){const ang=angD(heading(),Math.atan2(o.src.x-P.pos.x,-(o.src.z-P.pos.z)));o.d.style.transform=`rotate(${ang}rad)`}}else if(o.d.style.opacity!=='0')o.d.style.opacity=0});
  const pr=$('prog'),healing=ACT&&ACTDEF[ACT.type].txt;const XP=typeof XPROG!=='undefined'?XPROG:null,exH=inEx&&typeof exHold==='function'?exHold(inEx):EXHOLD;if(healing||inEx||XP){pr.classList.remove('hidden');const f=healing?ACT.t/ACT.dur:inEx?P.exT/exH:XP.f;$('progC').style.strokeDashoffset=113.1*(1-Math.min(1,f));$('progT').textContent=healing?ACTDEF[ACT.type].txt+'…':inEx?(inEx.cost&&S.money<inEx.cost?'金額不足，無法撤離':`撤離中 ${Math.max(0,exH-P.exT).toFixed(1)} 秒`):XP.txt}else pr.classList.add('hidden');
- const showUse=!!nc&&!invOpen&&!busy();$('useB').classList.toggle('hidden',!showUse);if(showUse)$('useB').lastChild.textContent=nc.kind==='body'?'搜屍':'搜索';$('grenB').classList.toggle('hidden',!grenCount()&&false);
- const pm=$('prompt');if(showUse){pm.textContent=nc.kind==='body'?'F 搜索屍體':'F 搜索'+nc.name;pm.classList.remove('hidden')}else pm.classList.add('hidden');
+ const cdN=!nc&&typeof coreDoorNear==='function'?coreDoorNear():null;const showUse=(!!nc||!!cdN)&&!invOpen&&!busy();$('useB').classList.toggle('hidden',!showUse);if(showUse)$('useB').lastChild.textContent=cdN?'刷卡':nc.kind==='body'?'搜屍':'搜索';$('grenB').classList.toggle('hidden',!grenCount()&&false);
+ const pm=$('prompt');if(showUse){pm.textContent=cdN?cdN:nc.kind==='body'?'F 搜索屍體':'F 搜索'+nc.name;pm.classList.remove('hidden')}else pm.classList.add('hidden');
  const spx=hipSpread(w)*(hs>1.5?1.6:1)*(P.crouch?.8:1)*(P.ground?1:2.5)+Math.min(P.shots,10)*.0012,gap=6+spx*420+P.camKick*40;
  const cr=$('cross');cr.children[0].style.top=(-gap-8)+'px';cr.children[1].style.top=gap+'px';cr.children[2].style.left=(-gap-8)+'px';cr.children[3].style.left=gap+'px';cr.classList.toggle('sprint',P.sprint);cr.style.opacity=adsE>.4?0:1;
  $('sprintTag').style.opacity=P.sprint?1:0;
@@ -7751,7 +7819,7 @@ function vaultFree(x,z){const c=ci(x,z);if(c<0||blocked[c])return false;for(cons
 function clearVaults(){VAULTS.forEach(v=>{scene.remove(v.g);(v.deco||[]).forEach(m=>scene.remove(m));const i=walls.indexOf(v.body);if(i>=0)walls.splice(i,1);const j=aabbs.indexOf(v.bb);if(j>=0)aabbs.splice(j,1)});VAULTS.length=0}
 function spawnVaults(){clearVaults();const R=seedRng(window.RSEED?window.RSEED+'v':null),rr=(a,b)=>a+R()*(b-a);
  // 每局 3 個（核心區另計），只刷在稍微內圈（離中心 40～300 公尺）的建築，彼此至少隔 110 公尺
- const bs=INDOOR.filter(b=>{const r=Math.hypot((b.x0+b.x1)/2,(b.z0+b.z1)/2);return r>40&&r<300&&b.x1-b.x0>=5&&b.z1-b.z0>=5}).map(b=>[R(),b]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+ const bs=INDOOR.filter(b=>{const r=Math.hypot((b.x0+b.x1)/2,(b.z0+b.z1)/2);return !b.core&&r>40&&r<300&&b.x1-b.x0>=5&&b.z1-b.z0>=5}).map(b=>[R(),b]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
  for(const sep of [110,60,0])for(const b of bs){if(VAULTS.length>=3)break;const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2;if(VAULTS.some(v=>Math.hypot(v.x-cx,v.z-cz)<sep+1))continue;for(let t=0;t<60;t++){const x=rr(b.x0+1.3,b.x1-1.3),z=rr(b.z0+1.3,b.z1-1.3);if(!vaultFree(x,z))continue;
   const rot=[0,Math.PI/2,Math.PI,-Math.PI/2][Math.floor(R()*4)];const c=mkCont('safe',x,z,'up',.0001,rot,'vault_a');c.type='vault';c.name='高級保險箱';c.vault=1;c.seen=1;c.bb=aabbs[aabbs.length-1];
   if(typeof vaultDeco==='function')vaultDeco(c);VAULTS.push(c);break}}
@@ -8256,7 +8324,7 @@ function tank(x,z,r,h){wcyl(x,h/2+.4,z,r,h,'barrel',true);const top=new THREE.Sp
 function pipe(x0,z0,x1,z1,y){const L=Math.hypot(x1-x0,z1-z0),mx=(x0+x1)/2,mz=(z0+z1)/2,a=Math.atan2(x1-x0,z1-z0);const g=new THREE.CylinderGeometry(.35,.35,L,10);g.rotateX(Math.PI/2);g.rotateY(a);g.translate(mx,y,mz);(WB.rbarrel=WB.rbarrel||[]).push(g);
  for(let t=0;t<=L;t+=5){const px=x0+(x1-x0)*t/L,pz=z0+(z1-z0)*t/L;wbox(px,y/2,pz,.2,y,.2,'crane',false)}}
 // ---------- 室內燈 ----------
-function ceilLamps(){INDOOR.forEach(b=>{const h=b.two?3.3:3.05;for(let x=b.x0+4;x<b.x1-2;x+=6)for(let z=b.z0+4;z<b.z1-2;z+=6){wbox(x,h,z,1.2,.06,.3,'labLamp',false);GLOWS.push([x,h-.1,z])}})}
+function ceilLamps(){INDOOR.forEach(b=>{if(b.noLamp)return;const h=b.two?3.3:3.05;for(let x=b.x0+4;x<b.x1-2;x+=6)for(let z=b.z0+4;z<b.z1-2;z+=6){wbox(x,h,z,1.2,.06,.3,'labLamp',false);GLOWS.push([x,h-.1,z])}})}
 // ---------- 遠景城市與煙柱 ----------
 function skyline(){const L=[];for(let k=0;k<70;k++){const a=k/70*6.283+rnd(-.03,.03),r=rnd(800,900),w=rnd(10,26),d=rnd(10,22),h=rnd(14,58);const g=new THREE.BoxGeometry(w,h,d);g.rotateY(-a);g.translate(Math.cos(a)*r,h/2-2,Math.sin(a)*r);L.push(g);
   if(Math.random()<.3){const g2=new THREE.BoxGeometry(w*.5,h*.4,d*.5);g2.rotateY(-a);g2.translate(Math.cos(a)*r,h+h*.2-2,Math.sin(a)*r);L.push(g2)}}
@@ -8322,10 +8390,10 @@ function showRegion(r){let el=$('regBn');if(!el){el=document.createElement('div'
 // ---------- 室內照明（M3.1）----------
 // 1) 室內環境光遮蔽：所有場景材質在室內範圍（INDOOR）且屋頂以下時，天空環境光／反射降低 → 室內真的變暗、門口外面亮
 // 2) 2 盞固定數量的點光源（不投影）跟著玩家移到最近的天花板燈，燈下有真正的照明；數量固定不會讓 shader 一直重編
-const INR=[],INY=[];INDOOR.slice(0,12).forEach(b=>{INR.push(new THREE.Vector4(b.x0,b.z0,b.x1,b.z1));INY.push(b.two?6.6:b.house?3.2:3.4)});while(INR.length<12){INR.push(new THREE.Vector4(9e3,9e3,9e3,9e3));INY.push(0)}
+const INR=[],INY=[];INDOOR.slice(0,12).forEach(b=>{INR.push(new THREE.Vector4(b.x0,b.z0,b.x1,b.z1));INY.push(b.iy||(b.two?6.6:b.house?3.2:3.4))});while(INR.length<12){INR.push(new THREE.Vector4(9e3,9e3,9e3,9e3));INY.push(0)}
 const INU={inR:{value:INR},inY:{value:INY},inK:{value:1}};
 function indoorPick(){const px=P.pos.x,pz=P.pos.z,dd=b=>Math.max(0,Math.abs((b.x0+b.x1)/2-px)-(b.x1-b.x0)/2)+Math.max(0,Math.abs((b.z0+b.z1)/2-pz)-(b.z1-b.z0)/2);const L=INDOOR.slice().sort((a,b)=>dd(a)-dd(b));
- for(let i=0;i<12;i++){const b=L[i];if(b){INR[i].set(b.x0,b.z0,b.x1,b.z1);INY[i]=b.two?6.6:b.house?3.2:3.4}else{INR[i].set(9e3,9e3,9e3,9e3);INY[i]=0}}}
+ for(let i=0;i<12;i++){const b=L[i];if(b){INR[i].set(b.x0,b.z0,b.x1,b.z1);INY[i]=b.iy||(b.two?6.6:b.house?3.2:3.4)}else{INR[i].set(9e3,9e3,9e3,9e3);INY[i]=0}}}
 function addIndoor(m){if(!m||m.userData.ind||!(m.isMeshStandardMaterial||m.isMeshPhysicalMaterial))return;m.userData.ind=1;const prev=m.onBeforeCompile;const pk=m.customProgramCacheKey?m.customProgramCacheKey():'';m.customProgramCacheKey=()=>'ind|'+pk;
  m.onBeforeCompile=(sh,r)=>{if(prev)prev.call(m,sh,r);Object.assign(sh.uniforms,INU);
   sh.vertexShader='varying vec3 vIW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 _iw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n_iw=instanceMatrix*_iw;\n#endif\nvIW=(modelMatrix*_iw).xyz;}');
@@ -8355,6 +8423,69 @@ function vaultDeco(c){indoorAll(c.g);if(!VDECO.stripe)VDECO.stripe=new THREE.Mes
  const lamp=new THREE.Mesh(new THREE.ConeGeometry(.9,2.6,16,1,true),new THREE.MeshBasicMaterial({color:0xffcf5a,transparent:true,opacity:.07,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));lamp.position.set(c.x,1.6,c.z);scene.add(lamp);c.deco.push(lamp);const pr=new THREE.Mesh(new THREE.RingGeometry(.9,1.05,40),new THREE.MeshBasicMaterial({color:0xffcf5a,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false}));pr.rotation.x=-Math.PI/2;pr.position.set(c.x,.04,c.z);scene.add(pr);c.deco.push(pr);c.pulse=pr}
 function vaultDecoTick(){if(typeof VAULTS==='undefined')return;for(const v of VAULTS){if(!v.glow)continue;const empty=v.grid&&!v.grid.items.length;v.glow.material.opacity=empty?0:.4+.2*Math.sin(elapsed*3);if(v.kp)v.kp.material.color.setHex(empty?0x444444:v.open?0xffcf5a:0x7cff9a);if(v.pulse){const k=(elapsed*.6)%1;v.pulse.scale.setScalar(1+k*2.2);v.pulse.material.opacity=empty?0:(1-k)*.6}}}
 // ---------- 建立 ----------
+// ---------- 核心區（M7）：8 名傭兵守衛 → 最後倒下的傭兵身上有門禁卡 → 刷卡開金庫門 → 3 個保險箱 ----------
+ZONES.push(['核心區',COREC.x,COREC.z]);REGIONS.splice(REGIONS.length-1,0,{n:'核心區',e:'THE CORE',x0:82,x1:170,z0:-346,z1:-254});FOGT['核心區']=[0xb0aca0,1.05];
+const CORE={open:0,openT:0,mercs:[],dropped:0,seen:0,callT:0,beat:0,leaves:[],led:null,bea:null};
+(function(){const z=COREC.bz1,steel=new THREE.MeshStandardMaterial({map:TX.metal,normalMap:NM.metal,color:lin(0x55595e),roughness:.4,metalness:.85,envMapIntensity:1.1}),
+  rib=new THREE.MeshStandardMaterial({color:lin(0x2a2c2f),roughness:.5,metalness:.8});
+ for(const s of [-1,1]){const g=new THREE.Group();g.position.set(126+s*.65,0,z);
+  const m=new THREE.Mesh(G,steel);m.scale.set(1.3,3.2,.24);m.position.y=1.6;m.castShadow=m.receiveShadow=true;g.add(m);
+  for(let k=0;k<5;k++){const r=new THREE.Mesh(G,rib);r.scale.set(1.18,.08,.3);r.position.y=.35+k*.62;g.add(r)}
+  const st=new THREE.Mesh(G,MAT.stripe);st.scale.set(.07,3.2,.27);st.position.set(-s*.615,1.6,0);g.add(st);
+  scene.add(g);g.userData.s=s;CORE.leaves.push(g);m.userData.coreDoor=1;walls.push(m);g.userData.col=m}
+ // 讀卡機（門右側外牆）
+ const rd=new THREE.Mesh(G,rib);rd.scale.set(.26,.4,.08);rd.position.set(128.25,1.35,z+.36);scene.add(rd);
+ CORE.led=new THREE.Mesh(G,new THREE.MeshBasicMaterial({color:0xff3a2a}));CORE.led.scale.set(.16,.05,.02);CORE.led.position.set(128.25,1.48,z+.41);scene.add(CORE.led);
+ const pad=new THREE.Mesh(G,new THREE.MeshBasicMaterial({color:0x1a2a30}));pad.scale.set(.18,.16,.02);pad.position.set(128.25,1.3,z+.41);scene.add(pad);
+ // 門上警示燈
+ CORE.bea=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.2,12),new THREE.MeshBasicMaterial({color:0xff3a2a}));CORE.bea.position.set(126,3.95,z+.5);scene.add(CORE.bea);
+ // 燈箱招牌（門外）＋ 牆上標誌（室內）：畫在 canvas 上
+ const sign=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};
+ const t1=sign(1024,256,(x,w,h)=>{x.fillStyle='#16181a';x.fillRect(0,0,w,h);x.strokeStyle='#8a7444';x.lineWidth=6;x.strokeRect(10,10,w-20,h-20);
+   for(let i=-h;i<w;i+=40){x.fillStyle='rgba(255,255,255,.025)';x.fillRect(i,0,14,h)}
+   x.fillStyle='#ffb35a';x.font='bold 112px "Saira Stencil One","Share Tech Mono",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('核心金庫',w/2-150,h/2-10);
+   x.font='bold 64px "Share Tech Mono",monospace';x.fillStyle='#d8c59a';x.fillText('CORE',w/2+300,h/2-34);x.font='28px "Share Tech Mono",monospace';x.fillText('AUTHORIZED ONLY',w/2+300,h/2+28);
+   x.fillStyle='#c22a20';x.fillRect(30,h-46,w-60,10)});
+ const s1=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.85),new THREE.MeshBasicMaterial({map:t1,color:0xbbbbbb}));s1.position.set(126,4.05,z+.64);scene.add(s1);
+ const t2=sign(512,512,(x,w,h)=>{x.clearRect(0,0,w,h);x.translate(w/2,h/2-30);x.strokeStyle='#c9a14a';x.lineWidth=14;x.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6;x.lineTo(Math.cos(a)*170,Math.sin(a)*170)}x.closePath();x.stroke();
+   x.lineWidth=5;x.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6;x.lineTo(Math.cos(a)*140,Math.sin(a)*140)}x.closePath();x.stroke();
+   x.fillStyle='#c9a14a';x.beginPath();x.arc(0,0,46,0,6.283);x.fill();x.fillStyle='#16181a';x.beginPath();x.arc(0,0,24,0,6.283);x.fill();
+   for(let i=0;i<3;i++){const a=i*2.094-1.571;x.save();x.rotate(a);x.fillStyle='#c9a14a';x.fillRect(56,-9,70,18);x.restore()}
+   x.font='bold 64px "Share Tech Mono",monospace';x.textAlign='center';x.fillStyle='#c9a14a';x.fillText('C O R E',0,250)});
+ const s2=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.MeshBasicMaterial({map:t2,transparent:true,depthWrite:false,color:0xd0c0a0}));s2.position.set(126,2.75,COREC.bz0+.37);scene.add(s2);
+ for(const x of [121.5,126,130.5])for(const zz of [-304,-299])GLOWS.push([x,COREC.H-.2,zz]);
+ // 室內燈：只在玩家靠近時開（固定 1 盞，不投影）
+ CORE.light=new THREE.PointLight(lin(0xffe0b0),0,20,1.6);CORE.light.position.set(126,4.3,-303.5);scene.add(CORE.light)})();
+function coreHasCard(){for(const g of [P.bag,P.safe])if(g&&g.items)for(const it of g.items)if(it.k==='kcard')return {g,it};return null}
+function coreNearDoor(){return !CORE.open&&!P.dead&&P.y<1&&Math.abs(P.pos.x-126)<2.3&&P.pos.z>COREC.bz1&&P.pos.z<COREC.bz1+2.8}
+function coreDoorNear(){if(!coreNearDoor())return null;return coreHasCard()?'F 刷門禁卡開啟核心金庫':'核心金庫：需要門禁卡'}
+function coreDoorUse(){if(!coreNearDoor()||busy())return false;const h=coreHasCard();
+ if(!h){toast('需要「核心區門禁卡」：最後倒下的傭兵身上有卡');try{sfx.empty()}catch(_){}return true}
+ h.g.items.splice(h.g.items.indexOf(h.it),1);CORE.open=1;CORE.openT=0;CORE.led.material.color.setHex(0x41ff7a);CORE.bea.material.color.setHex(0x41ff7a);toast('門禁卡驗證通過，金庫門開啟');
+ try{sfx.click(2400);setTimeout(()=>sfx.click(3000),120);if(AC){const o=outNode(.55),t=AC.currentTime;nz(o,t+.2,'lowpass',180,1,2.2,1);osc(o,t+.2,'sawtooth',55,42,2.2,.25)}}catch(_){}
+ if(typeof renderInv==='function'&&invOpen)renderInv();return true}
+function coreReset(){CORE.open=0;CORE.openT=0;CORE.leaves.forEach(g=>{g.position.x=126+g.userData.s*.65;if(!walls.includes(g.userData.col))walls.push(g.userData.col)});
+ if(!aabbs.includes(COREC.doorBB))aabbs.push(COREC.doorBB);CORE.led.material.color.setHex(0xff3a2a);CORE.bea.material.color.setHex(0xff3a2a)}
+function coreSpawn(){coreReset();CORE.mercs.length=0;CORE.dropped=0;CORE.seen=0;CORE.callT=0;
+ COREC.posts.forEach(([x,z])=>{const f=Math.atan2(x-COREC.x,z-COREC.z);spawnEnemy(x,z,{zone:'off',elite:true,face:f});const e=EN[EN.length-1];if(!e)return;
+  e.core=1;e.name='核心傭兵';e.hp=e.hp0=260;CORE.mercs.push(e)})}
+// 傭兵倒下：最後一名的屍體裡放門禁卡（玩家擊殺與 AI 玩家擊殺兩條路都會呼叫）
+function coreDrop(e,g){if(!e||!e.core)return;const left=CORE.mercs.filter(m=>!m.dead).length;const near=Math.hypot(P.pos.x-COREC.x,P.pos.z-COREC.z)<160;
+ if(left>0){if(near)toast(`核心傭兵剩 ${left} 名`);return}
+ if(CORE.dropped)return;CORE.dropped=1;const it=mkIt('kcard');if(!autoPlace(g,it)){g.h+=2;autoPlace(g,it)}e.kc=1;
+ if(near){toast('最後一名傭兵倒下：門禁卡在他的屍體上');setWP({x:e.g.position.x,z:e.g.position.z,name:'門禁卡'})}}
+function coreTick(dt){if(!CORE.leaves.length)return;
+ if(CORE.open===1){CORE.openT+=dt;const k=Math.min(1,CORE.openT/2.4),e=k*k*(3-2*k);CORE.leaves.forEach(g=>g.position.x=126+g.userData.s*(.65+e*1.3));
+  if(k>.45&&aabbs.includes(COREC.doorBB)){aabbs.splice(aabbs.indexOf(COREC.doorBB),1);CORE.leaves.forEach(g=>{const i=walls.indexOf(g.userData.col);if(i>=0)walls.splice(i,1)});rebuildTargets()}
+  if(k>=1)CORE.open=2}
+ CORE.beat+=dt;if(!CORE.open)CORE.bea.material.color.setHex(Math.sin(CORE.beat*5)>0?0xff3a2a:0x3a0a08);
+ const d=Math.hypot(P.pos.x-COREC.x,P.pos.z-COREC.z);
+ CORE.light.intensity=d<30?(CORE.open?2.6:1.2):0;
+ if(!CORE.seen&&d<62&&running){CORE.seen=1;const n=CORE.mercs.filter(m=>!m.dead).length;toast(n?`進入核心區：${n} 名傭兵守衛金庫，最後倒下的傭兵身上有門禁卡`:'進入核心區')}
+ // 協同防守：有一名傭兵交戰，最近的 3 名同伴過來支援
+ CORE.callT-=dt;if(CORE.callT<=0){CORE.callT=1.5;const fight=CORE.mercs.find(m=>!m.dead&&(m.st==='combat'||m.st==='chase')&&m.lastSeen);
+  if(fight){CORE.mercs.filter(m=>!m.dead&&m!==fight&&(m.st==='patrol'||m.st==='search')).map(m=>[m,Math.hypot(m.g.position.x-fight.g.position.x,m.g.position.z-fight.g.position.z)]).sort((a,b)=>a[1]-b[1]).slice(0,3).forEach(([m])=>{
+   m.st='alert';m.lookT=0;m.srch=null;m.sus=Math.max(m.sus||0,.8);m.lastSeen={x:fight.lastSeen.x+rnd(-4,4),z:fight.lastSeen.z+rnd(-4,4)}})}}}
 (function build(){
  // 軍事營區
  [[14,-97],[52,-66],[60,-98]].forEach(([x,z])=>{const p=fc(x,z,3);watchtower(p.x,p.z)});
@@ -8899,7 +9030,7 @@ async function botTick(){const R=RAID;if(!R||R.botBusy||R.dead)return;R.botBusy=
 // ---------- 遠端角色（真人與其他裝置模擬的 AI）----------
 function avatarDie(e,byMe){if(e.dead||e.gone)return;e.dead=true;e.deadT=0;try{startDeath(e)}catch(_){}rebuildTargets();
  const g=gridNew(6,4),zw=ZW[MODE].body,items=[];const n=2+(Math.random()<.5?1:0);for(let i=0;i<n;i++)items.push(mkLoot(pickW(zw)));if(Math.random()<.6)items.push(mkIt('ammo'));if(Math.random()<.3)items.push(mkIt(pick(['smg','ar','p9'])));if(Math.random()<.35)items.push(mkIt(pick(['ifak','pain','energy','band','phone','watch','usb'])));aiDrops(e,items);
- items.forEach(it=>{if(it.dur)it.dur=Math.round(it.dur*rnd(.4,.9));autoPlace(g,it)});crates.push({kind:'body',e,x:e.g.position.x,z:e.g.position.z,y:e.y0,grid:g,searchQ:null,sT:0,zone:'body'});
+ items.forEach(it=>{if(it.dur)it.dur=Math.round(it.dur*rnd(.4,.9));autoPlace(g,it)});if(e.core)coreDrop(e,g);crates.push({kind:'body',e,x:e.g.position.x,z:e.g.position.z,y:e.y0,grid:g,searchQ:null,sT:0,zone:'body'});
  if(e.tag){e.g.remove(e.tag)}
  const R=RAID;if(R&&R.lastHit[e.pid]&&performance.now()-R.lastHit[e.pid]<4500&&e.team!==R.team){P.kills++;if(window.statPK)statPK();hitMark('kill');sfx.kill();killBanner(e,!!R.lastHead)}}
 function avatarGone(e){if(e.dead||e.gone)return;e.gone=true;e.g.visible=false;rebuildTargets()}
@@ -8954,7 +9085,7 @@ function sqAlive(s){let n=0;for(const o of s.mem)if(!o.dead&&!o.gone)n++;return 
 // 地圖上的搜刮地點：每個區域附近的固定物資箱數量與價值
 const CV={safe:4,weapon:2.5,pc:2,med:1.5,drawer:1.2,tool:1};
 function pois(){const R=RAID;if(R.pois)return R.pois;const L=[];const fc=FC();
- ZONES.forEach(z=>{let n=0,v=0;const cs=[];for(const c of fc){if(Math.hypot(c.x-z[1],c.z-z[2])<55){n++;v+=CV[c.type]||1;cs.push(c)}}if(n)L.push({n:z[0],x:z[1],z:z[2],c:n,v,cs})});
+ ZONES.forEach(z=>{let n=0,v=0;const cs=[];for(const c of fc){if(c.lock)continue;if(Math.hypot(c.x-z[1],c.z-z[2])<55){n++;v+=CV[c.type]||1;cs.push(c)}}if(n)L.push({n:z[0],x:z[1],z:z[2],c:n,v,cs})});
  return R.pois=L}
 const poiLeft=q=>{let n=0;for(const c of q.cs)if(!c.looted)n+=CV[c.type]||1;return n};
 function nextPoi(s,p){const R=RAID,L=pois();let best=null,bs=-1e9;const tLeft=s.tx-elapsed;
@@ -8977,13 +9108,13 @@ function hear(b0,x,z,team,force){const e=b0,b=e.bot;if(!b||e.dead||e.gone)return
 // 一人發現敵人，同隊附近的 AI 會朝那個方向支援
 function callout(e,t){const R=RAID;if(!R)return;R.bots.forEach(o=>{if(o===e||o.dead||o.gone||o.team!==e.team||o.bot.tgt||o.bot.mode==='extract')return;if(Math.hypot(o.g.position.x-e.g.position.x,o.g.position.z-e.g.position.z)<70){o.bot.invest={x:t.pos.x+rnd(-5,5),z:t.pos.z+rnd(-5,5),exp:performance.now()+12000};o.bot.mode='invest';o.bot.act=null;o.bot.heal=0}})}
 function aiLootApply(c){if(!c||c.aiLooted)return;c.aiLooted=1;c.looted=1;try{if(c.grid)c.grid.items=[];c.open=true;c.seen=true}catch(_){}}
-function aiLoot(e,c){const R=RAID;if(c.kind==='body'){c.looted=1;c.aiLooted=1;if(c.grid&&c.grid.items){const it=c.grid.items;it.splice(0,Math.ceil(it.length*.6))}}else aiLootApply(c);
+function aiLoot(e,c){const R=RAID;if(c.kind==='body'){c.looted=1;c.aiLooted=1;if(c.grid&&c.grid.items){const it=c.grid.items,kc=it.filter(x=>x.k==='kcard');it.splice(0,Math.ceil(it.length*.6));kc.forEach(x=>{if(!it.includes(x))it.push(x)})}}else aiLootApply(c);
  const i=crates.indexOf(c);if(i>=0&&i<fixedCrates){e.lootL=(e.lootL||[]).concat(i).slice(-4);e.lootN=(e.lootN||0)+1}
  const s=squad(e);if(s)s.n+=c.kind==='body'?1.5:(CV[c.type]||1)*.8;e.bot.crates++}
 // 找一個要搜的箱子：小隊目前地點範圍內、沒人搜過、沒被隊友認領的；附近的屍體優先
 function claimCrate(e,cx,cz,lim){const b=e.bot,p=e.g.position;let best=null,bd=1e9;
  for(let i=fixedCrates;i<crates.length;i++){const c=crates[i];if(c.kind!=='body'||c.looted||c.e===e||(c.bot&&c.bot!==e&&!c.bot.dead))continue;const d=Math.hypot(c.x-p.x,c.z-p.z);if(d<28&&d<bd){bd=d;best=c}}
- if(!best){const L=FC();for(const c of L){if(c.looted||(c.bot&&c.bot!==e&&!c.bot.dead&&!c.bot.gone))continue;if((c.y||0)>1.2&&Math.random()<.5)continue;if(Math.hypot(c.x-cx,c.z-cz)>lim)continue;const d=Math.hypot(c.x-p.x,c.z-p.z)*rnd(.8,1.25);if(d<bd){bd=d;best=c}}}
+ if(!best){const L=FC();for(const c of L){if(c.lock||c.looted||(c.bot&&c.bot!==e&&!c.bot.dead&&!c.bot.gone))continue;if((c.y||0)>1.2&&Math.random()<.5)continue;if(Math.hypot(c.x-cx,c.z-cz)>lim)continue;const d=Math.hypot(c.x-p.x,c.z-p.z)*rnd(.8,1.25);if(d<bd){bd=d;best=c}}}
  if(!best)return false;best.bot=e;const a=Math.random()*6.283;b.dest={x:best.x+Math.cos(a)*.9,z:best.z+Math.sin(a)*.9,c:best};b.destT=0;return true}
 // 移動：長距離時少算幾次路徑；細路徑找不到時改走粗路線（避免每幀重算 A* 造成卡頓）；卡住會自己繞一下
 function stepTo(e,x,z,spd,dt){const p=e.g.position,dx=x-p.x,dz=z-p.z,dd=Math.hypot(dx,dz)||1,st=Math.min(dd,spd*dt);p.x+=dx/dd*st;p.z+=dz/dd*st;collide(p,.35);e.moving=spd;e.face=Math.atan2(dx,dz)}
@@ -9152,7 +9283,7 @@ function npcHit(n,d,head,src){if(n.dead)return;if(head&&n.elite)d*=.8;d=aiArmor(
  if(src&&!src.dead&&(!n.foe||n.foe.dead||n.foe.gone)){n.foe=src;n.foeT=10;n.fLast={x:src.g.position.x,z:src.g.position.z};n.react=Math.min(n.react||1,.5)}
  if(n.hp<=0){n.hp=0;n.dead=true;n.deadT=0;n.foe=null;try{startDeath(n)}catch(_){}rebuildTargets();
   const g=gridNew(6,4),zw=ZW[MODE].body,items=Array.from({length:1+(Math.random()<.5?1:0)},()=>mkLoot(pickW(zw)));if(Math.random()<.5)items.push(mkIt('ammo'));if(Math.random()<.3)items.push(mkIt('band'));aiDrops(n,items);
-  items.forEach(it=>{if(it.dur)it.dur=Math.round(it.dur*rnd(.35,.8));autoPlace(g,it)});crates.push({kind:'body',e:n,x:n.g.position.x,z:n.g.position.z,y:n.y0,grid:g,searchQ:null,sT:0,zone:'body'})}}
+  items.forEach(it=>{if(it.dur)it.dur=Math.round(it.dur*rnd(.35,.8));autoPlace(g,it)});if(n.core)coreDrop(n,g);crates.push({kind:'body',e:n,x:n.g.position.x,z:n.g.position.z,y:n.y0,grid:g,searchQ:null,sT:0,zone:'body'})}}
 function npcShootBot(e,f,dist){const gp=e.g.position;e.flash=.05;e.ping=1.2;let o;try{e.g.updateMatrixWorld(true);e.muz.getWorldPosition(V1);o=V1.clone()}catch(_){o=new THREE.Vector3(gp.x,(e.y0||0)+1.5,gp.z)}
  const pd=Math.hypot(gp.x-P.pos.x,gp.z-P.pos.z);if(pd<220){const rel=angD(heading(),Math.atan2(gp.x-P.pos.x,-(gp.z-P.pos.z)));gunSnd(e.W.snd,clamp(1.05-pd/90,.06,1),Math.sin(rel),clamp(pd/90,0,1),false,rel);svMark('g',gp.x,e.y0||0,gp.z,pd,e)}
  const ch=clamp(e.W.acc*(.3+.7*e.aim)*clamp(1-dist/(e.W.rng*1.25),.05,1)*((f.moving||0)>2?.72:1)*(f.bot.cr?.8:1)*(e.sk||1),.03,.8),hit=Math.random()<ch;
