@@ -8589,15 +8589,28 @@ window.showProfileModal=function(name,t,wl){const o=document.createElement('div'
 function render(){const pg=$('pProfile');if(!pg||pg.classList.contains('hidden'))return;const N=window.NET,nm=N&&N.auth?N.auth.name:'玩家';
  pg.innerHTML=`<div class="pfw"><section class="panel">${html(nm,ST(),N&&N.stats)}</section><section class="panel" style="max-width:300px"><h3 style="margin:0 0 6px">兌換碼</h3><input id="rdIn" placeholder="輸入代碼" autocapitalize="off" autocomplete="off"><button class="pbtn" id="rdGo">兌換</button><div class="pmsg" id="rdMsg"></div><small style="color:#9a9a8c">每個代碼每個帳號只能兌換一次。</small></section></div>`;
  $('rdGo').onclick=redeem}
-const CODES={gray:200000};
+const CODES={gray:{money:200000},grayblock:{money:600000,myth:3,stat:{raids:10,ext:7,kd:2}}};
+const MYTH=['crown','fegg','gmaya','buddha','opaint'];
+// 兌換獎勵：金錢、隨機神話收藏品（不重複）、戰績提升到指定數值（只升不降）
+function grant(R){const out=[];const r=typeof R==='number'?{money:R}:R;
+ if(r.money){S.money+=r.money;out.push('¥'+fmtn(r.money))}
+ if(r.myth){const pool=MYTH.filter(k=>typeof DEF!=='undefined'&&DEF[k]),got=[];
+  for(let i=0;i<r.myth&&pool.length;i++){const k=pool.splice(Math.floor(Math.random()*pool.length),1)[0];const it=mkIt(k);got.push(it)}
+  try{stashOverflow(got)}catch(e){console.warn('redeem items',e)}out.push(got.map(it=>DEF[it.k].n||it.k).join('、'))}
+ if(r.stat){const t=ST(),q=r.stat;t.raids=Math.max(t.raids,q.raids);t.ext=Math.max(t.ext,q.ext);t.deaths=Math.max(t.deaths,t.raids-t.ext);
+  t.pk=Math.max(t.pk,Math.ceil(q.kd*t.deaths));t.kills=Math.max(t.kills,t.pk);
+  S.raids=Math.max(S.raids||0,t.raids);S.ext=Math.max(S.ext||0,t.ext);S.kills=Math.max(S.kills||0,t.kills);
+  if(S.st){S.st.ext=Math.max(S.st.ext||0,t.ext);S.st.kills=Math.max(S.st.kills||0,t.kills)}
+  out.push('戰績提升（出擊 '+t.raids+'・撤離 '+t.ext+'・K/D '+(t.pk/Math.max(1,t.deaths)).toFixed(2)+'）')}
+ return out}
 async function redeem(){const c=($('rdIn').value||'').trim().toLowerCase(),m=$('rdMsg');if(!c)return;
  if(!(c in CODES)){m.textContent='無效的代碼';return}
  const N=window.NET;if(!N||!N.auth){m.textContent='請先登入';return}
  m.textContent='確認中…';
  try{S.codes=S.codes||{};let used=!!S.codes[c];if(!used){const r=await N.db.get('users/'+N.auth.uid+'/rd/'+c);used=!!r}
   if(used){m.textContent='這個代碼你已經兌換過了';S.codes[c]=1;save();return}
-  await N.db.put('users/'+N.auth.uid+'/rd/'+c,true);S.codes[c]=1;S.money+=CODES[c];save();try{refreshHub(true)}catch(e){}
-  m.textContent='兌換成功！獲得 ¥'+fmtn(CODES[c]);try{sfx.ui&&sfx.ui()}catch(e){}$('rdIn').value=''}
+  await N.db.put('users/'+N.auth.uid+'/rd/'+c,true);S.codes[c]=1;const got=grant(CODES[c]);save();try{window.cloudSaveHook&&cloudSaveHook()}catch(e){}try{refreshHub(true)}catch(e){}render();
+  try{$('rdMsg').textContent='兌換成功！獲得 '+got.join('，')}catch(e){}try{sfx.ui&&sfx.ui()}catch(e){}$('rdIn').value=''}
  catch(e){m.textContent='兌換失敗，請確認網路後再試'}}
 function initTab(){const tabs=document.querySelector('#hub .tabs');if(!tabs||$('pProfile'))return;
  const b=document.createElement('button');b.className='tab';b.id='tabProfile';b.textContent='資料';tabs.appendChild(b);
@@ -8605,7 +8618,7 @@ function initTab(){const tabs=document.querySelector('#hub .tabs');if(!tabs||$('
  b.addEventListener('click',()=>{document.querySelectorAll('#hub .tab').forEach(t=>t.classList.toggle('on',t===b));document.querySelectorAll('#hub .page').forEach(p=>p.classList.toggle('hidden',p!==pg));render()});
  document.querySelectorAll('#hub .tab').forEach(t=>{if(t!==b)t.addEventListener('click',()=>pg.classList.add('hidden'))})}
 window.addEventListener('load',()=>setTimeout(initTab,0));if(document.readyState==='complete')setTimeout(initTab,0);
-window.STATS={ST,html,render,redeem,CODES};
+window.STATS={ST,html,render,redeem,CODES,grant};
 })();
 </script>
 <script>// ================= 聯機（M4.0）：Firebase 帳號／雲端存檔／好友／大廳／單挑 =================
