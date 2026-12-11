@@ -7561,7 +7561,7 @@ const TOUR=[
  {sel:'#packGrid',page:'pDeploy',t:'背包',b:'背包裡的東西會一起帶進場，例如繃帶、醫療包、手雷。場內搜到的物資也放這裡，撤離成功才會存進倉庫。背包越大，能帶回的東西越多。'},
  {sel:'#safeGrid',page:'pDeploy',t:'安全箱',b:'安全箱的物品<b>就算倒下也不會遺失</b>，只有 2 格。場內搜到小而值錢的東西（金條、晶片），優先放進安全箱。'},
  {sel:'#modes',page:'pDeploy',t:'段位',b:'每局依表現加減<b>段位分</b>：撤離成功、擊倒越多加越多，陣亡會扣分。<br>段位越高，配到的 AI 玩家和敵兵越強（命中、反應都更好）。'},
- {sel:'#go',page:'pDeploy',t:'開始行動',b:'準備好就按這裡進場。一局 15 分鐘，時間到還沒撤離算「失蹤」，一樣會遺失裝備。<br>每局地圖上有 2 個金色的<b>高級物資點</b>（高級保險箱），刷在建築物裡；打開全圖點金色標記就能導航過去。'},
+ {sel:'#go',page:'pDeploy',t:'開始行動',b:'準備好就按這裡進場。一局 15 分鐘，時間到還沒撤離算「失蹤」，一樣會遺失裝備。<br>每局地圖上有 3 個金色的<b>高級物資點</b>（高級保險箱），刷在建築物裡；打開全圖點金色標記就能導航過去。'},
  {sel:'#stashGrid',page:'pStash',t:'倉庫',b:'點物品可以看詳情、裝備、改槍、放入背包或安全箱，也可以直接出售換資金。'},
  {sel:'#mrows',page:'pMarket',t:'交易行',b:'裝備壞了、子彈藥品不夠，都在這裡補。建議每局都帶一點治療品。'},
  {sel:'.tab[data-p="pMeta"]',t:'戰備',b:'<b>每日任務</b>：每天 3 個，完成領資金。<br><b>成就</b>：長期目標，達成也有獎勵。<br><b>圖鑑</b>：戰場上搜到的物品都會記錄下來。<br><b>幹員</b>：5 位幹員各有一點輔助加成（治療、偵察、衝刺換彈、搜索、撤離），出擊前選好。'},
@@ -7629,7 +7629,7 @@ const STEPS=[
   init:s=>{s.n=P.bag.items.length+P.safe.items.length},tick:s=>P.bag.items.length+P.safe.items.length>s.n},
  {t:'背包與全圖',b:()=>'關掉背包後，'+tutT('點<b>左上角小地圖</b>','按 <b>'+tutK('map')+'</b>')+'打開全圖。<br>全圖上可以看到撤離點（綠色），<b>點地圖任何位置可以放黃色標記</b>導航；隨時可以'+tutT('按背包鈕','按 '+tutK('bag'))+'整理背包。',
   hi:['mini'],tick:s=>{if(mapOpen)s.seen=1;return s.seen&&!mapOpen&&!invOpen}},
- {t:'撤離',b:()=>'附近出現了<b>綠色光柱</b>（已幫你標記）。走進光柱範圍<b>停留 5 秒</b>就能撤離。<br>正式對局每局隨機開 4～5 個撤離點：有的要等時間、有的要付費、有的要先去開電閘，還能到停機坪呼叫直升機（要守住降落區）。撤離時常有敵人趕來，被打斷就要重來。',
+ {t:'撤離',b:()=>'附近出現了<b>綠色光柱</b>（已幫你標記）。走進光柱範圍<b>停留 5 秒</b>就能撤離。<br>正式對局每局只開 2 個撤離點：一個可以直接撤離，另一個要先去<b>拉電閘</b>才會開放。撤離時常有敵人趕來，被打斷就要重來。',
   init:s=>{const p=tSpot(18,30,0,6.28)||tSpot(10,40,0,6.28)||{x:P.pos.x+6,z:P.pos.z+6};tExtract(p.x,p.z);setWP({x:p.x,z:p.z,name:'訓練撤離點'})},tick:()=>false}
 ];
 
@@ -7741,15 +7741,19 @@ function metaEv(ev,a){if(typeof TUT!=='undefined'&&TUT)return;
   a.items.forEach(it=>{if(DEF[it.k])S.codex[it.k]=2})}}
  if(ev!=='reveal')checkAch(ev!=='end');updMetaBadge()}
 
-// ---------- 高級物資點：每局 2 個，刷在建築物內，地圖上顯示 ----------
+// ---------- 高級物資點：每局 3 個（核心區另計），刷在建築物內，地圖上顯示 ----------
 CT.vault={n:'高級保險箱',ic:'safebox',gw:4,gh:3,n0:3,n1:5,pool:['gold','gold','diamond','jade','statue','vase','medal','core','phase','sample','chip','tablet','gpu','cpu','heart','docs','surg'].filter(k=>DEF[k]),sp:1.5,up:2};
+// 同一房間所有裝置用同一個亂數種子（房間 id），撤離點、高級物資點位置大家看到的一樣
+function seedRng(str){let h=1779033703^String(str||Math.random()).length;for(const ch of String(str||Math.random()))h=Math.imul(h^ch.charCodeAt(0),3432918353),h=h<<13|h>>>19;return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
 const VAULTS=[];const vMat=new THREE.MeshStandardMaterial({color:0x2c2f33,roughness:.35,metalness:.8}),vTrim=new THREE.MeshStandardMaterial({color:0xc9a14a,roughness:.3,metalness:.9,emissive:0x2a1f05});
 function vaultFree(x,z){const c=ci(x,z);if(c<0||blocked[c])return false;for(const [dx,dz] of [[.9,0],[-.9,0],[0,.9],[0,-.9]]){const k=ci(x+dx,z+dz);if(k<0||blocked[k])return false}
  if(aabbs.some(b=>x>b.x0-.8&&x<b.x1+.8&&z>b.z0-.8&&z<b.z1+.8&&(b.y0||0)<1.5))return false;return !crates.some(c=>Math.hypot(c.x-x,c.z-z)<2)}
 function clearVaults(){VAULTS.forEach(v=>{scene.remove(v.g);(v.deco||[]).forEach(m=>scene.remove(m));const i=walls.indexOf(v.body);if(i>=0)walls.splice(i,1);const j=aabbs.indexOf(v.bb);if(j>=0)aabbs.splice(j,1)});VAULTS.length=0}
-function spawnVaults(){clearVaults();const bs=INDOOR.slice().sort(()=>Math.random()-.5);
- for(const b of bs){if(VAULTS.length>=4)break;if(b.x1-b.x0<5||b.z1-b.z0<5)continue;for(let t=0;t<60;t++){const x=rnd(b.x0+1.3,b.x1-1.3),z=rnd(b.z0+1.3,b.z1-1.3);if(!vaultFree(x,z))continue;
-  const rot=[0,Math.PI/2,Math.PI,-Math.PI/2][Math.floor(Math.random()*4)];const c=mkCont('safe',x,z,'up',.0001,rot,'vault_a');c.type='vault';c.name='高級保險箱';c.vault=1;c.seen=1;c.bb=aabbs[aabbs.length-1];
+function spawnVaults(){clearVaults();const R=seedRng(window.RSEED?window.RSEED+'v':null),rr=(a,b)=>a+R()*(b-a);
+ // 每局 3 個（核心區另計），只刷在稍微內圈（離中心 40～300 公尺）的建築，彼此至少隔 110 公尺
+ const bs=INDOOR.filter(b=>{const r=Math.hypot((b.x0+b.x1)/2,(b.z0+b.z1)/2);return r>40&&r<300&&b.x1-b.x0>=5&&b.z1-b.z0>=5}).map(b=>[R(),b]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+ for(const sep of [110,60,0])for(const b of bs){if(VAULTS.length>=3)break;const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2;if(VAULTS.some(v=>Math.hypot(v.x-cx,v.z-cz)<sep+1))continue;for(let t=0;t<60;t++){const x=rr(b.x0+1.3,b.x1-1.3),z=rr(b.z0+1.3,b.z1-1.3);if(!vaultFree(x,z))continue;
+  const rot=[0,Math.PI/2,Math.PI,-Math.PI/2][Math.floor(R()*4)];const c=mkCont('safe',x,z,'up',.0001,rot,'vault_a');c.type='vault';c.name='高級保險箱';c.vault=1;c.seen=1;c.bb=aabbs[aabbs.length-1];
   if(typeof vaultDeco==='function')vaultDeco(c);VAULTS.push(c);break}}
  if(VAULTS.length)setTimeout(()=>{if(running)toast(`本局有 ${VAULTS.length} 個高級物資點，已標示在地圖上（金色）`)},1800)}
 const vaultLeft=v=>!v.grid||v.grid.items.length>0;
@@ -7915,10 +7919,9 @@ function signTex(txt){const c=document.createElement('canvas');c.width=512;c.hei
 function clearExtracts(){EXSPAWN=0;exInPrev=null;exWarn(0);for(let i=EX.length-1;i>=0;i--){const e=EX[i];if(!e.pool)continue;e.parts.forEach(m=>scene.remove(m));e.smoke.forEach(s=>SPS.hide(s.i));EX.splice(i,1)}if(HELI){scene.remove(HELI.g);HELI=null}XPROG=null}
 const pick=(a,n)=>a.slice().sort(()=>Math.random()-.5).slice(0,n);
 function spawnExtracts(){clearExtracts();if(typeof TUT!=='undefined'&&TUT)return;
- pick(EXPOOL.std,3).forEach(d=>mkExtract(d,'std'));
- if(Math.random()<.65)mkExtract(EXPOOL.timed[0],'timed');
- if(Math.random()<.5)mkExtract(EXPOOL.pay[0],'pay');else mkExtract(EXPOOL.power[0],'power');
- mkExtract(EXPOOL.heli[0],'heli')}
+ // 每局只開 2 個撤離點：1 個直接撤離＋1 個拉閘撤離（同房間所有人相同）
+ const R=seedRng(window.RSEED?window.RSEED+'x':null);mkExtract(EXPOOL.std[Math.floor(R()*EXPOOL.std.length)],'std');
+ mkExtract(EXPOOL.power[Math.floor(R()*EXPOOL.power.length)],'power')}
 // ---- 撤離前敵人威脅 ----
 let EXSPAWN=0;const EXCAP=()=>rkHi()?10:8;
 // 撤離威脅：只在玩家看不到、可通行、能走到撤離點的位置生成；每局總數有上限
@@ -8844,7 +8847,7 @@ function start(rid,room){
  if(RAID||window.DUEL||typeof SCREEN==='undefined'||SCREEN!=='hub')return false;
  if(!S.eq.main&&!S.eq.side){htoast('請先到「配裝」裝備武器');return false}
  const me=N.auth.uid;let ti=-1,idx=0;room.teams.forEach((t,i)=>t.m.forEach((m,j)=>{if(m.u===me){ti=i;idx=j}}));if(ti<0)return false;
- startRaid();if(!running)return false;
+ window.RSEED=rid;try{startRaid()}finally{window.RSEED=null}if(!running)return false;
  const R=RAID=window.RAID={rid,host:room.host,isHost:room.host===me,team:ti,teams:room.teams,av:{},me,seen:new Set(),out:{},fxq:[],seq:0,busy:false,botBusy:false,bots:[],lastHit:{},w:[],extractT:{}};
  const sp=spOf(room.teams[ti].sp);P.pos.set(sp[0]+(idx-1)*2.4,0,sp[1]+1.5);P.yaw=Math.PI;P.pitch=0;P.vel.set(0,0,0);P.team=ti;
  // 其他玩家：房主負責模擬 AI，其他人看到的是同樣的遠端角色
