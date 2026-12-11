@@ -5324,7 +5324,7 @@ function postSize(){if(!POST.on)return;const s=new THREE.Vector2();R.getDrawingB
  const bw=Math.max(1,w>>2),bh=Math.max(1,h>>2);POST.b1=new THREE.WebGLRenderTarget(bw,bh,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});POST.b2=POST.b1.clone();POST.mComp.uniforms.res.value.set(w,h)}
 function postPass(m,dst){POST.q.material=m;R.setRenderTarget(dst);R.render(POST.qs,POST.qc)}
 const _sv=new THREE.Vector3(),_sf=new THREE.Vector3();
-let _shF=0;function renderRaid(){foliageCull();R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=!touchDev||S.set.shHalf===false||(_shF++&1)===0;if(typeof OLU!=='undefined')OLU.k.value=1.7*2/(Math.max(200,innerHeight)*cam.projectionMatrix.elements[5]);if(!POST.on){R.setRenderTarget(null);R.clear();R.render(scene,cam);R.clearDepth();R.render(vmScene,vmCam);return}
+let _shF=0;function renderRaid(){foliageCull();if(window.plTick)plTick();R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=!touchDev||S.set.shHalf===false||(_shF++&1)===0;if(typeof OLU!=='undefined')OLU.k.value=1.7*2/(Math.max(200,innerHeight)*cam.projectionMatrix.elements[5]);if(!POST.on){R.setRenderTarget(null);R.clear();R.render(scene,cam);R.clearDepth();R.render(vmScene,vmCam);return}
  postSize();{const ds=touchDev?POST.ds:1,vw=Math.round(POST.w*ds),vh=Math.round(POST.h*ds);POST.SC.set(vw/POST.w,vh/POST.h);POST.rt.viewport.set(0,0,vw,vh);POST.rt.scissor.set(0,0,vw,vh);POST.rt.scissorTest=ds<1}R.setRenderTarget(POST.rt);R.clear();R.render(scene,cam);R.clearDepth();R.render(vmScene,vmCam);const C=POST.mComp.uniforms;
  if(POST.bloom){const b=POST.mBlur.uniforms;POST.mBright.uniforms.t.value=POST.rt.texture;postPass(POST.mBright,POST.b1);
   for(let k=0;k<2;k++){b.t.value=POST.b1.texture;b.d.value.set((1+k)/POST.b1.width,0);postPass(POST.mBlur,POST.b2);b.t.value=POST.b2.texture;b.d.value.set(0,(1+k)/POST.b1.height);postPass(POST.mBlur,POST.b1)}C.bk.value=.16}else C.bk.value=0;
@@ -7570,11 +7570,12 @@ function paceSkip(t){const d=t-PACE.raf;PACE.raf=t;if(d>3&&d<PACE.vs*1.5)PACE.vs
  if(t<PACE.next-PACE.vs*.5)return true;PACE.next=t-PACE.next>T?t+T:PACE.next+T;return false}
 const DS={acc:0,n:0,m:0,good:0};
 // 手機動態解析度：畫面照常全尺寸配置，只縮小場景實際繪製的區域（不重建渲染目標，不會頓一下）
-function dsTick(dt){if(!touchDev||!POST.on)return;const cap=paceCap()||Math.round(1000/PACE.vs),T=1000/cap;DS.acc+=dt;DS.n++;if(dt*1000>T*1.3)DS.m++;if(DS.acc<1)return;const f=DS.m/DS.n;DS.acc=DS.n=DS.m=0;
- if(f>.06){POST.ds=Math.max(.67,POST.ds-(f>.25?.1:.05));DS.good=0}else if(f<.015){if(++DS.good>=3){POST.ds=Math.min(1,POST.ds+.03);DS.good=1}}else DS.good=0}
+function dsTick(dt){if(!touchDev||!POST.on)return;if(S.set.autoRes===false){POST.ds=1;return}const cap=paceCap()||Math.round(1000/PACE.vs),T=1000/cap,ms=dt*1000;DS.acc+=dt;if(ms<T*3.5){DS.n++;if(ms>T*1.3)DS.m++}if(DS.acc<1)return;const f=DS.n?DS.m/DS.n:0;DS.acc=DS.n=DS.m=0;
+ // 單次卡頓（載入、GC）不算進來；鎖 45 幀後解析度回升得較快
+ if(f>.08){POST.ds=Math.max(.67,POST.ds-(f>.3?.08:.04));DS.good=0}else if(f<.02){if(++DS.good>=(AUTOFPS?2:3)){POST.ds=Math.min(1,POST.ds+(AUTOFPS?.05:.03));DS.good=1}}else DS.good=0}
 function paceAuto(dt){dsTick(dt);if(!touchDev||(S.set.fps&&S.set.fps!=='auto'))return;const cap=AUTOFPS||Math.round(1000/PACE.vs),eff=Math.max(1000/cap,PACE.vs);
  PACE.acc+=dt;PACE.n++;if(dt*1000>eff*1.4)PACE.miss++;if(PACE.acc<3)return;const miss=PACE.miss/PACE.n;PACE.acc=0;PACE.n=0;PACE.miss=0;
- PACE.bad=miss>.12?(PACE.bad||0)+1:0;if(PACE.bad>=2&&(!POST.on||POST.ds<=.68)){PACE.bad=0;const hz=1000/PACE.vs;let nx=0;for(let d=2;d<5;d++){const r=Math.round(hz/d);if(r<cap-2&&r>=40){nx=r;break}}if(nx){AUTOFPS=nx;if(S.set.perf)console.log('[pace] lock',nx,'miss',miss.toFixed(2))}}}
+ PACE.bad=miss>.12?(PACE.bad||0)+1:0;if(PACE.bad>=2&&(!POST.on||POST.ds<=.82)){PACE.bad=0;const hz=1000/PACE.vs;let nx=0;for(let d=2;d<5;d++){const r=Math.round(hz/d);if(r<cap-2&&r>=40){nx=r;break}}if(nx){AUTOFPS=nx;if(S.set.perf)console.log('[pace] lock',nx,'miss',miss.toFixed(2))}}}
 // 效能數據（設定→畫面→效能數據）
 const PERF={el:null,ft:[],acc:0,cpu:0,cpuN:0};
 function perfUI(){if(/[?&]perf=1/.test(location.search))S.set.perf=true;if(S.set.perf&&!PERF.el){const d=document.createElement('div');d.id='perfHud';d.style.cssText='position:fixed;right:max(8px,env(safe-area-inset-right));top:4px;z-index:9999;background:#000a;color:#cfe;font:600 11px/1.35 monospace;padding:3px 7px;border-radius:4px;pointer-events:none;white-space:pre';document.body.appendChild(d);PERF.el=d;R.info.autoReset=false}
@@ -7584,7 +7585,7 @@ function perfTick(dt,cpu){if(!PERF.el)return;PERF.ft.push(dt*1000);PERF.cpu+=cpu
  PERF.el.textContent=`${(1000/avg).toFixed(0)} FPS  最慢 ${mx.toFixed(0)}ms  CPU ${(PERF.cpu/PERF.cpuN).toFixed(1)}ms\n繪製 ${PERF.calls}  三角 ${(PERF.tris/1000).toFixed(0)}k  ${R.domElement.width}×${R.domElement.height}${POST.ds<1?' ×'+POST.ds.toFixed(2):''}\n${QS||S.set.q}${QS?'(降)':''}  上限 ${cap||'無'}  螢幕 ${(1000/PACE.vs).toFixed(0)}Hz`;
  PERF.ft=[];PERF.acc=0;PERF.cpu=0;PERF.cpuN=0}
 function loop(t){requestAnimationFrame(loop);if(paceSkip(t))return;if(touchDev&&SCREEN==='hub'&&!hubDrag&&hubPtr.size===0&&Math.abs(opRotV)<.02&&t-last<30)return;const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
- if(SCREEN==='raid'&&running&&!PAUSED&&dt>0){fpsAcc+=dt;fpsN++;if(fpsAcc>=1){const fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0;fpsMax=Math.max(fps,fpsMax*.995);const thr=Math.min(40,fpsMax*.8);fpsLowT=fps<thr?fpsLowT+1:0;const auto=S.set.autoRes===true,cq=QS||S.set.q;if(auto&&fps>fpsMax*.95&&fps>thr+8&&DRS<1){DRS=Math.min(1,DRS+.05);setPR()}if(auto&&fpsLowT>=2&&DRS>.71){DRS=Math.max(.7,DRS-.05);setPR();fpsLowT=0}}}
+ if(SCREEN==='raid'&&running&&!PAUSED&&dt>0){fpsAcc+=dt;fpsN++;if(fpsAcc>=1){const fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0;fpsMax=Math.max(fps,fpsMax*.995);const thr=Math.min(40,fpsMax*.8);fpsLowT=fps<thr?fpsLowT+1:0;const auto=S.set.autoRes===true&&!(touchDev&&POST.on),cq=QS||S.set.q;if(auto&&fps>fpsMax*.95&&fps>thr+8&&DRS<1){DRS=Math.min(1,DRS+.05);setPR()}if(auto&&fpsLowT>=2&&DRS>.71){DRS=Math.max(.7,DRS-.05);setPR();fpsLowT=0}}}
  if(SCREEN==='raid'&&running){const c0=performance.now();if(!PAUSED){update(dt);if(TUT&&running)tutTick(dt);else ambient(dt);paceAuto(dt)}if(running)renderRaid();perfTick(dt,performance.now()-c0)}
  else if(SCREEN==='hub'){hubFrame(dt);R.shadowMap.autoUpdate=true;R.setRenderTarget(null);R.clear();R.render(hubScene,hubCam)}}
 // 啟動
@@ -9366,6 +9367,36 @@ function finish(why){const R=RAID;if(!R||R.dead)return;R.dead=true;clearInterval
  R.w.forEach(w=>w.close());N.setStatus('lobby');RAID=window.RAID=null}
 const _er=window.endRaid;window.endRaid=function(ok,why){if(RAID)finish(ok?'ok':P.dead?'dead':'out');return _er.apply(this,arguments)};
 window.RN={start,createRoom,get raid(){return RAID},BW,NAMES};
+})();
+</script>
+<script>// ================= 手機效能（M6.1）=================
+// 1) 點光源合併：槍口火光、室內燈、核心區燈改成「虛擬燈」，場景只放 2 盞真的點光源，每幀挑最重要的 2 盞套用。
+//    每個有光照的畫素原本要算 4 盞點光源（多半亮度是 0），現在只算 2 盞。
+(function(){
+ const V=[muzzleLight].concat(typeof LAMPL!=='undefined'?LAMPL:[]);if(typeof CORE!=='undefined'&&CORE.light)V.push(CORE.light);
+ V.forEach(l=>scene.remove(l));
+ const RL=[0,1].map(()=>{const l=new THREE.PointLight(0xffffff,0,10,2);l.castShadow=false;scene.add(l);return l});
+ const pick=[null,null],sc=[0,0];
+ window.plTick=function(){pick[0]=pick[1]=null;sc[0]=sc[1]=0;const cp=cam.position;
+  for(const l of V){if(!(l.intensity>.001))continue;const s=(l===muzzleLight?1e6:0)+l.intensity*(l.distance||10)/(1+l.position.distanceTo(cp));
+   if(s>sc[0]){pick[1]=pick[0];sc[1]=sc[0];pick[0]=l;sc[0]=s}else if(s>sc[1]){pick[1]=l;sc[1]=s}}
+  for(let i=0;i<2;i++){const r=RL[i],v=pick[i];if(!v){r.intensity=0;continue}r.position.copy(v.position);r.color.copy(v.color);r.intensity=v.intensity;r.distance=v.distance;r.decay=v.decay}};
+})();
+// 2) 矩陣更新：位置／旋轉／縮放沒變的物件不再每幀重算矩陣（場景約 1.1 萬個物件，大多是靜止的）
+(function(){
+ const O3=THREE.Object3D.prototype.updateMatrixWorld,UM=THREE.Object3D.prototype.updateMatrix;
+ // 別處呼叫 updateMatrix 時讓快取失效，下次一定重算
+ THREE.Object3D.prototype.updateMatrix=function(){UM.call(this);if(this._pk)this._pk[0]=NaN};
+ function upd(o,force){
+  if(o.matrixAutoUpdate){const p=o.position,q=o.quaternion,s=o.scale;let k=o._pk;
+   if(!k||k[0]!==p.x||k[1]!==p.y||k[2]!==p.z||k[3]!==q._x||k[4]!==q._y||k[5]!==q._z||k[6]!==q._w||k[7]!==s.x||k[8]!==s.y||k[9]!==s.z){
+    if(!k)k=o._pk=new Float64Array(10);k[0]=p.x;k[1]=p.y;k[2]=p.z;k[3]=q._x;k[4]=q._y;k[5]=q._z;k[6]=q._w;k[7]=s.x;k[8]=s.y;k[9]=s.z;UM.call(o);o.matrixWorldNeedsUpdate=true}}
+  if(o.matrixWorldNeedsUpdate||force){if(o.parent===null)o.matrixWorld.copy(o.matrix);else o.matrixWorld.multiplyMatrices(o.parent.matrixWorld,o.matrix);o.matrixWorldNeedsUpdate=false;force=true}
+  const ch=o.children;for(let i=0;i<ch.length;i++){const c=ch[i];if(c.updateMatrixWorld===O3)upd(c,force);else c.updateMatrixWorld(force)}}
+ scene.updateMatrixWorld=function(force){upd(this,force)};
+ // 只用來擋子彈／視線、不會畫出來的碰撞盒：跳過每次繪製（含陰影）的視錐測試
+ function prep(){scene.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)&&o.material.visible===false)o.frustumCulled=false})}
+ const _sr=window.startRaid;window.startRaid=function(){const r=_sr.apply(this,arguments);try{prep()}catch(e){}setTimeout(()=>{try{prep()}catch(e){}},6000);return r};
 })();
 </script>
 <script>// ================= 排行榜（總資產／K/D／撤離次數）=================
