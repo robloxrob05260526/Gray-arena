@@ -8571,7 +8571,7 @@ window.showProfileModal=function(name,t,wl){const o=document.createElement('div'
 
 function render(){const pg=$('pProfile');if(!pg||pg.classList.contains('hidden'))return;const N=window.NET,nm=N&&N.auth?N.auth.name:'玩家';
  pg.innerHTML=`<div class="pfw"><section class="panel">${html(nm,ST(),N&&N.stats)}</section><section class="panel" style="max-width:300px"><h3 style="margin:0 0 6px">兌換碼</h3><input id="rdIn" placeholder="輸入代碼" autocapitalize="off" autocomplete="off"><button class="pbtn" id="rdGo">兌換</button><div class="pmsg" id="rdMsg"></div><small style="color:#9a9a8c">每個代碼每個帳號只能兌換一次。</small></section></div>`;
- $('rdGo').onclick=redeem}
+ $('rdGo').onclick=()=>redeem()}
 const CODES={gray:{money:200000},grayblock:{money:600000,myth:3,stat:{raids:10,ext:7,kd:2}}};
 const MYTH=['crown','fegg','gmaya','buddha','opaint'];
 // 兌換獎勵：金錢、隨機神話收藏品（不重複）、戰績提升到指定數值（只升不降）
@@ -8586,22 +8586,29 @@ function grant(R){const out=[];const r=typeof R==='number'?{money:R}:R;
   if(S.st){S.st.ext=Math.max(S.st.ext||0,t.ext);S.st.kills=Math.max(S.st.kills||0,t.kills)}
   out.push('戰績提升（出擊 '+t.raids+'・撤離 '+t.ext+'・K/D '+(t.pk/Math.max(1,t.deaths)).toFixed(2)+'）')}
  return out}
-async function redeem(){const c=($('rdIn').value||'').trim().toLowerCase(),m=$('rdMsg');if(!c)return;
+async function redeem(inId,msgId){inId=typeof inId==='string'?inId:'rdIn';msgId=msgId||'rdMsg';const M=()=>$(msgId)||{},c=(($(inId)||{}).value||'').trim().toLowerCase(),m=M();if(!c)return;
  if(!(c in CODES)){m.textContent='無效的代碼';return}
  const N=window.NET;if(!N||!N.auth){m.textContent='請先登入';return}
  m.textContent='確認中…';
  try{S.codes=S.codes||{};let used=!!S.codes[c];if(!used){const r=await N.db.get('users/'+N.auth.uid+'/rd/'+c);used=!!r}
   if(used){m.textContent='這個代碼你已經兌換過了';S.codes[c]=1;save();return}
   await N.db.put('users/'+N.auth.uid+'/rd/'+c,true);S.codes[c]=1;const got=grant(CODES[c]);save();try{window.cloudSaveHook&&cloudSaveHook()}catch(e){}try{refreshHub(true)}catch(e){}render();
-  try{$('rdMsg').textContent='兌換成功！獲得 '+got.join('，')}catch(e){}try{sfx.ui&&sfx.ui()}catch(e){}$('rdIn').value=''}
+  M().textContent='兌換成功！獲得 '+got.join('，');try{sfx.ui&&sfx.ui()}catch(e){}if($(inId))$(inId).value=''}
  catch(e){m.textContent='兌換失敗，請確認網路後再試'}}
 function initTab(){const tabs=document.querySelector('#hub .tabs');if(!tabs||$('pProfile'))return;
  const b=document.createElement('button');b.className='tab';b.id='tabProfile';b.textContent='資料';tabs.appendChild(b);
  const pg=document.createElement('div');pg.className='page hidden';pg.id='pProfile';const host=$('pDeploy');host.parentNode.insertBefore(pg,host);
  b.addEventListener('click',()=>{document.querySelectorAll('#hub .tab').forEach(t=>t.classList.toggle('on',t===b));document.querySelectorAll('#hub .page').forEach(p=>p.classList.toggle('hidden',p!==pg));render()});
  document.querySelectorAll('#hub .tab').forEach(t=>{if(t!==b)t.addEventListener('click',()=>pg.classList.add('hidden'))})}
-window.addEventListener('load',()=>setTimeout(initTab,0));if(document.readyState==='complete')setTimeout(initTab,0);
-window.STATS={ST,html,render,redeem,CODES,grant};
+// 其他入口：頂欄禮物按鈕（兌換碼視窗）、大廳「我的資料」
+window.openProfile=function(){initTab();const b=$('tabProfile');if(b)b.click()};
+window.openRedeem=function(){const o=document.createElement('div');o.id='pfM';o.innerHTML=`<div class="box" style="width:min(420px,94vw)"><h3 style="margin:0 0 6px">兌換碼</h3><input id="rdIn2" placeholder="輸入代碼" autocapitalize="off" autocomplete="off" style="width:100%;box-sizing:border-box;min-height:42px;padding:0 10px;margin:6px 0;background:rgba(0,0,0,.4);border:1px solid #4a4d44;border-radius:5px;color:#fff;font-size:15px"><button id="rdGo2" style="background:var(--acc,#cff33e);color:#1a0b03;border-color:var(--acc,#cff33e);font-weight:800">兌換</button><div id="rdMsg2" style="min-height:20px;margin-top:8px;color:#f2c94c;font-weight:700;font-size:13px"></div><small style="color:#9a9a8c">每個代碼每個帳號只能兌換一次。也可以在「資料」頁查看個人戰績。</small><button id="rdX">關閉</button></div>`;
+ o.onclick=e=>{if(e.target===o||e.target.id==='rdX')o.remove()};document.body.appendChild(o);$('rdGo2').onclick=()=>redeem('rdIn2','rdMsg2');setTimeout(()=>{try{$('rdIn2').focus()}catch(e){}},50)};
+function initGift(){const g=$('gearH');if(!g||$('giftH'))return;const b=document.createElement('button');b.className='gear';b.id='giftH';b.setAttribute('aria-label','兌換碼');
+ b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="9" width="17" height="11.5" rx="1"/><path d="M2.5 9h19M12 9v11.5M12 9c-1.5-3.5-5.5-4.5-6-2s3 2 6 2zM12 9c1.5-3.5 5.5-4.5 6-2s-3 2-6 2z"/></svg>';
+ b.style.cssText='margin-left:8px;color:#e8e6dc';g.parentNode.insertBefore(b,g.nextSibling);b.addEventListener('click',()=>{try{sfx.ui()}catch(e){}openRedeem()})}
+window.addEventListener('load',()=>setTimeout(()=>{initTab();initGift()},0));if(document.readyState==='complete')setTimeout(initGift,0);if(document.readyState==='complete')setTimeout(initTab,0);
+window.STATS={ST,html,render,redeem,CODES,grant,initGift};
 })();
 </script>
 <script>// ================= 聯機（M4.0）：Firebase 帳號／雲端存檔／好友／大廳／單挑 =================
@@ -8782,7 +8789,7 @@ function renderLobby(){const me=$('lbMe'),fr=$('lbFr');if(!me||!fr||!lobbyPg||lo
   <div class="qs" id="qs">${QR?'配對中…':''}</div>
   <small>每局六支隊伍（出生點彼此分散），每隊最多 3 人，缺的位置由 AI 補滿。可以和好友組隊（右邊按「組隊」）。</small>
   <div class="row" style="border:0;gap:6px">${PARTY&&mem.length>1?'<button data-a="pleave">離開隊伍</button>':''}<button data-a="${inQueue?'qcancel':'qjoin'}">${inQueue?'取消隨機配對':'隨機單挑'}</button><button data-a="logout">登出</button></div>
-  <div class="row" style="border:0"><b>${esc(myName)}</b><span style="color:#9a9a8c">單挑 勝 ${stats.w}・敗 ${stats.l}</span></div>`);
+  <div class="row" style="border:0"><b>${esc(myName)}</b><span style="color:#9a9a8c">單挑 勝 ${stats.w}・敗 ${stats.l}</span><button onclick="window.openProfile&&openProfile()">我的資料／兌換碼</button></div>`);
  const reqs=Object.keys(REQ),invs=Object.keys(INV);
  setH(fr,`<h3>好友</h3><div style="display:flex;gap:6px"><input id="fAdd" placeholder="輸入對方的帳號名稱"><button class="pri" data-a="fadd" style="flex:none">加好友</button></div><div class="qs" id="fMsg"></div>
   ${invs.length?'<small>邀請</small>'+invs.map(id=>`<div class="row"><b>${esc(INV[id].name||'?')} 邀請你${INV[id].p?'組隊':'單挑'}</b><button class="pri" data-a="iacc" data-id="${id}">接受</button><button data-a="idec" data-id="${id}">拒絕</button></div>`).join(''):''}
