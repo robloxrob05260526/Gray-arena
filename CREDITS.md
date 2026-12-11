@@ -221,3 +221,10 @@ In-world loot containers (tools/pipeline/containers: mk.mjs + ctable.json). Sket
 - art/c/{drw_file}.glb — "File Cabinet" by Siberia (https://sketchfab.com/3d-models/file-cabinet-f0742791a0ea432db1f432c24de83867), CC Attribution
 - art/c/{drw_green}.glb — "Rusty Filing Cabinet" by Amiel Goco (https://sketchfab.com/3d-models/rusty-filing-cabinet-619484b78fbe449ea5c0cdb68e8f2bd6), CC Attribution
 - art/c/{drw_black}.glb — "File Cabinets-Freepoly.org" by Freepoly.org (https://sketchfab.com/3d-models/file-cabinets-freepolyorg-5baf2ce73afb40dc9d04035f2fbcfa6e), CC Attribution
+
+## 第 7 稀有度「神話」收藏品圖示（art/i，由 3D 模型算圖）
+- art/i/crown.webp — "A regal crown" by nickhavas (https://sketchfab.com/3d-models/a-regal-crown-22a8606de16345729947b7ec10c655d4), CC Attribution
+- art/i/fegg.webp — "Fabergé „Blender“ Style" by smice (https://sketchfab.com/3d-models/faberge-blender-style-aec36711ba55436ba74bf4b316a83037), CC Attribution
+- art/i/gmaya.webp — "Ancient Golden Mayan mask" by jungle_jim (https://sketchfab.com/3d-models/ancient-golden-mayan-mask-2f39da21aab44cd5a9454a40b3c5669b), CC Attribution
+- art/i/buddha.webp — "Tibetan Amoghasiddhi Buddha, 13th C CE" by artsmia / Minneapolis Institute of Art (https://sketchfab.com/3d-models/tibetan-amoghasiddhi-buddha-13th-c-ce-a2c46e73a9294f32ab12520c6b87a079), CC0
+- art/i/opaint.webp — "Oil on Canvas of Caroline S. Harrison - Preview" by IUI-UniversityLibrary (https://sketchfab.com/3d-models/oil-on-canvas-of-caroline-s-harrison-preview-a3647f7a23a0455b8c0eb155f7157e10), CC Attribution

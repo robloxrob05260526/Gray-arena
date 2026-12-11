@@ -11,7 +11,7 @@
    COLOUR and TYPE: 近黑橄欖底、玻璃面板、訊號橘行動色、撤離綠、稀有度六色；Noto Sans TC + Barlow Condensed
    LAYOUT: 上方導覽列（出擊/倉庫/交易行/資金）；手機橫放三欄 */
 :root{color-scheme:dark;--bg:#0c0d0a;--glass:rgba(16,18,14,.88);--glass2:rgba(28,31,24,.86);--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--ink:#eceadb;--mut:#9b9d8a;--acc:#ff6a2b;--go:#57d38c;--bad:#ff4d4d;--lime:#c9e86a;
- --r0:#b9bcb1;--r1:#5fc265;--r2:#3f95f0;--r3:#a55cf2;--r4:#f5b52e;--r5:#ff4d4d;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--c:42px;--hc:44px}
+ --r0:#b9bcb1;--r1:#5fc265;--r2:#3f95f0;--r3:#a55cf2;--r4:#f5b52e;--r5:#ff4d4d;--r6:#1fc8bb;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--c:42px;--hc:44px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 'Noto Sans TC',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;overflow:hidden;-webkit-touch-callout:none}
 .num{font-family:'Barlow Condensed','Noto Sans TC',sans-serif;font-weight:700;letter-spacing:.01em}
@@ -77,7 +77,7 @@ svg{display:block}
 .slot.empty{border-style:dashed;color:var(--mut)}.slot.empty .nm{color:var(--mut)}
 .slot .dur{height:3px;background:#0008;margin-top:3px;width:60%}.slot .dur i{display:block;height:100%;background:var(--go)}
 .rb0{box-shadow:inset 3px 0 0 var(--r0)}.rb1{box-shadow:inset 3px 0 0 var(--r1);background:linear-gradient(90deg,#5fc2651f,transparent)}.rb2{box-shadow:inset 3px 0 0 var(--r2);background:linear-gradient(90deg,#3f95f024,transparent)}
-.rb3{box-shadow:inset 3px 0 0 var(--r3);background:linear-gradient(90deg,#a55cf228,transparent)}.rb4{box-shadow:inset 3px 0 0 var(--r4);background:linear-gradient(90deg,#f5b52e2a,transparent)}.rb5{box-shadow:inset 3px 0 0 var(--r5);background:linear-gradient(90deg,#ff4d4d2a,transparent)}
+.rb3{box-shadow:inset 3px 0 0 var(--r3);background:linear-gradient(90deg,#a55cf228,transparent)}.rb4{box-shadow:inset 3px 0 0 var(--r4);background:linear-gradient(90deg,#f5b52e2a,transparent)}.rb5{box-shadow:inset 3px 0 0 var(--r5);background:linear-gradient(90deg,#ff4d4d2a,transparent)}.rb6{box-shadow:inset 3px 0 0 var(--r6);background:linear-gradient(90deg,#1fc8bb30,transparent)}
 .packbox{padding:0 12px 12px}.packbox .sub{font-size:12px;color:var(--mut);display:flex;justify-content:space-between;margin-bottom:4px}
 .deploy{width:min(300px,34vw);display:flex;flex-direction:column;gap:10px}
 .mapcard{padding:12px 14px}
@@ -129,6 +129,7 @@ svg{display:block}
 .t2{background:linear-gradient(160deg,#3f95f048,#3f95f014);border-color:#3f95f0b0;color:#c4defb}.t3{background:linear-gradient(160deg,#a55cf250,#a55cf218);border-color:#a55cf2c0;color:#e3cdfb}
 .t4{background:linear-gradient(120deg,#f5b52e40,#ffe7a066,#f5b52e40);background-size:220% 100%;border-color:#f5b52e;color:#fff0c8;animation:shine 1.8s linear infinite}
 .t5{background:linear-gradient(120deg,#ff4d4d44,#ffb0a066,#ff4d4d44);background-size:220% 100%;border-color:#ff4d4d;color:#ffe0dc;animation:shine 1.4s linear infinite;box-shadow:0 0 10px #ff4d4d88}
+.t6{background:linear-gradient(120deg,#1fc8bb44,#e6fffc70,#1fc8bb44);background-size:220% 100%;border-color:#1fc8bb;color:#e2fffb;animation:shine 1.2s linear infinite;box-shadow:0 0 12px #1fc8bb99}
 @keyframes shine{to{background-position:-220% 0}}
 .tile.unk{background:rgba(0,0,0,.4);border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.45);font-size:18px}
 .tile.cur{border-color:#fff8}.tile.cur:after{content:'';position:absolute;left:0;bottom:0;height:3px;background:var(--go);width:var(--p,0%)}
@@ -305,7 +306,7 @@ body:not(.touch) #grenB,body:not(.touch) #medB{display:flex;top:auto;bottom:70px
 .tile.unk svg.mag{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;fill:none;stroke:currentColor;stroke-width:2;inset:auto}
 .tile.unk.cur{border-color:#57d38c;color:#bff0d0}.tile.unk.cur:before{content:'';position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:conic-gradient(#57d38c calc(var(--p,0)*1%),#ffffff18 0);-webkit-mask:radial-gradient(circle,transparent 11px,#000 12px);mask:radial-gradient(circle,transparent 11px,#000 12px)}
 .tile.unk.cur:after{display:none}.tile.unk em{position:absolute;left:0;right:0;bottom:1px;font-style:normal;font-size:9px;text-align:center;color:#bff0d0}
-.tile.pop.g2{box-shadow:0 0 12px #3f95f0}.tile.pop.g3{box-shadow:0 0 16px #a55cf2}.tile.pop.g4{box-shadow:0 0 22px #f5b52e}.tile.pop.g5{box-shadow:0 0 26px #ff4d4d}
+.tile.pop.g2{box-shadow:0 0 12px #3f95f0}.tile.pop.g3{box-shadow:0 0 16px #a55cf2}.tile.pop.g4{box-shadow:0 0 22px #f5b52e}.tile.pop.g5{box-shadow:0 0 26px #ff4d4d}.tile.pop.g6{box-shadow:0 0 30px #1fc8bb,0 0 8px #e6fffc}
 .idet{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(620px,94vw);display:flex;gap:10px;align-items:center;background:#101309f5;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;z-index:3}
 .idet .dt{width:72px;height:48px;border:1px solid;border-radius:4px;display:flex;align-items:center;justify-content:center;flex:none;position:relative}.idet .dt svg{max-width:80%;max-height:80%;fill:currentColor}
 .idet .dx{flex:1;min-width:0}.idet .dx b{font-size:14px}.idet .dx small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.idet .db{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -425,7 +426,7 @@ body.tutOn #timer,body.tutOn #exinfo,body.tutOn #toast{display:none!important}
 .cxi .ii,.cxi svg{width:42px;height:42px;object-fit:contain;display:block;margin:0 auto 3px}.cxi span{display:block;font-size:10.5px;line-height:1.25;color:#d8d6cc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cxi i{position:absolute;top:3px;right:5px;font-style:normal;color:var(--go);font-size:12px;font-weight:800}.cxi.un b{display:block;height:42px;line-height:42px;font-size:22px;color:#555}.cxi.un{opacity:.6;border-bottom-color:#333}
 .cxi small.cxr{display:block;font-size:9px;color:#9fb;line-height:1.2;margin-top:1px;white-space:normal}
-.cxi.t0{--rc:#b9bcb1}.cxi.t1{--rc:#5fc265}.cxi.t2{--rc:#3f95f0}.cxi.t3{--rc:#a55cf2}.cxi.t4{--rc:#f5b52e}.cxi.t5{--rc:#ff4d4d}
+.cxi.t0{--rc:#b9bcb1}.cxi.t1{--rc:#5fc265}.cxi.t2{--rc:#3f95f0}.cxi.t3{--rc:#a55cf2}.cxi.t4{--rc:#f5b52e}.cxi.t5{--rc:#ff4d4d}.cxi.t6{--rc:#1fc8bb}
 .opg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
 .opc{position:relative;text-align:left;border:1px solid var(--line);border-radius:8px;padding:12px;background:rgba(255,255,255,.03);color:inherit;font:inherit;border-top:3px solid var(--oc)}
 .opc.on{border-color:var(--oc);box-shadow:0 0 0 1px var(--oc) inset;background:rgba(255,255,255,.06)}
@@ -466,7 +467,7 @@ body.tutOn #timer,body.tutOn #exinfo,body.tutOn #toast{display:none!important}
 
 /* ===== 寫實軍事介面（v2）：去掉螢光綠、發光、漸層卡片；平面深灰底＋細線＋低飽和琥珀色行動色 ===== */
 :root{--acc:#d2a24c;--go:#8fb36a;--bg:#0c0d0e;--glass:rgba(16,17,18,.94);--glass2:rgba(22,24,25,.95);--line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.13);--ink:#e4e2da;--mut:#8d8f88;--lime:#d2a24c;
- --r0:#8e918b;--r1:#6f9a5c;--r2:#4f84bd;--r3:#8a69b8;--r4:#c39b45;--r5:#b9544b;--pan:#121315;--pan2:#17191b;--edge:#26292c}
+ --r0:#8e918b;--r1:#6f9a5c;--r2:#4f84bd;--r3:#8a69b8;--r4:#c39b45;--r5:#b9544b;--r6:#4aa9a1;--pan:#121315;--pan2:#17191b;--edge:#26292c}
 .num{font-family:'Barlow Condensed','Noto Sans TC',sans-serif}
 #hub{background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 14%,transparent 78%,rgba(0,0,0,.55))}
 .top{background:#0b0c0d;border-bottom:1px solid var(--edge);box-shadow:none;gap:20px}
@@ -486,8 +487,8 @@ body.tutOn #timer,body.tutOn #exinfo,body.tutOn #toast{display:none!important}
 .slot small{letter-spacing:.14em;color:#73766f}.slot .nm{text-shadow:none}
 .slot .ii{filter:drop-shadow(0 3px 4px rgba(0,0,0,.7))}
 .slot.empty{border:1px dashed #2f3235;background:#111214}
-.rb0,.rb1,.rb2,.rb3,.rb4,.rb5{background:#15171a!important}
-.rb0{box-shadow:inset 2px 0 0 var(--r0)}.rb1{box-shadow:inset 2px 0 0 var(--r1)}.rb2{box-shadow:inset 2px 0 0 var(--r2)}.rb3{box-shadow:inset 2px 0 0 var(--r3)}.rb4{box-shadow:inset 2px 0 0 var(--r4)}.rb5{box-shadow:inset 2px 0 0 var(--r5)}
+.rb0,.rb1,.rb2,.rb3,.rb4,.rb5,.rb6{background:#15171a!important}
+.rb0{box-shadow:inset 2px 0 0 var(--r0)}.rb1{box-shadow:inset 2px 0 0 var(--r1)}.rb2{box-shadow:inset 2px 0 0 var(--r2)}.rb3{box-shadow:inset 2px 0 0 var(--r3)}.rb4{box-shadow:inset 2px 0 0 var(--r4)}.rb5{box-shadow:inset 2px 0 0 var(--r5)}.rb6{box-shadow:inset 2px 0 0 var(--r6),inset -1px 0 0 #4aa9a155}
 .smb{border-radius:2px!important;background:#1b1d1f!important;border:1px solid #3a3d40!important;color:#e4e2da!important;letter-spacing:.06em;font-weight:600}
 .mapcard .mshot:after{background:linear-gradient(180deg,transparent 45%,rgba(12,13,14,.95))}
 .mtitle small{color:#a9aba4;letter-spacing:.24em}.mtags span{border-radius:1px;background:#16181a;border-color:var(--edge);color:#b9bbb4}
@@ -502,15 +503,16 @@ body.tutOn #timer,body.tutOn #exinfo,body.tutOn #toast{display:none!important}
 .chips button.on:after,.chip.on:after{content:'';position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--acc)}
 .chips .sbtn{margin:5px 0 5px 6px;min-height:28px;border-radius:2px;background:#17191b;border-color:var(--edge);font-size:12px}
 /* 稀有度：平面深底＋細色框＋底部色條，無動態閃光 */
-.t0,.t1,.t2,.t3,.t4,.t5{animation:none!important;box-shadow:none}
+.t0,.t1,.t2,.t3,.t4,.t5,.t6{animation:none!important;box-shadow:none}
 .t0{background:linear-gradient(180deg,#1c1e1f,#222524);border-color:#8e918b55;color:#d8d9d3}
 .t1{background:linear-gradient(180deg,#1a201a,#1f281e);border-color:#6f9a5c66;color:#cfe0c6}
 .t2{background:linear-gradient(180deg,#191e25,#1c2531);border-color:#4f84bd70;color:#c7d6ea}
 .t3{background:linear-gradient(180deg,#1e1a25,#251f30);border-color:#8a69b870;color:#ddd0ee}
 .t4{background:linear-gradient(180deg,#221e15,#2b2517);border-color:#c39b4580;color:#efe2c2}
 .t5{background:linear-gradient(180deg,#24181a,#2e1c1d);border-color:#b9544b88;color:#f0d4d0}
+.t6{background:linear-gradient(180deg,#14211f,#182b29);border-color:#4aa9a1aa;color:#d2f0ec;box-shadow:inset 0 0 0 1px #4aa9a133,inset 0 -2px 0 #4aa9a1!important}
 .tile{border-radius:1px}.tile b{font-weight:500;text-shadow:0 1px 2px #000}.tile .ii{filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
-.tile.pop.g2,.tile.pop.g3,.tile.pop.g4,.tile.pop.g5{box-shadow:none}
+.tile.pop.g2,.tile.pop.g3,.tile.pop.g4,.tile.pop.g5{box-shadow:none}.tile.pop.g6{box-shadow:0 0 10px #4aa9a188!important}
 .gridbox{border-color:#2b2e31!important;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px var(--c)),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px var(--c)),#0f1011!important}
 /* 交易行：商品列 */
 .mrows{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));grid-auto-rows:max-content;gap:6px;padding:8px 12px 12px}
@@ -518,7 +520,7 @@ body.tutOn #timer,body.tutOn #exinfo,body.tutOn #toast{display:none!important}
 .mrow:hover{border-color:#3a3d40}
 .mrow .ic{height:86px;border:0!important;border-radius:0;padding:8px 10px;position:relative;background:radial-gradient(90% 85% at 50% 45%,#34373a,#1a1b1d)!important}
 .mrow .ic:after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--rc,#8e918b)}
-.mrow .ic.t0{--rc:var(--r0)}.mrow .ic.t1{--rc:var(--r1)}.mrow .ic.t2{--rc:var(--r2)}.mrow .ic.t3{--rc:var(--r3)}.mrow .ic.t4{--rc:var(--r4)}.mrow .ic.t5{--rc:var(--r5)}
+.mrow .ic.t0{--rc:var(--r0)}.mrow .ic.t1{--rc:var(--r1)}.mrow .ic.t2{--rc:var(--r2)}.mrow .ic.t3{--rc:var(--r3)}.mrow .ic.t4{--rc:var(--r4)}.mrow .ic.t5{--rc:var(--r5)}.mrow .ic.t6{--rc:var(--r6)}
 .mrow .ic .ii{filter:drop-shadow(0 4px 5px rgba(0,0,0,.75))}
 .mrow .mi{display:flex;flex-direction:column;padding:8px 10px 8px 0;min-width:0}
 .mrow b{font-size:14px;font-weight:700;letter-spacing:.02em}.mrow small{color:#80837d;font-size:11px;margin-top:2px}
@@ -574,7 +576,7 @@ body.tutOn #timer,body.tutOn #exinfo,body.tutOn #toast{display:none!important}
 .ph h2:before{content:'// ';font-family:var(--mono);color:var(--acc);letter-spacing:0}
 /* 欄位與商品：放在帆布上 */
 .slot{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.5)),url(art/ui/canvas.jpg) 0 0/160px;border:1px solid #000;box-shadow:inset 0 0 12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.05)}
-.rb0,.rb1,.rb2,.rb3,.rb4,.rb5{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.5)),url(art/ui/canvas.jpg) 0 0/160px!important}
+.rb0,.rb1,.rb2,.rb3,.rb4,.rb5,.rb6{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.5)),url(art/ui/canvas.jpg) 0 0/160px!important}
 .slot small{font:10px var(--stn);letter-spacing:.16em;color:#8f8a72}
 .slot.empty{background:rgba(0,0,0,.35);border:1px dashed #4a4838}
 .mrow{background:rgba(8,9,6,.55);border:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
@@ -606,7 +608,7 @@ body.tutOn #timer,body.tutOn #exinfo,body.tutOn #toast{display:none!important}
 #metaTabs button.on{background:rgba(0,0,0,.55)!important}
 .mq{background:rgba(0,0,0,.4);border-color:#000}
 .gridbox{border-color:#000!important;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px var(--c)),repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px var(--c)),linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.6)),url(art/ui/canvas.jpg) 0 0/180px!important}
-.t0,.t1,.t2,.t3,.t4,.t5{background-color:rgba(0,0,0,.35)}
+.t0,.t1,.t2,.t3,.t4,.t5,.t6{background-color:rgba(0,0,0,.35)}
 .tile .ii,.slot .ii{filter:drop-shadow(0 3px 3px rgba(0,0,0,.85))}
 #tour .tcard,#tutCard,.pick .panel{background:linear-gradient(180deg,rgba(10,11,8,.7),rgba(10,11,8,.85)),url(art/ui/panel.jpg) 0 0/384px}
 </style></head><body>
@@ -4953,7 +4955,7 @@ const ICONS={
 const icon=k=>{const i=ICONS[k]||ICONS.screw;return `<svg viewBox="${i[0]}" fill-rule="evenodd" preserveAspectRatio="xMidYMid meet"><path d="${i[1]}"/></svg>`};
 
 // ================= 物品資料 =================
-const RCOL=['#b9bcb1','#5fc265','#3f95f0','#a55cf2','#f5b52e','#ff4d4d'],RNAME=['普通','優良','精良','稀有','史詩','傳說'],REVT=[.45,.7,1.05,1.5,2.2,3];
+const RCOL=['#b9bcb1','#5fc265','#3f95f0','#a55cf2','#f5b52e','#ff4d4d','#1fc8bb'],RNAME=['普通','優良','精良','稀有','史詩','傳說','神話'],REVT=[.45,.7,1.05,1.5,2.2,3,4];
 const DEF={
  p9:{n:'P9 手槍',t:'gun',slot:'side',r:0,w:2,h:1,price:600,ic:'pistol',g:{dmg:26,rps:5.5,mag:12,spread:.015,ads:52,rv:.022,rh:.007,rel:1.35,relE:1.75,pel:1,model:'pistol',snd:'pistol',kick:.7,spd:340,fall:[60,1]}},
  smg:{n:'K-SMG 衝鋒槍',t:'gun',slot:'main',r:1,w:3,h:2,price:4200,ic:'smg',g:{dmg:19,rps:12.5,mag:30,spread:.028,ads:48,rv:.0085,rh:.0065,rel:1.9,relE:2.4,pel:1,model:'smg',snd:'smg',kick:.55,spd:390,fall:[90,1],auto:1}},
@@ -5062,6 +5064,9 @@ function gunStats(it){const b=DEF[it.k].g,a=it.att||{},s=Object.assign({},b),A=k
  ['moonr','月岩樣本',5,1,1,160000,250000],['spinst','太空儀表',5,2,2,190000,300000],
  ['gold','金條',4,1,1,26000,36000],['core','原型核心',4,2,2,45000,70000],['phase','相位核心',5,1,1,150000,230000]]
  .forEach(([k,n,r,w,h,a,b])=>DEF[k]={n,t:'loot',r,w,h,min:a,max:b,ic:k==='antib'?'pill':k,price:Math.round((a+b)/2)});
+// 第 7 稀有度「神話」收藏品：只在保險箱 2%／高級保險箱 2%／核心保險箱 4% 出現（每件）
+[['crown','皇室王冠',6,2,2,620000,900000],['fegg','珠寶彩蛋',6,1,2,520000,780000],['gmaya','黃金神面',6,2,2,560000,840000],['buddha','鎏金佛像',6,2,2,540000,820000],['opaint','古典油畫',6,2,2,480000,720000]]
+ .forEach(([k,n,r,w,h,a,b])=>DEF[k]={n,t:'loot',r,w,h,min:a,max:b,ic:'statue',price:Math.round((a+b)/2)});
 // ================= 口徑・六級彈藥・六級防具（M6.0）=================
 // 子彈與防具都分 1–6 級，顏色跟稀有度一樣：白 綠 藍 紫 金 紅。
 // 子彈等級＝穿透等級：比防具高就容易打穿，比防具低大多被擋下（防具也跟著掉耐久）。
@@ -5144,7 +5149,7 @@ function migrateAmmo(s){if(s.v15)return;s.v15=1;const own=['main','side'].map(k=
  const fix=i=>{if(i&&GEAR_OLD[i.k]&&i.dur!=null)i.dur=Math.max(1,Math.min(DEF[i.k].dur,Math.round(i.dur/GEAR_OLD[i.k]*DEF[i.k].dur)))};
  [s.stash,s.pack,s.safe].forEach(g=>g&&g.items.forEach(fix));Object.values(s.eq).forEach(fix);
  new Set(own).forEach(c=>{amAdd(s.stash,c,2,DEF[amK(c,2)].st*2);amAdd(s.stash,c,3,DEF[amK(c,3)].st)})}
-const LOOTBY=[0,1,2,3,4,5].map(r=>Object.keys(DEF).filter(k=>DEF[k].t==='loot'&&DEF[k].r===r));
+const LOOTBY=[0,1,2,3,4,5,6].map(r=>Object.keys(DEF).filter(k=>DEF[k].t==='loot'&&DEF[k].r===r));
 let uid=Date.now()%1e6;
 function mkIt(k){if(k==='ammo')return rndAmmo();const d=DEF[k];const it={id:uid++,k,x:0,y:0,rot:false};if(d.t==='loot')it.v=Math.round(rnd(d.min,d.max)/10)*10;if(d.dur)it.dur=d.dur;return it}
 const mkLoot=r=>mkIt(LOOTBY[r][Math.floor(Math.random()*LOOTBY[r].length)]);
@@ -5245,7 +5250,7 @@ const sfx={
  armor:()=>{tone(950,.16,'triangle',.1);tone(1420,.12,'triangle',.06)},
  ric:(pan)=>{if(!AC)return;try{const t=AC.currentTime,o=outNode(.14,pan);osc(o,t,'sine',rnd(2600,4200),rnd(900,1500),.12,.5)}catch(e){}},
  whiz:(pan)=>{if(!AC)return;try{const t=AC.currentTime,s=AC.createBufferSource();s.buffer=NB;const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=6;f.frequency.setValueAtTime(3200,t);f.frequency.exponentialRampToValueAtTime(500,t+.16);const g=AC.createGain();g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.4,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.17);s.connect(f);f.connect(g);g.connect(outNode(1,pan));s.start(t,0,.2)}catch(e){}},
- reveal:(r)=>{const f=[440,523,659,784,988,1175][r];tone(f,.25,'sine',.08);if(r>=3)tone(f*1.5,.3,'sine',.06,.08);if(r>=4)tone(f*2,.45,'sine',.06,.18);if(r===5)tone(f*2.5,.6,'sine',.06,.3)},
+ reveal:(r)=>{const f=[440,523,659,784,988,1175,1319][r];tone(f,.25,'sine',.08);if(r>=3)tone(f*1.5,.3,'sine',.06,.08);if(r>=4)tone(f*2,.45,'sine',.06,.18);if(r>=5)tone(f*2.5,.6,'sine',.06,.3);if(r>=6){tone(f*3,.8,'triangle',.05,.45);tone(f*2,1,'sine',.04,.6)}},
  empty:()=>tone(2400,.03,'square',.05),
  abreak:()=>{if(!AC)return;try{const t=AC.currentTime,o=outNode(.6);nz(o,t,'bandpass',2600,2,.12,1.2);osc(o,t,'triangle',1400,500,.18,.25);tone(2200,.15,'sine',.08,.05)}catch(e){}},
  ahit:()=>{if(!AC)return;try{const t=AC.currentTime,o=outNode(.45);nz(o,t,'bandpass',3200,3,.05,1);osc(o,t,'triangle',1800,900,.06,.15)}catch(e){}},
@@ -5765,7 +5770,7 @@ const CT={tool:{n:'工具箱',ic:'toolbox',gw:5,gh:3,n0:2,n1:4,pool:['screw','ta
  weapon:{n:'武器箱',ic:'rifle',gw:6,gh:3,n0:2,n1:3,pool:['ammo','ammo','ammo','gear','gear','rd','holo','comp','vg','ag','emag','x2','x3','sup','x4','x6','brake','flash','hsup','hstop','qmag','drum','lstock','hstock','lbar','sbar','laser','mrd','osup','tcomp','mbrake','sgrip','tgrip','bipod','lmag','cmag','xmag','wstock','hbar','ibar','flight','ldm','x8','pbar','mstock','gren','gren','p9','smg','r50','vk9','k74','sa12','nvg','k47','m45','pdw','sv'],sp:1.1},
  med:{n:'醫療物資',ic:'med',gw:4,gh:3,n0:2,n1:4,pool:['band','band','med','stim','ifak','ifak','surg','pain','pain','morph','energy','antib','heart'],sp:.8},
  pc:{n:'電腦主機',ic:'pc',gw:3,gh:3,n0:1,n1:3,pool:['battery','board','hdd','chip','tablet','wire','usb','cpu','gpu','docs','phone'],sp:1.2},
- safe:{n:'保險箱',ic:'safebox',gw:4,gh:2,n0:2,n1:4,pool:['gold','chip','tablet','core','phase','sample','diamond','jade','watch','docs','medal','statue','heart','vase'],sp:1.4,up:1},
+ safe:{n:'保險箱',ic:'safebox',gw:4,gh:2,n0:2,n1:4,pool:['crown','fegg','gmaya','buddha','opaint','gold','chip','tablet','core','phase','sample','diamond','jade','watch','docs','medal','statue','heart','vase'],sp:1.4,up:1},
  drawer:{n:'抽屜櫃',ic:'drawer',gw:4,gh:2,n0:1,n1:3,pool:['screw','tape','battery','hdd','band','chip','sample','lighter','cig','tea','cigar','phone','watch','bottle','camera','pain','energy','usb','medal'],sp:.9}};
 const crates=[],crateMat={off:stdM(0x34505f,.55,.4),lab:stdM(0x24282d,.4,.55)};
 const CM={red:stdM(0xa3261c,.45,.5),olive:stdM(0x4f5a35,.7,.15),white:stdM(0xe3e1d8,.55,.05),crossR:stdM(0xc4261e,.5),dark:stdM(0x26282c,.4,.6),steel:stdM(0x4b5056,.35,.75),gray:stdM(0x6a6e70,.5,.5),led:new THREE.MeshBasicMaterial({color:0x5cff8a}),yel:stdM(0xc9a227,.6)};
@@ -5799,7 +5804,7 @@ function mkCont(type,x,z,zone,y,rot,vk){y=y||0;rot=rot||0;const g=new THREE.Grou
 [[70,26,'weapon'],[86,34,'weapon'],[78,36,'safe']].forEach(p=>mkCont(p[2],p[0],p[1],'up',0,p[3]));
 OUTC.forEach(p=>mkCont(p[2],p[0],p[1],p[3],p[4],p[5]));
 // 核心金庫的 3 個保險箱（固定容器，每局重置；AI 玩家不會去搜）
-CT.core={n:'核心保險箱',ic:'safebox',gw:5,gh:3,n0:4,n1:6,pool:['gold','gold','diamond','jade','statue','vase','core','phase','heart','sample','chip','tablet','gpu','docs','thermal','drone','moonr','spinst','dagger','bronze','bust','pwatch'].filter(k=>DEF[k]),sp:1.6,up:2};
+CT.core={n:'核心保險箱',ic:'safebox',gw:5,gh:3,n0:4,n1:6,pool:['crown','fegg','gmaya','buddha','opaint','gold','gold','diamond','jade','statue','vase','core','phase','heart','sample','chip','tablet','gpu','docs','thermal','drone','moonr','spinst','dagger','bronze','bust','pwatch'].filter(k=>DEF[k]),sp:1.6,up:2};
 COREC.safes=[[120.5,'safe_heavy'],[126,'vault_a'],[131.5,'safe_kp']].map(([x,vk])=>{const c=mkCont('safe',x,-305.75,'up',.31,0,vk);c.type='core';c.name=CT.core.n;c.lock=1;c.vault=1;return c});
 DEF.kcard={n:'核心區門禁卡',t:'loot',r:4,w:1,h:1,min:9000,max:14000,ic:'kcard',price:11500,key:'kcard',desc:'打開核心金庫大門，用一次就會被讀卡機回收'};
 ICONS.kcard=['0 0 32 32','M3 8h26v17H3zM6 12h7v6H6zM8 13h3v1H8zM8 15h3v1H8zM15 12h11v2H15zM15 16h8v1H15zM15 19h10v1H15zM5 22h22v1H5z'];
@@ -6871,7 +6876,7 @@ function updDeath(e,dt){const k=Math.min(1,e.deadT*1.8),es=k<1?k*k*(3-2*k):1;if(
   if(gp.y<gh){gp.y=gh;if(Math.abs(d.v.y)<1.5){d.done=true;e.gunG.rotation.set(Math.PI/2*Math.sign(e.gunG.rotation.x||1)*0,e.gunG.rotation.y,Math.PI/2);tone(900,.05,'square',.03)}else{d.v.y*=-.3;d.v.x*=.5;d.v.z*=.5;d.w.multiplyScalar(.5)}}}}
 </script>
 <script>function fitUI(){const k=Math.max(.58,Math.min(1,innerHeight/410,innerWidth/860));const r=document.documentElement.style;r.setProperty('--hz',k.toFixed(3));r.setProperty('--VW',innerWidth+'px');r.setProperty('--VH',innerHeight+'px')}fitUI();addEventListener('resize',fitUI);
-const IMGSET=new Set('hdd,a1,a2,a3,a4,ag,ammo,antib,ar,arep,b1,b2,b3,band,battery,board,bottle,br17,brake,camera,chip,cig,cigar,comp,core,cpu,diamond,dmr,docs,drone,drum,emag,energy,flash,fuel,gold,gpu,gren,h1,h2,h3,heart,holo,hstock,hstop,hsup,ifak,jade,k74,l46,laser,lbar,lighter,lstock,med,medal,morph,nvg,p9,pain,phase,phone,qmag,r50,rd,s98,sa12,sample,satphone,sbar,screw,sg,smg,statue,stim,sup,surg,tablet,tape,tea,thermal,usb,vase,vg,vk9,wire,x2,x3,x4,x6'.split(','));for(const k in DEF)DEF[k].key=k;
+const IMGSET=new Set('crown,fegg,gmaya,buddha,opaint,hdd,a1,a2,a3,a4,ag,ammo,antib,ar,arep,b1,b2,b3,band,battery,board,bottle,br17,brake,camera,chip,cig,cigar,comp,core,cpu,diamond,dmr,docs,drone,drum,emag,energy,flash,fuel,gold,gpu,gren,h1,h2,h3,heart,holo,hstock,hstop,hsup,ifak,jade,k74,l46,laser,lbar,lighter,lstock,med,medal,morph,nvg,p9,pain,phase,phone,qmag,r50,rd,s98,sa12,sample,satphone,sbar,screw,sg,smg,statue,stim,sup,surg,tablet,tape,tea,thermal,usb,vase,vg,vk9,wire,x2,x3,x4,x6'.split(','));for(const k in DEF)DEF[k].key=k;
 ['mrd','x8','osup','tcomp','mbrake','hbar','pbar','ibar','bipod','sgrip','tgrip','lmag','cmag','xmag','wstock','mstock','flight','ldm','k47','pdw','sv','m45','l338','h4','h5','h6','a5','a6','pliers','bulb','cans','gmask','dwatch','mmeter','goblet','binoc','radio','compass','ccase','laptop','pwatch','vcam','dagger','bronze','bust','moonr','spinst'].concat(Object.keys(CAL).map(c=>'am_'+c)).forEach(k=>IMGSET.add(k));
 const ii=d=>d&&IMGSET.has(d.img||d.key)?`<img class="ii" src="${ASSET('art/i/'+(d.img||d.key)+'.webp')}" draggable="false" alt="">`:icon(d.ic);
 'use strict';
@@ -7106,9 +7111,10 @@ function hubFrame(dt){hubT+=dt;if(!OP)buildOperator();if(!hubDrag)opRot+=opRotV*
 function nearestCont(){let best=null,bd=2.4;for(const c of crates){if(Math.abs((c.y||0)-P.y)>1.3)continue;const d=Math.hypot(c.x-P.pos.x,c.z-P.pos.z);if(d<bd){bd=d;best=c}}return best}
 function rollFrom(pool,zw){const r=pickW(zw),TK=k=>k==='ammo'||k==='gear';let c=pool.filter(k=>TK(k)?r<=4:DEF[k].r===r);if(!c.length){const P2=pool.filter(k=>!TK(k));let best=9;P2.forEach(k=>best=Math.min(best,Math.abs(DEF[k].r-r)));c=P2.filter(k=>Math.abs(DEF[k].r-r)===best)}const k=c[Math.floor(Math.random()*c.length)];return k==='ammo'?rndAmmo(r+1):k==='gear'?rndGear(r+1):mkIt(k)}
 function fillCrate(c){const t=CT[c.type];c.grid=gridNew(t.gw,t.gh);let zw=ZW[MODE][c.zone].slice();if(t.up)zw=zw.map((v,i)=>i<2?0:v+(i>2?6:0)+(t.up>1&&i>3?8:0));let n=Math.round(rnd(t.n0,t.n1)+(c.zone==='lab'||c.zone==='up'?.5:0));
- if(c.type==='safe'){zw=[0,40,30,20,10];const q=Math.random();n=q<.5?2:q<.8?3:4}
- if(c.type==='vault')zw=[0,0,35,40,17,8];
- if(c.type==='core')zw=[0,0,18,40,28,14];// 核心保險箱：藍18 紫40 金28 紅14// 高級保險箱：藍35 紫40 金17 紅8（每件）
+ if(c.type==='safe'){zw=[0,38,30,20,10,0,2];// 保險箱：綠38 藍30 紫20 金10 神話2
+ const q=Math.random();n=q<.5?2:q<.8?3:4}
+ if(c.type==='vault')zw=[0,0,33,40,17,8,2];// 高級保險箱：藍33 紫40 金17 紅8 神話2
+ if(c.type==='core')zw=[0,0,14,40,28,14,4];// 核心保險箱：藍14 紫40 金28 紅14 神話4（每件）
  for(let i=0;i<n;i++){const it=rollFrom(t.pool,zw);if(it.dur)it.dur=Math.round(it.dur*rnd(.4,.9));autoPlace(c.grid,it)}}
 function openCont(c){if(P.dead||busy())return;if(!c.grid){fillCrate(c);if(c.aiLooted&&c.grid)c.grid.items=[]}if(!c.open&&typeof metaEv==='function')metaEv('open',c);c.open=1;startAction('open',()=>{if(P.dead)return;P.cont=c;c.searchQ=c.grid.items.filter(i=>!i.rev).sort((a,b)=>a.y-b.y||a.x-b.x);c.sT=0;setInv(true)})}
 let selIt=null,selFrom=null,lastTap={id:0,t:0};
@@ -7690,7 +7696,7 @@ const STEPS=[
   init:s=>{const p=tSpot(12,22,Math.PI,1.6)||tSpot(10,30,Math.PI,6.28);if(p)s.e=tSpawn(p.x,p.z,false)},tick:s=>!s.e||s.e.dead},
  {t:'治療',b:()=>'受傷時血條（左下）會變短。'+tutT('按<b>治療鈕</b>','按 <b>'+tutK('heal')+'</b>')+'使用背包裡的醫療品。<br>治療要花幾秒，期間開槍或被打會中斷，先躲到掩體後再補。',
   hi:['medB'],init:s=>{P.hp=Math.min(P.hp,48);if(!P.bag.items.some(i=>DEF[i.k].t==='med'&&!DEF[i.k].rep)){autoPlace(P.bag,mkIt('ifak'));updBag()}s.h=P.hp},tick:s=>P.hp>s.h+10||P.hp>=100},
- {t:'搜刮物資',b:()=>'跟著<b>黃色標記</b>走到附近的物資箱，靠近後'+tutT('按<b>互動鈕</b>','按 <b>'+tutK('use')+'</b>')+'打開。<br>箱子裡的物品要等一下才會「搜出來」，顏色越亮越稀有：灰 → 綠 → 藍 → 紫 → 金 → 紅。',
+ {t:'搜刮物資',b:()=>'跟著<b>黃色標記</b>走到附近的物資箱，靠近後'+tutT('按<b>互動鈕</b>','按 <b>'+tutK('use')+'</b>')+'打開。<br>箱子裡的物品要等一下才會「搜出來」，顏色越亮越稀有：灰 → 綠 → 藍 → 紫 → 金 → 紅 → <b style="color:#1fc8bb">青（神話，只有保險箱才開得到）</b>。',
   hi:['useB'],init:s=>{let best=null,bd=1e9;crates.forEach(c=>{if(c.kind==='body'||c.open)return;const d=Math.hypot(c.x-P.pos.x,c.z-P.pos.z);if(d<bd){bd=d;best=c}});s.c=best;if(best)setWP({x:best.x,z:best.z,name:'物資箱'})},
   tick:s=>!s.c||s.c.open||crates.some(c=>c.kind!=='body'&&c.open),done:()=>setWP(null)},
  {t:'把物品放進背包',b:()=>'搜出來的物品要放進<b>背包</b>才帶得走：<b>連點兩下</b>直接拿取，或<b>拖曳</b>到背包格子；小而值錢的放<b>安全箱</b>。也可以按「全部拿取」。<br>目標：拿走至少一件物品。',
@@ -7810,7 +7816,7 @@ function metaEv(ev,a){if(typeof TUT!=='undefined'&&TUT)return;
  if(ev!=='reveal')checkAch(ev!=='end');updMetaBadge()}
 
 // ---------- 高級物資點：每局 3 個（核心區另計），刷在建築物內，地圖上顯示 ----------
-CT.vault={n:'高級保險箱',ic:'safebox',gw:4,gh:3,n0:3,n1:5,pool:['gold','gold','diamond','jade','statue','vase','medal','core','phase','sample','chip','tablet','gpu','cpu','heart','docs','surg'].filter(k=>DEF[k]),sp:1.5,up:2};
+CT.vault={n:'高級保險箱',ic:'safebox',gw:4,gh:3,n0:3,n1:5,pool:['crown','fegg','gmaya','buddha','opaint','gold','gold','diamond','jade','statue','vase','medal','core','phase','sample','chip','tablet','gpu','cpu','heart','docs','surg'].filter(k=>DEF[k]),sp:1.5,up:2};
 // 同一房間所有裝置用同一個亂數種子（房間 id），撤離點、高級物資點位置大家看到的一樣
 function seedRng(str){let h=1779033703^String(str||Math.random()).length;for(const ch of String(str||Math.random()))h=Math.imul(h^ch.charCodeAt(0),3432918353),h=h<<13|h>>>19;return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
 const VAULTS=[];const vMat=new THREE.MeshStandardMaterial({color:0x2c2f33,roughness:.35,metalness:.8}),vTrim=new THREE.MeshStandardMaterial({color:0xc9a14a,roughness:.3,metalness:.9,emissive:0x2a1f05});
