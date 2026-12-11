@@ -8545,7 +8545,7 @@ const _er=window.endRaid;window.endRaid=function(ok,why){if(live()&&running){try
   if(ok){t.ext++;const g=Math.max(0,gVal(P.bag)+gVal(S.safe)-v0);t.earn+=g;t.best=Math.max(t.best,g)}
   else{let l=gVal(P.bag);for(const k in S.eq)if(S.eq[k])l+=itVal(S.eq[k]);t.lost+=l;if(why!=='失蹤')t.deaths++}}catch(e){console.warn('stat',e)}}
  return _er.apply(this,arguments)};
-window.statPK=()=>{if(live())ST().pk++};
+window.statPK=bot=>{if(live()){const t=ST();t.pk++;if(bot)t.bk=(t.bk||0)+1}};
 window.statHit=head=>{if(!live()||!running)return;const t=ST();if(!P._sh){t.hits++;P._sh=1}if(head)t.head++};
 
 // ---- 顯示 ----
@@ -8555,8 +8555,8 @@ const dur=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60)
 function html(name,t,wl,self){t=Object.assign({},D0,t||{});wl=wl||{w:0,l:0};
  const kd=t.deaths>0?(t.pk/t.deaths).toFixed(2):(t.pk?t.pk.toFixed(2):'—');
  const net=t.earn-t.lost,avg=t.deaths>0?net/t.deaths:net,ratio=t.lost>0?(t.earn/t.lost).toFixed(2):(t.earn>0?'∞':'—');
- const big=[['撤離率',pct(t.ext,t.raids)],['命中率',pct(t.hits,t.shots)],['K/D（只算擊殺玩家）',kd],['損益比',ratio]];
- const rows=[['出擊局數',t.raids],['撤離成功',t.ext],['陣亡',t.deaths],['擊殺玩家',t.pk],['擊殺 NPC',Math.max(0,t.kills-t.pk)],['爆頭率',pct(t.head,t.hits)],['開槍次數',fmtn(t.shots)],['命中次數',fmtn(t.hits)],['造成總傷害',fmtn(t.dmg)],
+ const big=[['撤離率',pct(t.ext,t.raids)],['命中率',pct(t.hits,t.shots)],['K/D（擊殺玩家÷陣亡）',kd],['損益比',ratio]];
+ const rows=[['出擊局數',t.raids],['撤離成功',t.ext],['陣亡',t.deaths],['擊殺玩家（含 AI 玩家）',t.pk],['擊殺 NPC',Math.max(0,t.kills-t.pk)],['爆頭率',pct(t.head,t.hits)],['開槍次數',fmtn(t.shots)],['命中次數',fmtn(t.hits)],['造成總傷害',fmtn(t.dmg)],
   ['帶出總價值','¥ '+fmtn(t.earn)],['損失總價值','¥ '+fmtn(t.lost)],['淨損益','¥ '+fmtn(net)],['平均每死一次賺','¥ '+fmtn(avg)],['單局最高帶出','¥ '+fmtn(t.best)],['單挑勝／敗',wl.w+' ／ '+wl.l],['總遊玩時間',dur(t.time)]];
  return `<h3 style="margin:0 0 6px;font-size:20px">${esc(name)}</h3><div class="pfbig">${big.map(b=>`<div><span>${b[0]}</span><b class="num">${b[1]}</b></div>`).join('')}</div>
  <div class="pfrows">${rows.map(r=>`<div><span>${r[0]}</span><b class="num">${r[1]}</b></div>`).join('')}</div>`}
@@ -8988,7 +8988,7 @@ function start(rid,room){
  if(!S.eq.main&&!S.eq.side){htoast('請先到「配裝」裝備武器');return false}
  const me=N.auth.uid;let ti=-1,idx=0;room.teams.forEach((t,i)=>t.m.forEach((m,j)=>{if(m.u===me){ti=i;idx=j}}));if(ti<0)return false;
  window.RSEED=rid;try{startRaid()}finally{window.RSEED=null}if(!running)return false;
- const R=RAID=window.RAID={rid,host:room.host,isHost:room.host===me,team:ti,teams:room.teams,av:{},me,seen:new Set(),out:{},fxq:[],seq:0,busy:false,botBusy:false,bots:[],lastHit:{},w:[],extractT:{}};
+ const R=RAID=window.RAID={rid,host:room.host,isHost:room.host===me,team:ti,teams:room.teams,av:{},me,seen:new Set(),out:{},fxq:[],seq:0,busy:false,botBusy:false,bots:[],lastHit:{},kc:{},w:[],extractT:{}};
  const sp=spOf(room.teams[ti].sp);P.pos.set(sp[0]+(idx-1)*2.4,0,sp[1]+1.5);P.yaw=Math.PI;P.pitch=0;P.vel.set(0,0,0);P.team=ti;
  // 其他玩家：房主負責模擬 AI，其他人看到的是同樣的遠端角色
  room.teams.forEach((t,i)=>{const s=spOf(t.sp);t.m.forEach((m,j)=>{if(m.u===me)return;const pos=[s[0]+(j-1)*2.4,s[1]+1.5];const bot=!!m.b&&R.isHost;const e=mkEntity(m,i,pos,bot);R.av[m.id]=e;if(bot)R.bots.push(e)})});
@@ -9012,7 +9012,8 @@ function onRoom(path,data){const R=RAID;if(!R)return;const ps=path.split('/').fi
  else if(a==='ev'&&ps[1]===R.me){if(ps.length===3)doEv(ps[2],data);else if(ps.length===2&&data)for(const k in data)doEv(k,data[k])}
  else if(a==='fx'){if(ps.length===2)doFx(ps[1],data);else if(ps.length===1&&data)for(const k in data)doFx(k,data[k])}}
 function doEv(key,arr){const R=RAID;if(!R||R.seen.has(key)||!arr)return;R.seen.add(key);(Array.isArray(arr)?arr:Object.values(arr)).forEach(ev=>{
- if(ev.t==='h'){if(!P.dead){const g=avGroup(ev.f);hurtPlayer(ev.d,{g:g||{position:P.pos},amL:ev.am},!!ev.head,{who:ev.f||'未知玩家',w:ev.w||'',head:!!ev.head,ds:g?Math.round(Math.hypot(g.position.x-P.pos.x,g.position.z-P.pos.z)):0})}}
+ if(ev.t==='h'){if(!P.dead){const g=avGroup(ev.f);hurtPlayer(ev.d,{g:g||{position:P.pos},amL:ev.am},!!ev.head,{who:ev.f||'未知玩家',w:ev.w||'',head:!!ev.head,ds:g?Math.round(Math.hypot(g.position.x-P.pos.x,g.position.z-P.pos.z)):0});if(P.dead)sendKC(ev.f,R.me,!!ev.head)}}
+ else if(ev.t==='kc'){const e=R.av[ev.tgt];if(e)creditKill(e,!!ev.head)}
  else if(ev.t==='bh'&&R.isHost){const e=R.av[ev.tgt];if(e&&e.bot&&!e.dead){botDamage(e,ev.d,!!ev.head,ev.f,ev.am)}}})}
 function avGroup(name){const R=RAID;for(const k in R.av){const e=R.av[k];if(e.name===name)return e.g}return null}
 function doFx(key,o){const R=RAID;if(!R||R.seen.has(key)||!o)return;R.seen.add(key);if(o.f===R.me)return;(o.e||[]).forEach(playFx)}
@@ -9041,7 +9042,10 @@ function avatarDie(e,byMe){if(e.dead||e.gone)return;e.dead=true;e.deadT=0;try{st
  const g=gridNew(6,4),zw=ZW[MODE].body,items=[];const n=2+(Math.random()<.5?1:0);for(let i=0;i<n;i++)items.push(mkLoot(pickW(zw)));if(Math.random()<.6)items.push(mkIt('ammo'));if(Math.random()<.3)items.push(mkIt(pick(['smg','ar','p9'])));if(Math.random()<.35)items.push(mkIt(pick(['ifak','pain','energy','band','phone','watch','usb'])));aiDrops(e,items);
  items.forEach(it=>{if(it.dur)it.dur=Math.round(it.dur*rnd(.4,.9));autoPlace(g,it)});if(e.core)coreDrop(e,g);crates.push({kind:'body',e,x:e.g.position.x,z:e.g.position.z,y:e.y0,grid:g,searchQ:null,sT:0,zone:'body'});
  if(e.tag){e.g.remove(e.tag)}
- const R=RAID;if(R&&R.lastHit[e.pid]&&performance.now()-R.lastHit[e.pid]<4500&&e.team!==R.team){P.kills++;if(window.statPK)statPK();hitMark('kill');sfx.kill();killBanner(e,!!R.lastHead)}}
+ const R=RAID;if(R&&R.lastHit[e.pid]&&performance.now()-R.lastHit[e.pid]<4500&&e.team!==R.team&&!e.isBot){const hd=!!R.lastHead;setTimeout(()=>{if(RAID===R&&!R.dead)creditKill(e,hd)},3000)}}
+// 擊殺歸屬：房主（AI 玩家）或被擊殺的真人告訴兇手「你殺了我」，每個目標只算一次
+function creditKill(e,head){const R=RAID;if(!R||!e||!e.pid||R.kc[e.pid]||e.team===R.team)return;R.kc[e.pid]=1;P.kills++;if(window.statPK)statPK(!!(e.isBot||e.bot));try{if(typeof metaEv==='function')metaEv('kill',{head})}catch(_){}hitMark('kill');sfx.kill();killBanner(e,head)}
+function sendKC(name,tgt,head){const R=RAID;if(!R||!name)return;R.teams.forEach(t=>t.m.forEach(m=>{if(m.u&&m.n===name&&m.u!==R.me)sendEv(m.u,{t:'kc',tgt,head:head?1:0})}))}
 function avatarGone(e){if(e.dead||e.gone)return;e.gone=true;e.g.visible=false;rebuildTargets()}
 const _eu=window.eUpdate;
 window.eUpdate=function(e,dt){const R=RAID;
@@ -9060,10 +9064,10 @@ window.hitEnemy=function(e,d,part,pt,expl){const R=RAID;
   if(e.remote){if(e.dead||e.gone)return;const head=part==='head'&&!expl;if(window.statHit)statHit(head);hitMark(head?'head':'');if(head){sfx.head()}else sfx.hit();if(pt)emit('blood',pt,head?10:4,null);P.dmgDealt+=d;
    const base=Math.round(head?d/2.1:d);R.lastHit[e.pid]=performance.now();R.lastHead=head;
    const am=arguments[5]||2;if(e.isBot)sendEv(R.host,{t:'bh',tgt:e.pid,d:base,head:head?1:0,f:N.auth.name,am});else sendEv(e.owner,{t:'h',d:base,head:head?1:0,f:N.auth.name,w:curGunName(),am});return}
-  if(e.bot){const was=e.dead,r=_he.apply(this,arguments);if(!was&&e.dead&&window.statPK)statPK();return r}}
+  if(e.bot){const was=e.dead,r=_he.apply(this,arguments);if(!was&&e.dead){R.kc[e.pid]=1;if(window.statPK)statPK(true)}return r}}
  return _he.apply(this,arguments)};
 function botDamage(e,d,head,from,am){if(e.dead)return;let dm=aiArmor(e,d*(head?2.1:1),head,am||2);e.hp-=Math.round(dm);e.flinch=1;e.bot.hurt=1;
- const f=from&&(typeof from==='object'?from:avByName(from));if(f&&f.g)hear(e,f.g.position.x,f.g.position.z,f.team,true);if(e.hp<=0){e.hp=0;e.dead=true;e.deadT=0;try{startDeath(e)}catch(_){}rebuildTargets();
+ const f=from&&(typeof from==='object'?from:avByName(from));if(f&&f.g)hear(e,f.g.position.x,f.g.position.z,f.team,true);if(e.hp<=0){e.hp=0;e.dead=true;e.deadT=0;try{startDeath(e)}catch(_){}rebuildTargets();if(typeof from==='string')sendKC(from,e.pid,head);
   const g=gridNew(6,4),zw=ZW[MODE].body,items=[];for(let i=0;i<2+(Math.random()<.5?1:0);i++)items.push(mkLoot(pickW(zw)));if(Math.random()<.6)items.push(mkIt('ammo'));aiDrops(e,items);items.forEach(it=>autoPlace(g,it));crates.push({kind:'body',e,x:e.g.position.x,z:e.g.position.z,y:e.y0,grid:g,searchQ:null,sT:0,zone:'body'});if(e.tag)e.g.remove(e.tag)}}
 function avByName(n){const R=RAID;for(const k in R.av)if(R.av[k].name===n)return R.av[k];return null}
 
@@ -9328,6 +9332,7 @@ const _sh=window.shoot;window.shoot=function(){const r=_sh.apply(this,arguments)
 
 // ---------- 結束 ----------
 function finish(why){const R=RAID;if(!R||R.dead)return;R.dead=true;clearInterval(R.iv);clearInterval(R.ivb);
+ try{const outs=R.out;R.out={};for(const t in outs)if(outs[t].length)db.put('rooms/'+R.rid+'/ev/'+t+'/'+R.me+'_'+(++R.seq),outs[t]).catch(()=>{})}catch(e){}
  const st=why==='ok'?1:P.dead||why==='dead'?2:1;
  // 最後一筆狀態：撤離=1、死亡=2；房主的 AI 一併離場
  try{db.put('rooms/'+R.rid+'/pl/'+R.me,{x:+P.pos.x.toFixed(2),y:0,z:+P.pos.z.toFixed(2),yaw:0,pit:0,mv:0,cr:0,hp:P.dead?0:Math.max(1,Math.round(P.hp)),st});
@@ -9335,6 +9340,79 @@ function finish(why){const R=RAID;if(!R||R.dead)return;R.dead=true;clearInterval
  R.w.forEach(w=>w.close());N.setStatus('lobby');RAID=window.RAID=null}
 const _er=window.endRaid;window.endRaid=function(ok,why){if(RAID)finish(ok?'ok':P.dead?'dead':'out');return _er.apply(this,arguments)};
 window.RN={start,createRoom,get raid(){return RAID},BW,NAMES};
+})();
+</script>
+<script>// ================= 排行榜（總資產／K/D／撤離次數）=================
+// 每個玩家把自己的成績寫到 lb/{uid}（同時備份在 users/{uid}/lb），大廳讀全部再排序
+(function(){
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const N=()=>window.NET&&NET.auth?NET:null;
+const CATS=[['nw','總資產','NET WORTH'],['kd','K/D','KILL / DEATH'],['ex','撤離次數','EXTRACTIONS']];
+let cat='nw',cache=null,cacheT=0,busy=false,lastUp='',upT=0,err='';
+function stat(){try{return (window.STATS&&STATS.ST())||S.stat||{}}catch(e){return{}}}
+function netWorth(){let v=S.money||0;try{v+=gVal(S.stash)}catch(e){}try{if(S.safe)v+=gVal(S.safe)}catch(e){}try{v+=eqValue()}catch(e){}return Math.round(v)}
+function kdOf(pk,d){return d>0?pk/d:pk}
+function mine(){const t=stat(),pk=t.pk||0,d=t.deaths||0;
+ return {n:N()?NET.auth.name:'',nw:netWorth(),kd:+kdOf(pk,d).toFixed(2),k:pk,d,ex:Math.max(t.ext||0,S.ext||0),r:Math.max(t.raids||0,S.raids||0)}}
+// 上傳：在大廳、有變動才寫（遊戲中的裝備不算進總資產，避免出擊時數字亂跳）
+function push(force){const n=N();if(!n||(typeof running!=='undefined'&&running))return;
+ const e=mine(),key=JSON.stringify(e);if(!force&&key===lastUp)return;lastUp=key;const o=Object.assign({},e,{t:n.SV});
+ n.db.put('lb/'+n.auth.uid,o).catch(x=>{err=String(x&&x.message||x)});n.db.put('users/'+n.auth.uid+'/lb',o).catch(()=>{});
+ if(cache)cache[n.auth.uid]=Object.assign({},e,{t:Date.now()})}
+const _cs=window.cloudSaveHook;window.cloudSaveHook=function(){const r=_cs&&_cs.apply(this,arguments);clearTimeout(upT);upT=setTimeout(push,4000);return r};
+// 讀取：先讀 lb，讀不到就從 users 的戰績推算（舊玩家還沒上傳過也能上榜）
+async function load(force){const n=N();if(!n||busy)return;if(!force&&cache&&Date.now()-cacheT<60000)return;busy=true;
+ let out=null;try{const v=await n.db.get('lb');if(v&&typeof v==='object')out=v}catch(e){err=String(e&&e.message||e)}
+ try{const us=await n.db.get('users');if(us&&typeof us==='object'){out=out||{};for(const uid in us){const u=us[uid];if(!u||out[uid])continue;
+   if(u.lb&&typeof u.lb==='object'){out[uid]=u.lb;continue}
+   const t=u.stat;if(t&&typeof t==='object'&&(t.raids||0)>0)out[uid]={n:u.name||'?',nw:null,kd:+kdOf(t.pk||0,t.deaths||0).toFixed(2),k:t.pk||0,d:t.deaths||0,ex:t.ext||0,r:t.raids||0}}}}catch(e){}
+ busy=false;if(out){cache=out;cacheT=Date.now();err=''}render()}
+function fmtNW(v){if(v==null)return'—';if(v>=1e8)return(v/1e8).toFixed(2)+' 億';if(v>=1e4)return(v/1e4).toFixed(v>=1e6?0:1)+' 萬';return Math.round(v).toLocaleString('en-US')}
+function rows(){const n=N(),me=n?n.auth.uid:'';const all=Object.assign({},cache||{});if(n)all[me]=Object.assign({},all[me]||{},mine());
+ let list=Object.keys(all).map(uid=>Object.assign({uid},all[uid])).filter(r=>r&&r.n);
+ if(cat==='nw')list=list.filter(r=>typeof r.nw==='number').sort((a,b)=>b.nw-a.nw);
+ else if(cat==='kd')list=list.filter(r=>(r.r||0)>0||(r.k||0)>0).sort((a,b)=>(b.kd||0)-(a.kd||0)||(b.k||0)-(a.k||0));
+ else list=list.sort((a,b)=>(b.ex||0)-(a.ex||0)||(a.r||0)-(b.r||0));
+ return {list,me}}
+function val(r){if(cat==='nw')return`<b class="num">¥ ${fmtNW(r.nw)}</b>`;
+ if(cat==='kd')return`<b class="num">${(+r.kd||0).toFixed(2)}</b><small>${r.k||0} 殺 / ${r.d||0} 死</small>`;
+ return`<b class="num">${r.ex||0}</b><small>${r.r?Math.round((r.ex||0)/r.r*100)+'%':'—'}</small>`}
+function row(r,i,me){return`<div class="rkbR${r.uid===me?' me':''}${i<3?' rk'+(i+1):''}" data-u="${esc(r.uid)}"><i class="num">${i+1}</i><span>${esc(r.n)}${r.uid===me?'<em>你</em>':''}</span><div class="rkbV">${val(r)}</div></div>`}
+function render(){const box=$('rkbP');if(!box)return;const {list,me}=rows(),top=list.slice(0,50),mi=list.findIndex(r=>r.uid===me);
+ const c=CATS.find(c=>c[0]===cat);
+ box.innerHTML=`<div class="rkbH"><h3>排行榜</h3><small>LEADERBOARD</small><button class="rkbRf" title="重新整理">↻</button></div>
+ <div class="rkbSeg">${CATS.map(c=>`<button data-c="${c[0]}" class="${c[0]===cat?'on':''}">${c[1]}</button>`).join('')}</div>
+ <div class="rkbCap"><span>名次</span><span>玩家</span><span>${c[1]}</span></div>
+ <div class="rkbL">${top.length?top.map((r,i)=>row(r,i,me)).join(''):`<div class="rkbE">${busy||!cache?'讀取中…':'還沒有資料'}</div>`}</div>
+ ${mi>=0?`<div class="rkbL rkbMe">${row(list[mi],mi,me)}</div>`:''}
+ ${cat==='kd'?'<small class="rkbN">K/D＝擊殺玩家（含 AI 玩家）÷ 陣亡</small>':cat==='nw'?'<small class="rkbN">總資產＝資金＋倉庫＋身上裝備＋安全箱</small>':'<small class="rkbN">右側為撤離率</small>'}`}
+function click(ev){const b=ev.target.closest('button');if(b&&b.dataset.c){cat=b.dataset.c;render();try{sfx.ui&&sfx.ui()}catch(e){}return}
+ if(b&&b.classList.contains('rkbRf')){load(true);return}
+ const r=ev.target.closest('.rkbR');if(r&&N()&&window.showProfileModal){const uid=r.dataset.u;NET.db.get('users/'+uid).then(u=>showProfileModal((u&&u.name)||'?',u&&u.stat,{w:(u&&u.w)||0,l:(u&&u.l)||0})).catch(()=>{})}}
+const CSS=`#rkbP{flex:1.05;display:flex;flex-direction:column;overflow:hidden!important;padding:10px 12px}
+.rkbH{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.rkbH h3{margin:0!important;letter-spacing:.2em}.rkbH h3:before{content:'// ';color:var(--acc)}.rkbH small{font:10px var(--stn);letter-spacing:.2em;color:#6b6858;display:inline!important;margin:0!important}
+.rkbH .rkbRf{margin-left:auto;min-height:30px!important;width:34px;padding:0!important;font-size:16px!important;border-radius:2px!important}
+.rkbSeg{display:flex;gap:4px;margin-bottom:6px}.rkbSeg button{flex:1;min-height:34px!important;padding:0 6px!important;border-radius:2px!important;background:#15171a!important;border:1px solid var(--edge,#3a3a30)!important;color:#9a9c95!important;letter-spacing:.08em;font-size:13px!important}
+.rkbSeg button.on{background:#1d1f21!important;color:#f1efe8!important;border-color:var(--acc)!important;box-shadow:inset 0 -2px 0 var(--acc)}
+.rkbCap{display:grid;grid-template-columns:34px 1fr auto;gap:8px;font:10px var(--stn);letter-spacing:.16em;color:#6b6858;padding:0 6px 3px;border-bottom:1px solid rgba(0,0,0,.6)}
+.rkbL{overflow:auto;min-height:0;flex:1}.rkbL.rkbMe{flex:none;border-top:1px solid rgba(194,168,107,.5);margin-top:2px;overflow:hidden}.rkbMe .rkbR{border-bottom:0}
+.rkbR{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:6px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px;cursor:pointer}
+.rkbR i{font-style:normal;font-size:16px;color:#8f8c7c;text-align:center}
+.rkbR span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#dcd8c8;font-weight:700}.rkbR em{font-style:normal;font-size:10px;margin-left:6px;padding:1px 4px;background:var(--acc);color:#14140f;border-radius:1px;vertical-align:2px}
+.rkbV{text-align:right;line-height:1.05}.rkbV b{font-size:17px;color:#e6e0c8}.rkbV small{display:block!important;margin:0!important;font-size:10px;color:#8f8c7c}
+.rkbR.rk1 i{color:#e3c15a;text-shadow:0 0 8px rgba(227,193,90,.45)}.rkbR.rk2 i{color:#c9ccd1}.rkbR.rk3 i{color:#c88a55}
+.rkbR.rk1 i,.rkbR.rk2 i,.rkbR.rk3 i{font-size:19px;font-family:var(--stn)}
+.rkbR.me{background:linear-gradient(90deg,rgba(194,168,107,.22),rgba(194,168,107,.04))!important;box-shadow:inset 2px 0 0 var(--acc)}
+.rkbE{padding:18px 6px;color:#8f8c7c;text-align:center}.rkbN{color:#6f6c5e!important;font-size:11px;margin:5px 0 0!important}
+@media(max-height:460px){.rkbR{padding:4px 6px}.rkbSeg button{min-height:30px!important}}`;
+const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+function mount(){const pg=$('pLobby');const lb=pg&&pg.querySelector('.lb');if(!lb||$('rkbP'))return!!$('rkbP');
+ const sec=document.createElement('section');sec.className='panel';sec.id='rkbP';sec.addEventListener('click',click);const fr=$('lbFr');lb.insertBefore(sec,fr||null);
+ const tb=$('tabLobby');if(tb)tb.addEventListener('click',()=>{push();load()});render();load();return true}
+const iv=setInterval(()=>{if(mount())clearInterval(iv)},800);
+// 回到大廳時更新自己的成績
+const _ss=window.showScreen;if(_ss)window.showScreen=function(s){const r=_ss.apply(this,arguments);if(s==='hub')setTimeout(()=>{push();if($('rkbP')){render();load()}},600);return r};
+window.LBD={push,load,render,mine,get cache(){return cache},get err(){return err}};
 })();
 </script>
 </body></html>
