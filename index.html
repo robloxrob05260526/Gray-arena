@@ -9450,7 +9450,7 @@ window.RN={start,createRoom,get raid(){return RAID},BW,NAMES};
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const N=()=>window.NET&&NET.auth?NET:null;
 const CATS=[['nw','總資產','NET WORTH'],['kd','K/D','KILL / DEATH'],['ex','撤離次數','EXTRACTIONS']];
-let denied=false,cat='nw',cache=null,cacheT=0,busy=false,lastUp='',upT=0,err='';
+let lastK='',denied=false,cat='nw',cache=null,cacheT=0,busy=false,lastUp='',upT=0,err='';
 function stat(){try{return (window.STATS&&STATS.ST())||S.stat||{}}catch(e){return{}}}
 function netWorth(){let v=S.money||0;try{v+=gVal(S.stash)}catch(e){}try{if(S.safe)v+=gVal(S.safe)}catch(e){}try{v+=eqValue()}catch(e){}return Math.round(v)}
 function kdOf(pk,d){return d>0?pk/d:pk}
@@ -9463,17 +9463,34 @@ function push(force){const n=N();if(!n||(typeof running!=='undefined'&&running))
  if(cache)cache[n.auth.uid]=Object.assign({},e,{t:Date.now()})}
 const _cs=window.cloudSaveHook;window.cloudSaveHook=function(){const r=_cs&&_cs.apply(this,arguments);clearTimeout(upT);upT=setTimeout(push,4000);return r};
 // 讀取：先讀 lb，讀不到就從 users 的戰績推算（舊玩家還沒上傳過也能上榜）
-async function load(force){const n=N();if(!n||busy)return;if(!force&&cache&&Date.now()-cacheT<60000)return;busy=true;
- let out=null,okN=0;const add=v=>{if(v&&typeof v==='object'){out=out||{};for(const k in v){const a=v[k],b=out[k];if(a&&typeof a==='object'&&a.n&&(!b||(a.t||0)>=(b.t||0)))out[k]=a}}};
- for(const path of ['rooms/_lb','lb']){try{add(await n.db.get(path));okN++}catch(e){}}
- try{const us=await n.db.get('users');if(us&&typeof us==='object'){out=out||{};for(const uid in us){const u=us[uid];if(!u||out[uid])continue;
-   if(u.lb&&typeof u.lb==='object'){out[uid]=u.lb;continue}
-   const t=u.stat;if(t&&typeof t==='object'&&(t.raids||0)>0)out[uid]={n:u.name||'?',nw:null,kd:+kdOf(t.pk||0,t.deaths||0).toFixed(2),k:t.pk||0,d:t.deaths||0,ex:t.ext||0,r:t.raids||0}}okN++}}catch(e){}
- busy=false;denied=!okN;cache=out||{};cacheT=Date.now();render()}
+// 找玩家：不靠別人寫排行榜，從看得到的資料蒐集玩家 uid（同局隊伍、好友、配對佇列、名字表、其他玩家分享的名單），再逐一讀 users/{uid}
+const KK='hq_lbk';let known={};try{known=JSON.parse(localStorage.getItem(KK))||{}}catch(e){}
+function know(u){if(typeof u==='string'&&u.length>=6&&u.length<64&&!/[.#$\[\]\/]/.test(u)&&!known[u]){known[u]=1;try{localStorage.setItem(KK,JSON.stringify(known))}catch(e){}return true}return false}
+setInterval(()=>{try{const R=window.RN&&RN.raid;if(R&&R.teams&&!R._lbk){R._lbk=1;R.teams.forEach(t=>(t.m||[]).forEach(m=>know(m.u)))}}catch(e){}},4000);
+function fromStat(u){const t=u&&u.stat;if(!t||typeof t!=='object'||!((t.raids||0)>0||(t.pk||0)>0))return null;return {n:u.name||'?',nw:null,kd:+kdOf(t.pk||0,t.deaths||0).toFixed(2),k:t.pk||0,d:t.deaths||0,ex:t.ext||0,r:t.raids||0}}
+async function load(force){const n=N();if(!n||busy)return;if(!force&&cache&&Date.now()-cacheT<60000)return;busy=true;render();
+ const me=n.auth.uid,db=n.db,G=p=>db.get(p).catch(()=>undefined);let out={},okN=0;
+ const add=(uid,a)=>{if(!a||typeof a!=='object'||!a.n)return;const b=out[uid];if(!b||(b.nw==null&&a.nw!=null)||((a.t||0)>(b.t||0)&&a.nw!=null))out[uid]=a};
+ // 1) 共用的排行榜節點（新版玩家會寫）
+ for(const p of ['rooms/_lb','lb']){const v=await G(p);if(v!==undefined)okN++;if(v&&typeof v==='object')for(const k in v){know(k);add(k,v[k])}}
+ // 2) 可能可讀的集合：users、names、配對佇列、好友
+ const us=await G('users');if(us&&typeof us==='object'){okN++;for(const k in us){know(k);const u=us[k];add(k,u&&u.lb&&Object.assign({n:u.name},u.lb));add(k,fromStat(u))}}
+ const nm=await G('names');if(nm&&typeof nm==='object')for(const k in nm)know(nm[k]);
+ const q=await G('queue/duel');if(q&&typeof q==='object')for(const k in q){const e=q[k]||{};(e.uids||[]).forEach(know);if(/^R?[A-Za-z0-9]{20,}$/.test(k))know(k.replace(/^R/,''))}
+ const bx=await G('box/'+me+'/fr');if(bx&&typeof bx==='object')for(const k in bx)know(k);
+ // 3) 逐一讀每個已知玩家（users/{uid} 一定可讀），順便讀他分享的名單擴大範圍（最多兩輪、300 人）
+ const done={[me]:1};
+ for(let round=0;round<3;round++){const todo=Object.keys(known).filter(u=>!done[u]).slice(0,300-Object.keys(done).length);if(!todo.length)break;
+  for(let i=0;i<todo.length;i+=12){await Promise.all(todo.slice(i,i+12).map(async uid=>{done[uid]=1;const u=await G('users/'+uid);if(!u||typeof u!=='object')return;okN++;
+   if(u.lb&&typeof u.lb==='object')add(uid,Object.assign({n:u.name},u.lb));add(uid,fromStat(u));if(u.lbk&&typeof u.lbk==='object')for(const k in u.lbk)know(k)}))}}
+ // 分享自己的名單，讓別人也找得到大家
+ try{const ks=Object.keys(known).filter(k=>k!==me).slice(0,300);if(ks.length){const o={};ks.forEach(k=>o[k]=1);if(JSON.stringify(o)!==lastK){lastK=JSON.stringify(o);db.put('users/'+me+'/lbk',o).catch(()=>{})}}}catch(e){}
+ busy=false;denied=!okN;cache=out;cacheT=Date.now();render()}
+
 function fmtNW(v){if(v==null)return'—';if(v>=1e8)return(v/1e8).toFixed(2)+' 億';if(v>=1e4)return(v/1e4).toFixed(v>=1e6?0:1)+' 萬';return Math.round(v).toLocaleString('en-US')}
 function rows(){const n=N(),me=n?n.auth.uid:'';const all=Object.assign({},cache||{});if(n)all[me]=Object.assign({},all[me]||{},mine());
  let list=Object.keys(all).map(uid=>Object.assign({uid},all[uid])).filter(r=>r&&r.n);
- if(cat==='nw')list=list.filter(r=>typeof r.nw==='number').sort((a,b)=>b.nw-a.nw);
+ if(cat==='nw')list=list.sort((a,b)=>(typeof b.nw==='number'?b.nw:-1)-(typeof a.nw==='number'?a.nw:-1));
  else if(cat==='kd')list=list.filter(r=>(r.r||0)>0||(r.k||0)>0).sort((a,b)=>(b.kd||0)-(a.kd||0)||(b.k||0)-(a.k||0));
  else list=list.sort((a,b)=>(b.ex||0)-(a.ex||0)||(a.r||0)-(b.r||0));
  return {list,me}}
