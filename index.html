@@ -5275,11 +5275,18 @@ const scene=new THREE.Scene(),HOR=0xcfc3a6;scene.environment=raidEnv;scene.fog=n
 const cam=new THREE.PerspectiveCamera(75,1,.05,1400);cam.rotation.order='YXZ';scene.add(cam);
 const vmScene=new THREE.Scene(),vmCam=new THREE.PerspectiveCamera(56,1,.01,10);vmScene.environment=raidEnv;
 // HDRI 環境光（Poly Haven CC0 天空，512×256 RGBE，太陽本體已剪掉、地平線下改成地面色）：取代程序漸層，金屬與粗糙表面的反射更真實
+// 手機：世界材質只用球諧探針當環境光；金屬（無金屬度貼圖）才保留環境貼圖反射
+const ENVK=.75;function envFix(root){if(!touchDev||!window.RAIDPROBE)return;(root||scene).traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m||!m.isMeshStandardMaterial||m.userData.envF)return;m.userData.envF=1;if(m.metalness>=.5&&!m.metalnessMap&&!m.envMap){m.envMap=window.RAIDENV;m.needsUpdate=true}})})}
 (function(){fetch('art/env/sky_512.hdr').then(r=>r.ok?r.arrayBuffer():null).then(buf=>{if(!buf)return;const u=new Uint8Array(buf);let i=0,nl=0;while(i<u.length&&nl<2){if(u[i]===10&&u[i-1]===10)nl=2;i++}
  let ln='';while(u[i]!==10)ln+=String.fromCharCode(u[i++]);i++;const H=+ln.split(' ')[1],W=+ln.split(' ')[3],d=new Uint16Array(W*H*4),hf=THREE.DataUtils.toHalfFloat;
  for(let y=0;y<H;y++){const ry=H-1-y;for(let x=0;x<W;x++){const k=i+(y*W+x)*4,e=u[k+3],f=e?Math.pow(2,e-136):0,o=(ry*W+x)*4;d[o]=hf(u[k]*f);d[o+1]=hf(u[k+1]*f);d[o+2]=hf(u[k+2]*f);d[o+3]=hf(1)}}
  const t=new THREE.DataTexture(d,W,H,THREE.RGBAFormat,THREE.HalfFloatType);t.mapping=THREE.EquirectangularReflectionMapping;t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.encoding=THREE.LinearEncoding;t.needsUpdate=true;
- const env=pmrem.fromEquirectangular(t).texture;t.dispose();scene.environment=env;vmScene.environment=env;window.RAIDENV=env}).catch(()=>{})})();
+ const env=pmrem.fromEquirectangular(t).texture;t.dispose();scene.environment=env;vmScene.environment=env;window.RAIDENV=env;
+ if(touchDev){const sh=new THREE.SphericalHarmonics3(),b=[],dir=new THREE.Vector3(),c=new THREE.Vector3();let tw=0;
+  for(let y=0;y<H;y+=2){const ry=H-1-y,lat=((ry+.5)/H-.5)*Math.PI,cl=Math.cos(lat),sl=Math.sin(lat);for(let x=0;x<W;x+=2){const k=i+(y*W+x)*4,e=u[k+3],f=e?Math.pow(2,e-136):0,ph=((x+.5)/W-.5)*Math.PI*2;
+   dir.set(Math.cos(ph)*cl,sl,Math.sin(ph)*cl);THREE.SphericalHarmonics3.getBasisAt(dir,b);c.set(u[k]*f,u[k+1]*f,u[k+2]*f);tw+=cl;for(let j=0;j<9;j++)sh.coefficients[j].addScaledVector(c,b[j]*cl)}}
+  const nrm=4*Math.PI/tw;for(let j=0;j<9;j++)sh.coefficients[j].multiplyScalar(nrm);
+  const pr=new THREE.LightProbe(sh,ENVK);scene.add(pr);window.RAIDPROBE=pr;scene.environment=null;envFix()}}).catch(()=>{})})();
 vmScene.add(new THREE.HemisphereLight(lin(0xdfe8f0),lin(0x51463a),.55));const vmSun=new THREE.DirectionalLight(lin(0xffe6c4),1.5);vmSun.position.set(.6,1,.4);vmScene.add(vmSun);
 const hemi=new THREE.HemisphereLight(lin(0xc4d6e6),lin(0x5a4c3c),.45);scene.add(hemi);
 const sun=new THREE.DirectionalLight(lin(0xffdcae),3);sun.castShadow=true;
@@ -7537,7 +7544,7 @@ function clearLootMarks(){crates.forEach(c=>{if(c.mk){scene.remove(c.mk);scene.r
 // ================= 開局 / 結算 =================
 let QApplied=null,DRS=1,BASEV=75,QS=null,resToast=0;
 function resInfo(){const s=new THREE.Vector2();R.getDrawingBufferSize(s);const dpr=Math.max(devicePixelRatio||1,1);return {w:s.x,h:s.y,p:Math.round(R.getPixelRatio()/dpr*100)}}
-function setPR(){const dpr=Math.max(devicePixelRatio||1,1),f=+S.set.rp||.85;const RH={low:640,mid:880,high:1000,ultra:1200}[QS||S.set.q]||900,cap=touchDev?RH*(f/.85)/Math.max(300,Math.min(innerWidth,innerHeight)):3;const pr=Math.max(.75,Math.min(dpr*f*DRS,3,cap*DRS));if(Math.abs(R.getPixelRatio()-pr)>.01){R.setPixelRatio(pr);resize()}if(POST.mComp){const k=Math.min(1,pr/dpr);POST.mComp.uniforms.sharp.value=.2+Math.max(0,Math.min(.5,1-k))*.55}const ci=document.getElementById('curRes');if(ci){const r=resInfo();ci.textContent=r.w+'×'+r.h+'（螢幕原生的 '+r.p+'%）'}}
+function setPR(){const dpr=Math.max(devicePixelRatio||1,1),f=+S.set.rp||.85;const RH={low:440,mid:520,high:600,ultra:720}[QS||S.set.q]||540,/*MOBILEFILL*/cap=touchDev?RH*(f/.85)/Math.max(300,Math.min(innerWidth,innerHeight)):3;const pr=Math.max(.75,Math.min(dpr*f*DRS,3,cap*DRS));if(Math.abs(R.getPixelRatio()-pr)>.01){R.setPixelRatio(pr);resize()}if(POST.mComp){const k=Math.min(1,pr/dpr);POST.mComp.uniforms.sharp.value=.2+Math.max(0,Math.min(.5,1-k))*.55}const ci=document.getElementById('curRes');if(ci){const r=resInfo();ci.textContent=r.w+'×'+r.h+'（螢幕原生的 '+r.p+'%）'}}
 function applyQuality(){const q=QS||S.set.q;if(q===QApplied)return;QApplied=q;const dpr=devicePixelRatio||1;DRS=1;setPR();POST.on=q!=='low';POST.bloom=q==='high'||q==='ultra';POST.ms=POST.bloom&&(!touchDev||q==='ultra');POST.ao=touchDev?q==='ultra':(q==='high'||q==='ultra');POST.rays=q==='high'||q==='ultra';POST.w=0;
  const sh=q!=='low';R.shadowMap.enabled=sh;sun.castShadow=sh;hubSpot.castShadow=sh;const ms=q==='low'?1024:q==='mid'?(touchDev?1024:2048):(touchDev&&q==='high'?2048:4096);sun.shadow.mapSize.set(ms,ms);const ex=q==='ultra'?48:38;Object.assign(sun.shadow.camera,{left:-ex,right:ex,top:ex,bottom:-ex});sun.shadow.camera.updateProjectionMatrix();if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
  [scene,hubScene,vmScene].forEach(s=>s.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)}));resize()}
@@ -7731,7 +7738,7 @@ function dsTick(dt){if(!touchDev||!POST.on)return;if(S.set.autoRes===false){POST
  // 只有「遊戲邏輯 update」本身超出預算才算 CPU 瓶頸。手機上 renderRaid 的 JS 時間大多是在等 GPU 消化前一幀（GPU 背壓），那時降解析度正好有用；
  // 能讀到 GPU 計時（EXT_disjoint_timer_query）時直接看 GPU 實際時間：GPU 很閒卻掉幀才不降解析度
  const gk=GPUT.ok&&GPUT.avg>0,cpuB=FCPU.ua>T*.55||(gk&&GPUT.avg<T*.55&&f>.08);
- if(cpuB){DS.good=0;if(POST.ds<1)POST.ds=Math.min(1,POST.ds+.02)}else if(f>.08){POST.ds=Math.max(.67,POST.ds-(f>.3?.08:.04));DS.good=0}else if(f<.02){if(++DS.good>=(AUTOFPS?2:3)){POST.ds=Math.min(1,POST.ds+(AUTOFPS?.05:.03));DS.good=1}}else DS.good=0}
+ if(cpuB){DS.good=0;if(POST.ds<1)POST.ds=Math.min(1,POST.ds+.02)}else if(f>.08){POST.ds=Math.max(.75,POST.ds-(f>.3?.08:.04));DS.good=0}else if(f<.02){if(++DS.good>=(AUTOFPS?2:3)){POST.ds=Math.min(1,POST.ds+(AUTOFPS?.05:.03));DS.good=1}}else DS.good=0}
 function paceAuto(dt){dsTick(dt);if(!touchDev||(S.set.fps&&S.set.fps!=='auto'))return;const cap=AUTOFPS||Math.round(1000/PACE.vs),eff=Math.max(1000/cap,PACE.vs);
  PACE.acc+=dt;PACE.n++;if(dt*1000>eff*1.4)PACE.miss++;if(PACE.acc<3)return;const miss=PACE.miss/PACE.n;PACE.acc=0;PACE.n=0;PACE.miss=0;
  PACE.bad=miss>.12?(PACE.bad||0)+1:0;if(PACE.bad>=2&&(!POST.on||POST.ds<=.82||FCPU.ua>eff*.55)){PACE.bad=0;const hz=1000/PACE.vs;let nx=0;for(let d=2;d<5;d++){const r=Math.round(hz/d);if(r<cap-2&&r>=40){nx=r;break}}if(nx){AUTOFPS=nx;if(S.set.perf)console.log('[pace] lock',nx,'miss',miss.toFixed(2))}}}
@@ -9743,10 +9750,10 @@ window.LBD={push,load,render,mine,get cache(){return cache},get err(){return err
  // 2) 手機：植被（樹葉、灌木、草）改用頂點光照材質，片段著色器只剩貼圖取樣，大幅減少樹林區的填充負擔
  if(touchDev){const LB=new Map();
   function lamb(m0){let m=LB.get(m0);if(m)return m;m=new THREE.MeshLambertMaterial({map:m0.map,alphaTest:m0.alphaTest,side:m0.side,color:m0.color.clone().multiply(new THREE.Color(.82,.87,.88)),fog:m0.fog});
-   m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('( gl_FrontFacing ) ? vLightFront : vLightBack','vLightFront').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack','vIndirectFront')};
+   m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <lights_lambert_vertex>',THREE.ShaderChunk.lights_lambert_vertex.split('getLightProbeIrradiance( lightProbe, geometry )').join('vec3(0.)').split('getLightProbeIrradiance( lightProbe, backGeometry )').join('vec3(0.)'));sh.fragmentShader=sh.fragmentShader.replace('( gl_FrontFacing ) ? vLightFront : vLightBack','vLightFront').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack','vIndirectFront')};
    m.customProgramCacheKey=()=>'folL';LB.set(m0,m);return m}
   const conv=()=>scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||Array.isArray(o.material))return;const m=o.material;if(m&&m.isMeshStandardMaterial&&m.alphaTest>0&&m.map&&(o.isInstancedMesh||(o.geometry&&o.geometry.userData&&o.geometry.userData.cross)))o.material=lamb(m)});
-  const _sr=window.startRaid;window.startRaid=function(){conv();try{bakeFoli()}catch(e){console.warn(e)}const r=_sr.apply(this,arguments);setTimeout(()=>{conv();try{bakeFoli()}catch(e){}},4000);return r}}
+  const _sr=window.startRaid;window.startRaid=function(){conv();try{bakeFoli()}catch(e){console.warn(e)}const r=_sr.apply(this,arguments);try{envFix()}catch(e){}setTimeout(()=>{conv();try{bakeFoli();envFix()}catch(e){}},4000);setTimeout(()=>{try{envFix()}catch(e){}},12000);return r}}
 })();
 </script>
 </body></html>
