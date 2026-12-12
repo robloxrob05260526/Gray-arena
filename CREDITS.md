@@ -21,7 +21,7 @@
 | metal_toolbox.glb | https://polyhaven.com/a/metal_toolbox |
 
 ## 其他既有素材
-art/t、art/s、art/g、art/i、snd 為專案原有素材，來源未在此記錄。
+art/t、art/s、art/g、art/i、snd/m_* 為專案原有素材，來源未在此記錄。
 
 ## 士兵模型（soldier.glb）
 This work is based on "Modern Soldier" (https://sketchfab.com/3d-models/modern-soldier-358b4fb07f0146cb9b9063342db5897a) by Blue Spirit (https://sketchfab.com/Blue-Spirit) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
@@ -235,3 +235,52 @@ In-world loot containers (tools/pipeline/containers: mk.mjs + ctable.json). Sket
 - art/m/c_wallcon.glb — "Large Wall-Mounted Computer Console" by dradnon (https://sketchfab.com/3d-models/large-wall-mounted-computer-console-298b7d9b68064618a3819d1a8fae4baf), CC Attribution
 - art/m/c_cab.glb — "Armored Cabinet" by rayferric (https://sketchfab.com/3d-models/armored-cabinet-d16736e243904210b938590a42c8ea88), CC Attribution
 - art/m/c_{crane,hlamp,wlamp,cam,ext,pbox,shelf,mrack,desk,cart,comp,shutter}.glb — Poly Haven (https://polyhaven.com) CC0: overhead_crane, hanging_industrial_lamp, industrial_wall_lamp, security_camera_01, korean_fire_extinguisher_01, power_box_01, steel_frame_shelves_02, worn_metal_rack, metal_office_desk, tool_cart, old_military_compressor, rollershutter_door
+
+## 音效（snd/r/*.mp3，2026-12 寫實音效 v2）
+全部為 **CC0**（公眾領域，可商用、免署名）。已切片、去低頻風噪、正規化並壓成 48–96 kbps MP3；切片腳本 `tools/pipeline/audio/build.py`。
+
+**槍聲（每把槍的近距離與中距離實錄、室外回音尾巴）**：[The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library)（Ben Jaszczak 等，CC0）「Prepared SFX Library」。
+遊戲槍種對應的實錄槍：p9=Walther PPQ、m45=1911、r50=S&W 642、smg/vk9=Carl Gustav M45、pdw=PPSh、ar=AR-15、k47=AK-47、k74=Savage 10 .300 BLK、l46=SKS、br17=Arisaka、dmr=Marlin 336、sv=Mosin Nagant、s98=Tikka T3、l338=Springfield 1917、sg=Benelli Nova、sa12=Charles Daly。
+snd/m_*.mp3（換彈、拉栓）沿用專案既有素材。
+
+**Freesound（CC0）**：消音槍聲、子彈飛掠、命中、跳彈、倒地、腳步（水泥/碎石/草地/木頭/金屬）、風、森林、鳥叫、廠房低鳴、遠方交火。
+
+| Freesound ID | 標題 | 作者 | 網址 |
+|---|---|---|---|
+| 30932 | bullet ricochet.wav | aust_paul | https://freesound.org/people/aust_paul/sounds/30932/ |
+| 138480 | Bullet Blood 3 | JustInvoke | https://freesound.org/people/JustInvoke/sounds/138480/ |
+| 144444 | bullet impacts | pushkin | https://freesound.org/people/pushkin/sounds/144444/ |
+| 148840 | ricochet.mp3 | cedarstudios | https://freesound.org/people/cedarstudios/sounds/148840/ |
+| 182263 | Foley bullet hit metal 02.wav | martian | https://freesound.org/people/martian/sounds/182263/ |
+| 182815 | Silenced Sniper Rifle.flac | qubodup | https://freesound.org/people/qubodup/sounds/182815/ |
+| 263513 | AR15 Various Sounds | wadaltmon | https://freesound.org/people/wadaltmon/sounds/263513/ |
+| 319222 | Single Rock hit Dirt.wav | worthahep88 | https://freesound.org/people/worthahep88/sounds/319222/ |
+| 319228 | Single Rock hitting wood 2.wav | worthahep88 | https://freesound.org/people/worthahep88/sounds/319228/ |
+| 331167 | Grass_Footsteps.wav | Adielees9 | https://freesound.org/people/Adielees9/sounds/331167/ |
+| 351371 | HeavyBulletPing.mp3 | wilhellboy | https://freesound.org/people/wilhellboy/sounds/351371/ |
+| 384715 | Distant Gunshot 3.wav | morganpurkis | https://freesound.org/people/morganpurkis/sounds/384715/ |
+| 384717 | Distant Gunshot 1.wav | morganpurkis | https://freesound.org/people/morganpurkis/sounds/384717/ |
+| 392975 | Ricochet 2.wav | morganpurkis | https://freesound.org/people/morganpurkis/sounds/392975/ |
+| 399550 | bullet hits the car | BorekPL | https://freesound.org/people/BorekPL/sounds/399550/ |
+| 404334 | Firefight | TheBuilder15 | https://freesound.org/people/TheBuilder15/sounds/404334/ |
+| 417994 | Body fall.wav | DylanTheFish | https://freesound.org/people/DylanTheFish/sounds/417994/ |
+| 423301 | VisceralBulletImpacts.wav | u1769092 | https://freesound.org/people/u1769092/sounds/423301/ |
+| 459964 | Footsteps on concrete | florianreichelt | https://freesound.org/people/florianreichelt/sounds/459964/ |
+| 459970 | Footsteps on hollow wood | florianreichelt | https://freesound.org/people/florianreichelt/sounds/459970/ |
+| 466073 | BIRDS IN COUNTRYSIDE – 2 | SamuelGremaud | https://freesound.org/people/SamuelGremaud/sounds/466073/ |
+| 505238 | Whizzby | Daleonfire | https://freesound.org/people/Daleonfire/sounds/505238/ |
+| 521587 | Hiking Boot Footsteps on Grass | Fission9 | https://freesound.org/people/Fission9/sounds/521587/ |
+| 521588 | Hiking Boot Footsteps on Gravel | Fission9 | https://freesound.org/people/Fission9/sounds/521588/ |
+| 523373 | Woods_ambience_summer_UK_birds_light_wind_through_trees_wings_flapping | nickmaysoundmusic | https://freesound.org/people/nickmaysoundmusic/sounds/523373/ |
+| 523374 | Open_field_winds_summer_ambience.wav | nickmaysoundmusic | https://freesound.org/people/nickmaysoundmusic/sounds/523374/ |
+| 530589 | Footsteps_Boots_Gritty_Ground_(Gravel).wav | Nox_Sound | https://freesound.org/people/Nox_Sound/sounds/530589/ |
+| 543685 | Footsteps_Wood_Walk_Mono.wav | Nox_Sound | https://freesound.org/people/Nox_Sound/sounds/543685/ |
+| 556715 | Walking on Metal Floor | NachtmahrTV | https://freesound.org/people/NachtmahrTV/sounds/556715/ |
+| 696374 | Walking on metal | Sanderboah | https://freesound.org/people/Sanderboah/sounds/696374/ |
+| 789222 | Fly-by whiz SFX (subsonic) | modusmogulus | https://freesound.org/people/modusmogulus/sounds/789222/ |
+| 789388 | Bullet impact ground (subsonic) SFX | modusmogulus | https://freesound.org/people/modusmogulus/sounds/789388/ |
+| 813622 | Footsteps - Stone, Rock, Concrete, Cement | SecureSubset | https://freesound.org/people/SecureSubset/sounds/813622/ |
+| 828790 | SIG Sauer P226 (Suppressed) | areniporgen | https://freesound.org/people/areniporgen/sounds/828790/ |
+| 855244 | Distant Gunfire 3 | qubodup | https://freesound.org/people/qubodup/sounds/855244/ |
+| 855248 | Real Bullet Flyby Sound | qubodup | https://freesound.org/people/qubodup/sounds/855248/ |
+| 883872 | Industrial Hall Drone | Qvantor | https://freesound.org/people/Qvantor/sounds/883872/ |
