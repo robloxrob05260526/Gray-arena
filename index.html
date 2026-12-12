@@ -9756,4 +9756,118 @@ window.LBD={push,load,render,mine,get cache(){return cache},get err(){return err
   const _sr=window.startRaid;window.startRaid=function(){conv();try{bakeFoli()}catch(e){console.warn(e)}const r=_sr.apply(this,arguments);try{envFix()}catch(e){}setTimeout(()=>{conv();try{bakeFoli();envFix()}catch(e){}},4000);setTimeout(()=>{try{envFix()}catch(e){}},12000);return r}}
 })();
 </script>
+<script>// ================= 烘焙光照（M7.0）：開局一次把全圖太陽陰影＋環境光遮蔽烤成貼圖 =================
+// 兩層太陽陰影圖（核心區 ±128 m 細、全圖 ±512 m 粗）＋兩層俯視高度→環境光遮蔽（AO）。
+// 所有世界材質（含士兵、植物）多取樣 5～6 次就有：全距離的建築／樹影、物件落地的接觸陰影、屋簷與樹冠下較暗。
+// 手機：即時陰影整個關掉（原本每個像素 17 次取樣＋每 3 幀重畫一次陰影圖），士兵改用腳下圓形陰影 → 更快也更好看。
+(function(){
+ const BK=window.BK={on:false,rts:[],u:{bkS0:{value:null},bkS1:{value:null},bkA0:{value:null},bkA1:{value:null},
+  bkM0:{value:new THREE.Matrix4()},bkM1:{value:new THREE.Matrix4()},bkN0:{value:new THREE.Matrix4()},bkN1:{value:new THREE.Matrix4()},
+  bkP:{value:new THREE.Vector4()},bkB:{value:new THREE.Vector4()},bkQ:{value:new THREE.Vector4()}}};
+ const CORE=128,WORLD=512,HMIN=-6,HRNG=70;
+ const SC=THREE.ShaderChunk;
+ SC.common+='\n#ifdef BKS\nvarying vec3 vBkW;varying vec3 vBkN;\n#endif\n';
+ SC.worldpos_vertex+='\n#ifdef BKS\n{vec4 bw=vec4(transformed,1.);vec3 bn=objectNormal;\n#ifdef USE_INSTANCING\nbw=instanceMatrix*bw;bn=mat3(instanceMatrix)*bn;\n#endif\nbw=modelMatrix*bw;vBkW=bw.xyz;vBkN=mat3(modelMatrix)*bn;}\n#endif\n';
+ SC.packing+=`
+#ifdef BKS
+uniform sampler2D bkS0,bkS1,bkA0,bkA1;uniform mat4 bkM0,bkM1,bkN0,bkN1;uniform vec4 bkP,bkB,bkQ;
+float bkCmp(sampler2D t,vec2 uv,float z){return step(z,unpackRGBAToDepth(texture2D(t,uv)));}
+float bkPCF(sampler2D t,vec3 c,float ts){vec2 p=c.xy/ts-.5;vec2 f=fract(p);vec2 b=(floor(p)+.5)*ts;
+ float a=bkCmp(t,b,c.z),e=bkCmp(t,b+vec2(ts,0.),c.z),g=bkCmp(t,b+vec2(0.,ts),c.z),h=bkCmp(t,b+vec2(ts),c.z);return mix(mix(a,e,f.x),mix(g,h,f.x),f.y);}
+bool bkOut(vec2 u){return any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)));}
+vec3 bkNrm(){vec3 n=normalize(vBkN);return dot(n,cameraPosition-vBkW)<0.?-n:n;}
+float bkSun(){vec3 n=bkNrm();float m=max(abs(vBkW.x),abs(vBkW.z));float s=1.;
+ if(m<bkP.x){vec4 c=bkM0*vec4(vBkW+n*bkB.z,1.);s=bkPCF(bkS0,vec3(c.xy,c.z-bkB.x),bkP.y);}
+ else{vec4 c=bkM1*vec4(vBkW+n*bkB.w,1.);if(!bkOut(c.xy)&&c.z<1.)s=bkPCF(bkS1,vec3(c.xy,c.z-bkB.y),bkP.z);}
+ #ifdef BKSOFT
+ s=mix(1.,s,.55);
+ #endif
+ return mix(1.,s,bkP.w);}
+float bkAO(){vec3 n=bkNrm();float m=max(abs(vBkW.x),abs(vBkW.z));vec3 w=vBkW;vec4 t;
+ if(m<bkQ.x){w.xz+=n.xz*.6;vec4 c=bkN0*vec4(w,1.);t=texture2D(bkA0,c.xy);}
+ else{w.xz+=n.xz*1.1;vec4 c=bkN1*vec4(w,1.);if(bkOut(c.xy))return 1.;t=texture2D(bkA1,c.xy);}
+ float dy=vBkW.y-(${HMIN.toFixed(1)}+t.g*${HRNG.toFixed(1)});
+ return mix(t.r,1.,smoothstep(.25,2.4,dy))*mix(1.,bkQ.y,smoothstep(.6,2.6,-dy));}
+#endif
+`;
+ SC.lights_fragment_begin='#ifdef BKS\nfloat bkSunV=bkSun()*mix(1.,bkAO(),.4);\n#endif\n'+SC.lights_fragment_begin.replace('getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );','getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );\n#ifdef BKS\ndirectLight.color*=bkSunV;\n#endif\n');
+ SC.dithering_fragment+='\n#if defined(BKS)&&defined(BKDBG)\ngl_FragColor=vec4(vec3(bkAO()),1.);\n#endif\n';
+ SC.aomap_fragment+='\n#ifdef BKS\nreflectedLight.indirectDiffuse*=bkAO()*bkQ.z;\n#endif\n';
+ SC.meshlambert_frag=SC.meshlambert_frag.replace('* getShadowMask();','* getShadowMask()\n#ifdef BKS\n*bkSun()*mix(1.,bkAO(),.4)\n#endif\n;');
+
+ // 套到材質：只認標準／物理／Lambert／Phong；保留原本的 onBeforeCompile 與快取鍵
+ function bkMat(m,fresh){if(!m||m.userData.bk||!(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial))return;if(fresh&&R.properties.get(m).currentProgram)return;m.userData.bk=1;
+  const ob=m.onBeforeCompile,own=Object.prototype.hasOwnProperty.call(m,'customProgramCacheKey')?m.customProgramCacheKey:null;
+  m.defines=Object.assign({},m.defines||{},{BKS:''},m.alphaTest>0?{BKSOFT:''}:{});
+  m.onBeforeCompile=function(sh,r){if(ob)ob.call(this,sh,r);Object.assign(sh.uniforms,BK.u)};
+  m.customProgramCacheKey=function(){return (own?own.call(m):ob.toString())+'|bk'};m.needsUpdate=true}
+ // fresh：開打後只改還沒編譯過的材質，避免中途重編著色器卡頓
+ function bkApply(root,fresh){if(!BK.on)return;(root||scene).traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(m=>bkMat(m,fresh))})}
+ BK.apply=bkApply;
+
+ // 用 three 自己的陰影圖管線烘：透明貼圖（樹葉）、可見性、castShadow 都照即時陰影的規則
+ function shotLight(pos,tgt,up,fit){const L=new THREE.DirectionalLight(0xffffff,0);L.castShadow=true;L.position.copy(pos);L.target.position.copy(tgt);
+  const c=L.shadow.camera;if(up)c.up.copy(up);L.updateMatrixWorld();L.target.updateMatrixWorld();c.position.copy(pos);c.lookAt(tgt);c.updateMatrixWorld();fit(c);c.updateProjectionMatrix();return L}
+ function fitBox(ext,y0,y1){return c=>{const v=new THREE.Vector3();let a=[1e9,-1e9,1e9,-1e9,1e9,-1e9];
+  for(const x of [-ext,ext])for(const y of [y0,y1])for(const z of [-ext,ext]){v.set(x,y,z).applyMatrix4(c.matrixWorldInverse);a=[Math.min(a[0],v.x),Math.max(a[1],v.x),Math.min(a[2],v.y),Math.max(a[3],v.y),Math.min(a[4],v.z),Math.max(a[5],v.z)]}
+  c.left=a[0];c.right=a[1];c.bottom=a[2];c.top=a[3];c.near=Math.max(.5,-a[5]-2);c.far=-a[4]+2}}
+ const Q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),QS=new THREE.Scene(),QC=new THREE.OrthographicCamera(-1,1,1,-1,0,1);Q.frustumCulled=false;QS.add(Q);
+ const VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+ const mAO=new THREE.ShaderMaterial({uniforms:{tH:{value:null},ext:{value:1},ts:{value:1},nr:{value:1},fr:{value:1}},vertexShader:VS,depthTest:false,depthWrite:false,toneMapped:false,
+  fragmentShader:`#include <packing>
+uniform sampler2D tH;uniform float ext,ts,nr,fr;varying vec2 vUv;
+float H(vec2 u){return 100.-(nr+unpackRGBAToDepth(texture2D(tH,u))*(fr-nr));}
+void main(){float h0=H(vUv);float o=0.;
+ for(int i=0;i<28;i++){float fi=float(i);float a=fi*2.39996+.6;float r=mix(.25,7.,pow((fi+.5)/28.,1.35));vec2 d=vec2(cos(a),sin(a))*r/(2.*ext);
+  float dh=H(vUv+d)-h0;o+=clamp(dh/(r*.9+.1),0.,1.)*(1.-r/10.)*(1.+1.4*exp(-r*1.6));}
+ float ao=clamp(1.-o/28.*1.3,.28,1.);
+ gl_FragColor=vec4(ao,clamp((h0-(${HMIN.toFixed(1)}))/${HRNG.toFixed(1)},0.,1.),0.,1.);}`});
+ const mBl=new THREE.ShaderMaterial({uniforms:{t:{value:null},d:{value:new THREE.Vector2()}},vertexShader:VS,depthTest:false,depthWrite:false,toneMapped:false,
+  fragmentShader:'uniform sampler2D t;uniform vec2 d;varying vec2 vUv;void main(){vec4 c=texture2D(t,vUv);float g=c.g;float a=c.r*.4;float w=.4;for(int i=1;i<=2;i++){float fi=float(i);vec4 p=texture2D(t,vUv+d*fi),q=texture2D(t,vUv-d*fi);float wp=.3/fi*step(abs(p.g-g),.02),wq=.3/fi*step(abs(q.g-g),.02);a+=p.r*wp+q.r*wq;w+=wp+wq;}gl_FragColor=vec4(a/w,g,0.,1.);}'});
+ function pass(mat,rt){Q.material=mat;R.setRenderTarget(rt);R.clear();R.render(QS,QC)}
+ function newRT(n){return new THREE.WebGLRenderTarget(n,n,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false,depthBuffer:false})}
+
+ BK.bake=function(){const t0=performance.now();const n0=touchDev?2048:2048;
+  // 暫時：所有植被區塊可見、士兵與其他會動的東西不投影
+  const hid=[],cs=[];FOLI.forEach(c=>{if(!c.visible&&!(c.userData&&c.userData.off)&&!(c.userData&&c.userData.baked)){c.visible=true;hid.push(c)}});
+  scene.traverse(o=>{if(o.isSkinnedMesh){let p=o;while(p.parent&&p.parent!==scene)p=p.parent;p.traverse(q=>{if(q.castShadow){q.castShadow=false;cs.push(q)}})}});
+  const SM=R.shadowMap,en=SM.enabled,au=SM.autoUpdate,rt0=R.getRenderTarget();SM.enabled=true;SM.autoUpdate=true;
+  const sunL=[],topL=[];
+  for(const [ext,n] of [[CORE,n0],[WORLD,n0]]){
+   const L=shotLight(SUNDIR.clone().multiplyScalar(900),new THREE.Vector3(),null,fitBox(ext,HMIN,48));L.shadow.mapSize.set(n,n);sunL.push(L);
+   const T=shotLight(new THREE.Vector3(0,100,0),new THREE.Vector3(),new THREE.Vector3(0,0,-1),c=>{c.left=-ext;c.right=ext;c.top=ext;c.bottom=-ext;c.near=1;c.far=100-HMIN+2});T.shadow.mapSize.set(n,n);topL.push(T)}
+  // 陰影圖只能在 R.render 進行中畫（需要渲染狀態）：畫一個 1×1 的假物件，在它的 onBeforeRender 裡直接叫陰影圖管線
+  const spass=Ls=>{const DS=new THREE.Scene(),RT1=new THREE.WebGLRenderTarget(1,1),dm=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial());dm.frustumCulled=false;
+   dm.onBeforeRender=()=>{dm.onBeforeRender=()=>{};SM.needsUpdate=true;SM.render(Ls,scene,cam)};DS.add(dm);R.setRenderTarget(RT1);R.render(DS,cam);RT1.dispose();dm.geometry.dispose();dm.material.dispose()};
+  spass(sunL);
+  // 俯視高度圖要畫「朝上的正面」（陰影圖預設畫背面＝箱子底面，高度會全變成地面）
+  const sd=[];scene.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(m=>{if(m&&m.side===THREE.FrontSide&&!m.userData.bkSd){m.userData.bkSd=1;sd.push([m,m.shadowSide]);m.shadowSide=THREE.FrontSide}})});
+  const gcs=ground.castShadow;ground.castShadow=true;spass(topL);ground.castShadow=gcs;sd.forEach(([m,v])=>{m.shadowSide=v;delete m.userData.bkSd});
+  SM.enabled=en;SM.autoUpdate=au;hid.forEach(c=>c.visible=false);cs.forEach(q=>q.castShadow=true);if(typeof foliageCull==='function')foliageCull.dirty=1;
+  // 高度圖 → AO
+  const ao=[];topL.forEach((T,i)=>{const ext=i?WORLD:CORE,n=T.shadow.mapSize.x,c=T.shadow.camera,a=newRT(n),b=newRT(n);
+   Object.assign(mAO.uniforms,{});mAO.uniforms.tH.value=T.shadow.map.texture;mAO.uniforms.ext.value=ext;mAO.uniforms.nr.value=c.near;mAO.uniforms.fr.value=c.far;pass(mAO,a);
+   mBl.uniforms.t.value=a.texture;mBl.uniforms.d.value.set(1/n,0);pass(mBl,b);mBl.uniforms.t.value=b.texture;mBl.uniforms.d.value.set(0,1/n);pass(mBl,a);
+   b.dispose();T.shadow.map.dispose();ao.push(a)});
+  R.setRenderTarget(rt0);
+  BK.rts.forEach(r=>r.dispose());BK.rts=[sunL[0].shadow.map,sunL[1].shadow.map,ao[0],ao[1]];
+  const U=BK.u;U.bkS0.value=sunL[0].shadow.map.texture;U.bkS1.value=sunL[1].shadow.map.texture;U.bkA0.value=ao[0].texture;U.bkA1.value=ao[1].texture;
+  U.bkM0.value.copy(sunL[0].shadow.matrix);U.bkM1.value.copy(sunL[1].shadow.matrix);U.bkN0.value.copy(topL[0].shadow.matrix);U.bkN1.value.copy(topL[1].shadow.matrix);
+  const dz=L=>1/(L.shadow.camera.far-L.shadow.camera.near);// 每公尺多少深度
+  U.bkP.value.set(CORE-4,1/sunL[0].shadow.mapSize.x,1/sunL[1].shadow.mapSize.x,1);
+  U.bkB.value.set(.06*dz(sunL[0]),.35*dz(sunL[1]),.10,.45);
+  U.bkQ.value.set(CORE-4,.72,touchDev?1.55:1.12,0);
+  BK.on=true;bkApply();BK.ms=performance.now()-t0;if(S.set.perf)console.log('[perf] light bake',BK.ms.toFixed(0)+'ms')};
+
+ // 手機：烘焙陰影取代即時陰影；士兵用腳下圓形陰影
+ BK.rtOff=()=>touchDev&&BK.on&&S.set.bkRT!==true;
+ const _aq=window.applyQuality;window.applyQuality=function(){const r=_aq.apply(this,arguments);if(BK.rtOff()&&sun.castShadow){sun.castShadow=false;if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}return r};
+ const BLOB=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(0,0,0,.62)');g.addColorStop(.5,'rgba(0,0,0,.38)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
+  const t=new THREE.CanvasTexture(c);return new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,fog:true})})();
+ const BLOBG=new THREE.PlaneGeometry(1.15,1.15).rotateX(-Math.PI/2);
+ const _ms=window.makeSoldier;window.makeSoldier=function(){const so=_ms.apply(this,arguments),g=so&&so.g;if(g&&!window.HUBBUILD){if(touchDev){const b=new THREE.Mesh(BLOBG,BLOB);b.position.y=.04;b.renderOrder=1;b.raycast=()=>{};b.userData.blob=1;g.add(b)}if(BK.on)bkApply(g,1)}return so};
+ const _sr=window.startRaid;window.startRaid=function(){const r=_sr.apply(this,arguments);try{if(!BK.on)BK.bake();else bkApply();if(BK.rtOff()&&sun.castShadow){sun.castShadow=false;if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}catch(e){console.warn('bake',e)}
+  setTimeout(()=>{try{bkApply(null,1)}catch(e){}},4000);setTimeout(()=>{try{bkApply(null,1)}catch(e){}},12000);return r};
+})();
+</script>
 </body></html>
