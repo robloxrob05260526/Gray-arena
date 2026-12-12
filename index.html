@@ -5259,7 +5259,7 @@ const sfx={
  ui:()=>tone(1400,.04,'sine',.05),buy:()=>{tone(880,.08,'sine',.07);tone(1320,.1,'sine',.06,.06)},sell:()=>{tone(1320,.06,'sine',.06);tone(1760,.12,'sine',.06,.05)}};
 
 // ================= 渲染器 / 環境 =================
-const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+const R=new THREE.WebGLRenderer({antialias:!touchDev,powerPreference:'high-performance'});// 手機：場景先畫進後製渲染目標再做 FXAA，畫布本身的 4 倍多重取樣用不到，只會白白多一次全螢幕解析
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.95;
 R.shadowMap.enabled=true;R.shadowMap.type=touchDev?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;R.autoClear=false;$('view').appendChild(R.domElement);
 const lin=h=>new THREE.Color(h).convertSRGBToLinear();
@@ -5301,8 +5301,8 @@ const POST={on:false,bloom:false,ms:false,ao:false,rays:false,rt:null,b1:null,b2
  POST.mBlur=M({t:{value:null},d:{value:new THREE.Vector2()}},'uniform sampler2D t;uniform vec2 d;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb*.227;c+=(texture2D(t,vUv+d*1.38).rgb+texture2D(t,vUv-d*1.38).rgb)*.316;c+=(texture2D(t,vUv+d*3.23).rgb+texture2D(t,vUv-d*3.23).rgb)*.07;gl_FragColor=vec4(c,1.);}');
  POST.mComp=M({sc:{value:POST.SC},tS:{value:null},tB:{value:null},tA:{value:null},tR:{value:null},aoOn:{value:0},rayK:{value:0},res:{value:new THREE.Vector2(1,1)},time:{value:0},bk:{value:.35},sharp:{value:.12},sat:{value:1.05},con:{value:1.1},vig:{value:.55},grain:{value:.005},ca:{value:.0011},hurt:{value:0},fx:{value:0}},
  'uniform sampler2D tS,tB,tA,tR;uniform float aoOn,rayK;uniform vec2 res,sc;uniform float time,bk,sharp,sat,con,vig,grain,ca,hurt,fx;varying vec2 vUv;vec2 S_(vec2 u){return min(u*sc,sc-.5/res);}vec3 tx(vec2 u){return texture2D(tS,S_(u)).rgb;}'+
- 'vec3 fxaa(vec2 u,vec2 px){vec3 a=tx(u+vec2(-1.,-1.)*px),b=tx(u+vec2(1.,-1.)*px),c=tx(u+vec2(-1.,1.)*px),d=tx(u+vec2(1.,1.)*px),m=tx(u);vec3 L=vec3(.299,.587,.114);float la=dot(a,L),lb=dot(b,L),lc=dot(c,L),ld=dot(d,L),lm=dot(m,L);float mn=min(lm,min(min(la,lb),min(lc,ld))),mx=max(lm,max(max(la,lb),max(lc,ld)));if(mx-mn<max(.03,mx*.1))return m;vec2 dr=vec2(-((la+lb)-(lc+ld)),((la+lc)-(lb+ld)));float re=max((la+lb+lc+ld)*.03125,1./128.);float rc=1./(min(abs(dr.x),abs(dr.y))+re);dr=clamp(dr*rc,-8.,8.)*px;vec3 A=.5*(tx(u+dr*(1./3.-.5))+tx(u+dr*(2./3.-.5)));vec3 B=A*.5+.25*(tx(u-dr*.5)+tx(u+dr*.5));float lB=dot(B,L);return (lB<mn||lB>mx)?A:B;}'+
- 'void main(){vec2 u=vUv,px=1./(res*sc),dc=u-.5;float r2=dot(dc,dc);vec3 c;if(fx>0.){c=fxaa(u,px);float cr=texture2D(tS,S_(u+dc*ca)).r-texture2D(tS,S_(u)).r,cb=texture2D(tS,S_(u-dc*ca)).b-texture2D(tS,S_(u)).b;c.r+=cr*.6;c.b+=cb*.6;}else c=vec3(texture2D(tS,S_(u+dc*ca)).r,texture2D(tS,S_(u)).g,texture2D(tS,S_(u-dc*ca)).b);'+
+ 'vec3 fxaa(vec2 u,vec2 px){vec3 a=tx(u+vec2(-1.,-1.)*px),b=tx(u+vec2(1.,-1.)*px),c=tx(u+vec2(-1.,1.)*px),d=tx(u+vec2(1.,1.)*px),m=tx(u);vec3 L=vec3(.299,.587,.114);float la=dot(a,L),lb=dot(b,L),lc=dot(c,L),ld=dot(d,L),lm=dot(m,L);float mn=min(lm,min(min(la,lb),min(lc,ld))),mx=max(lm,max(max(la,lb),max(lc,ld)));if(mx-mn<max('+(touchDev?'.0625,mx*.125':'.03,mx*.1')+'))return m;vec2 dr=vec2(-((la+lb)-(lc+ld)),((la+lc)-(lb+ld)));float re=max((la+lb+lc+ld)*.03125,1./128.);float rc=1./(min(abs(dr.x),abs(dr.y))+re);dr=clamp(dr*rc,-8.,8.)*px;vec3 A=.5*(tx(u+dr*(1./3.-.5))+tx(u+dr*(2./3.-.5)));vec3 B=A*.5+.25*(tx(u-dr*.5)+tx(u+dr*.5));float lB=dot(B,L);return (lB<mn||lB>mx)?A:B;}'+
+ 'void main(){vec2 u=vUv,px=1./(res*sc),dc=u-.5;float r2=dot(dc,dc);vec3 c;if(fx>0.){c=fxaa(u,px);if(ca>0.){float cr=texture2D(tS,S_(u+dc*ca)).r-texture2D(tS,S_(u)).r,cb=texture2D(tS,S_(u-dc*ca)).b-texture2D(tS,S_(u)).b;c.r+=cr*.6;c.b+=cb*.6;}}else if(ca>0.)c=vec3(texture2D(tS,S_(u+dc*ca)).r,texture2D(tS,S_(u)).g,texture2D(tS,S_(u-dc*ca)).b);else c=tx(u);'+
  'vec3 n=tx(u+vec2(px.x,0.))+tx(u-vec2(px.x,0.))+tx(u+vec2(0.,px.y))+tx(u-vec2(0.,px.y));c=max(c+(c*4.-n)*sharp,0.);if(aoOn>0.){float ao=texture2D(tA,u).r;c*=mix(1.,ao,aoOn);}c+=texture2D(tB,u).rgb*bk;if(rayK>0.)c+=texture2D(tR,u).r*rayK*vec3(1.,.82,.58);'+
  'float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,sat);c=clamp((c-.5)*con+.5,0.,1.5);c+=mix(vec3(-.015,-.004,.02),vec3(.03,.014,-.022),smoothstep(.15,.85,l));'+
  'c*=1.-vig*r2*1.5;c=mix(c,c*vec3(1.25,.55,.5),hurt*smoothstep(.05,.45,r2));c+=(fract(sin(dot(u*res+fract(time)*91.7,vec2(12.9898,78.233)))*43758.5453)-.5)*grain;gl_FragColor=vec4(clamp(c,0.,1.),1.);}');
@@ -5842,17 +5842,23 @@ const DETT=(()=>{const N=256,c=document.createElement('canvas');c.width=c.height
   const q=G(ix,iy)*(1-s(tx))+G(ix+1,iy)*s(tx),w=G(ix,iy+1)*(1-s(tx))+G(ix+1,iy+1)*s(tx);v[y*N+X]+=(q*(1-s(ty))+w*s(ty)-.5)*a}}
  for(let i=0;i<N*N;i++){const k=Math.max(0,Math.min(255,128+v[i]*300));im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=k;im.data[i*4+3]=255}x.putImageData(im,0,0);
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANI;return t})();
-function addDetail(m,rep,amt){if(!m||m.userData.det)return;m.userData.det=1;const prev=m.onBeforeCompile;const pk=m.customProgramCacheKey?m.customProgramCacheKey():'';m.customProgramCacheKey=()=>'det'+rep+'_'+amt+'|'+pk+'|'+(prev?prev.toString().length+prev.toString().slice(0,80):'');m.onBeforeCompile=(sh,r)=>{if(prev)prev.call(m,sh,r);sh.uniforms.detT={value:DETT};
- sh.fragmentShader='uniform sampler2D detT;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n#ifdef USE_MAP\n{float dd=length(vViewPosition);float dk=texture2D(detT,vUv*'+rep.toFixed(2)+').r*.65+texture2D(detT,vUv*'+(rep*3.7).toFixed(2)+').r*.35;diffuseColor.rgb*=mix(1.,dk*2.,'+amt.toFixed(2)+'*(1.-smoothstep(6.,28.,dd)));}\n#endif')};m.needsUpdate=true}
+function addDetail(m,rep,amt){if(!m||m.userData.det)return;m.userData.det=1;const prev=m.onBeforeCompile;const pk=m.customProgramCacheKey?m.customProgramCacheKey():'';m.customProgramCacheKey=()=>'det'+rep+'_'+amt+'|'+pk+'|'+(prev?prev.toString().length+prev.toString().slice(0,80):'');m.onBeforeCompile=(sh,r)=>{if(prev)prev.call(m,sh,r);sh.uniforms.detT={value:DET2||DETT};
+ sh.fragmentShader='uniform sampler2D detT;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n#ifdef USE_MAP\n{float dd=length(vViewPosition);'+(DET2?'vec2 dq=texture2D(detT,vUv*'+rep.toFixed(2)+').rg;float dk=dq.r*.65+dq.g*.35;':'float dk=texture2D(detT,vUv*'+rep.toFixed(2)+').r*.65+texture2D(detT,vUv*'+(rep*3.7).toFixed(2)+').r*.35;')+'diffuseColor.rgb*=mix(1.,dk*2.,'+amt.toFixed(2)+'*(1.-smoothstep(6.,28.,dd)));}\n#endif')};m.needsUpdate=true}
 // 去除重複感：用低頻雜訊混合「同一張貼圖旋轉縮放後的版本」並加上大範圍明暗變化
 const NOISET=(()=>{const N=256,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),im=x.createImageData(N,N),v=new Float32Array(N*N);
  const oct=(f,a)=>{const g=[];const G=f+1;for(let i=0;i<G*G;i++)g.push(Math.random());for(let y=0;y<N;y++)for(let xx=0;xx<N;xx++){const fx=xx/N*f,fy=y/N*f,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);
   const gi=(a1,b1)=>g[((b1%f))*G+(a1%f)];const val=(gi(ix,iy)*(1-sx)+gi(ix+1,iy)*sx)*(1-sy)+(gi(ix,iy+1)*(1-sx)+gi(ix+1,iy+1)*sx)*sy;v[y*N+xx]+=val*a}};
  oct(4,.5);oct(8,.27);oct(16,.15);oct(32,.08);for(let i=0;i<N*N;i++){const c=Math.max(0,Math.min(255,v[i]*255));im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=c;im.data[i*4+3]=255}x.putImageData(im,0,0);
  const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
+// 手機：把同一張雜訊在不同尺度的 4 次取樣（防重複 2 次＋地表混合 2 次）預先排進一張 RGBA 貼圖的 4 個通道，著色器只取樣 1 次；細節貼圖的 2 個尺度同理合成 1 次
+function packTex(src,chs){const N=src.width,d=src.getContext('2d').getImageData(0,0,N,N).data,o=new Uint8Array(N*N*4),g=(x,y)=>d[((((y%N)+N)%N)*N+(((x%N)+N)%N))*4];
+ for(let c=0;c<4;c++){const ch=chs[c];if(!ch){for(let i=0;i<N*N;i++)o[i*4+c]=255;continue}const [m,ox,oy,tr]=ch;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=tr?y:x,Y=tr?x:y;let a=0;for(let j=0;j<m;j++)for(let i=0;i<m;i++)a+=g(X*m+i+ox,Y*m+j+oy);o[(y*N+x)*4+c]=Math.round(a/(m*m))}}
+ const t=new THREE.DataTexture(o,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
+const NOISE4=touchDev?packTex(NOISET.image,[[3,0,0],[1,128,77],[2,54,171],[1,187,49,1]]):null,DET2=touchDev?packTex(DETT.image,[[1,0,0],[4,0,0]]):null;
 function antiTile(m,k,var_){if(!m||m.userData.at)return;m.userData.at=1;const prev=m.onBeforeCompile;const pk=m.customProgramCacheKey?m.customProgramCacheKey():'';m.customProgramCacheKey=()=>'at'+k+'_'+var_+'|'+pk;
- m.onBeforeCompile=(sh,r)=>{if(prev)prev.call(m,sh,r);sh.uniforms.noiT={value:NOISET};
-  sh.fragmentShader='uniform sampler2D noiT;\n'+sh.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\n{vec4 tA=texture2D(map,vUv);vec2 u2=mat2(.8,-.6,.6,.8)*vUv*.63+vec2(.37,.11);vec4 tB=texture2D(map,u2);float n=texture2D(noiT,vUv*'+k.toFixed(3)+').r;float n2=texture2D(noiT,vUv*'+(k*.37).toFixed(3)+'+vec2(.5,.3)).r;vec4 texelColor=mix(tA,tB,smoothstep(.4,.6,n));texelColor=mapTexelToLinear(texelColor);texelColor.rgb*=1.-'+var_.toFixed(2)+'+'+(var_*2).toFixed(2)+'*n2;diffuseColor*=texelColor;}\n#endif')};m.needsUpdate=true}
+ m.onBeforeCompile=(sh,r)=>{if(prev)prev.call(m,sh,r);sh.uniforms.noiT={value:NOISE4||NOISET};
+  sh.fragmentShader='uniform sampler2D noiT;\n'+sh.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\n{vec4 tA=texture2D(map,vUv);vec2 u2=mat2(.8,-.6,.6,.8)*vUv*.63+vec2(.37,.11);vec4 tB=texture2D(map,u2);'+(NOISE4?'vec4 n4=texture2D(noiT,vUv*'+(k/3).toFixed(4)+');float n=n4.r;float n2=n4.g;':'float n=texture2D(noiT,vUv*'+k.toFixed(3)+').r;float n2=texture2D(noiT,vUv*'+(k*.37).toFixed(3)+'+vec2(.5,.3)).r;')+'vec4 texelColor=mix(tA,tB,smoothstep(.4,.6,n));texelColor=mapTexelToLinear(texelColor);texelColor.rgb*=1.-'+var_.toFixed(2)+'+'+(var_*2).toFixed(2)+'*n2;diffuseColor*=texelColor;}\n#endif')};m.needsUpdate=true}
 function swapMat(m,name,tint,ns){if(!m)return;addDetail(m,5,.38);photo(name,o=>{m.map=o.t;m.normalMap=o.nm;m.normalScale=new THREE.Vector2(ns||1,ns||1);if(tint!==undefined&&tint!==null)m.color.copy(lin(tint));m.needsUpdate=true})}
 [['concrete','cwall',0xffffff],['bwall','cwall',0xe6ddcb],['trim','concrete',0xb4afa6],['labwall','labwall',0xffffff],['tile','floortile',0xffffff],['roof','concrete',0x9c988f],['wood','planks',0xffffff],['sand','sandbag',0xffffff],
  ['truck','greenmetal',0xffffff],['bus','rust',0xffffff],['c0','corr'],['c1','corr'],['c2','corr'],['c3','corr'],['shed','corr',0xb8bcbf],['grass','grass2',0xffffff],['forest','forest',0xffffff],['road','asphalt',0xffffff],['pad','concrete',0xffffff],
@@ -5862,7 +5868,7 @@ antiTile(ground.material,.09,.2);
 // 地面：三種 Poly Haven 照片地表（草地／林地／乾草）用大尺度雜訊混合，遠看不再是一整片均勻的黃綠色
 {const gm=ground.material,tF=ltex('art/t/ground_forest.jpg',{rep:GREP}),tD=ltex('art/t/ground_dry.jpg',{rep:GREP});const ob=gm.onBeforeCompile,ck=gm.customProgramCacheKey;
  gm.onBeforeCompile=(sh,r)=>{ob.call(gm,sh,r);sh.uniforms.tF={value:tF};sh.uniforms.tD={value:tD};
-  sh.fragmentShader='uniform sampler2D tF,tD;\n'+sh.fragmentShader.replace('texelColor.rgb*=1.','{vec2 uF=vec2(vUv.x*.5-vUv.y*.66,vUv.x*.66+vUv.y*.5);float gsA=smoothstep(.42,.66,texture2D(noiT,vUv*.061+vec2(.21,.67)).r);float gsB=smoothstep(.6,.82,texture2D(noiT,vUv*.027+vec2(.73,.19)).r);vec4 cF=mapTexelToLinear(texture2D(tF,uF));vec4 cD=mapTexelToLinear(texture2D(tD,vUv*.9));texelColor=mix(texelColor,cF,gsA*.85);texelColor=mix(texelColor,cD,gsB*.5);}\ntexelColor.rgb*=1.')};
+  sh.fragmentShader='uniform sampler2D tF,tD;\n'+sh.fragmentShader.replace('texelColor.rgb*=1.','{vec2 uF=vec2(vUv.x*.5-vUv.y*.66,vUv.x*.66+vUv.y*.5);'+(NOISE4?'float gsA=smoothstep(.42,.66,n4.b);float gsB=smoothstep(.6,.82,n4.a);':'float gsA=smoothstep(.42,.66,texture2D(noiT,vUv*.061+vec2(.21,.67)).r);float gsB=smoothstep(.6,.82,texture2D(noiT,vUv*.027+vec2(.73,.19)).r);')+'vec4 cF=mapTexelToLinear(texture2D(tF,uF));vec4 cD=mapTexelToLinear(texture2D(tD,vUv*.9));texelColor=mix(texelColor,cF,gsA*.85);texelColor=mix(texelColor,cD,gsB*.5);}\ntexelColor.rgb*=1.')};
  gm.customProgramCacheKey=()=>(ck?ck.call(gm):'')+'|gs';gm.needsUpdate=true}[['grass',.12,.2],['forest',.12,.18],['road',.1,.14],['pad',.1,.14],['concrete',.14,.12],['bwall',.14,.12],['plaster',.14,.1],['brick',.14,.1]].forEach(([k,f,v])=>antiTile(MAT[k],f,v));
 for(const k in CM){if(['red','olive','steel','gray','dark'].includes(k))swapMat(CM[k],k==='olive'?'greenmetal':'g_metal',undefined,.7)}
 // 植物（照片剪影交叉片，樹幹有碰撞）
@@ -7620,31 +7626,42 @@ let fpsAcc=0,fpsN=0,fpsLowT=0,fpsMax=30;const QDOWN={ultra:'high',high:'mid',mid
 // 幀率節奏：以螢幕更新間隔為單位鎖定幀率，避免 90Hz 下 11ms/22ms 交錯造成的頓挫
 let AUTOFPS=0;const PACE={vs:16.7,raf:0,next:0,acc:0,n:0,miss:0};
 function paceCap(){const f=S.set.fps;if(f&&f!=='auto')return +f;if(!touchDev)return 0;return AUTOFPS||Math.round(1000/PACE.vs)}
-function paceSkip(t){const d=t-PACE.raf;PACE.raf=t;if(d>3&&d<PACE.vs*1.5)PACE.vs+=(d-PACE.vs)*.05;
+// 螢幕更新率：取最近 90 個 rAF 間隔的低百分位（畫面變慢時間隔會變成 1.5～2 倍，舊算法會被拉高而誤判成 56Hz），再對齊常見更新率
+const VSB={a:new Float32Array(90),i:0,n:0};
+function vsEst(d){if(d<3||d>60)return;VSB.a[VSB.i]=d;VSB.i=(VSB.i+1)%90;if(VSB.n<90)VSB.n++;if(VSB.i%15||VSB.n<30)return;const b=Array.from(VSB.a.subarray(0,VSB.n)).sort((x,y)=>x-y),q=b[Math.floor(VSB.n*.2)];if(q>21)return;let v=q;for(const hz of [30,48,50,60,72,75,90,120,144,165]){const m=1000/hz;if(Math.abs(q-m)<m*.06){v=m;break}}PACE.vs=v}
+function paceSkip(t){const d=t-PACE.raf;PACE.raf=t;vsEst(d);
  const cap=paceCap();if(!cap||1000/cap<=PACE.vs*1.15){PACE.next=t;return false}const T=1000/cap;
  if(t<PACE.next-PACE.vs*.5)return true;PACE.next=t-PACE.next>T?t+T:PACE.next+T;return false}
 const DS={acc:0,n:0,m:0,good:0};
 // 手機動態解析度：畫面照常全尺寸配置，只縮小場景實際繪製的區域（不重建渲染目標，不會頓一下）
 function dsTick(dt){if(!touchDev||!POST.on)return;if(S.set.autoRes===false){POST.ds=1;return}const cap=paceCap()||Math.round(1000/PACE.vs),T=1000/cap,ms=dt*1000;DS.acc+=dt;if(ms<T*3.5){DS.n++;if(ms>T*1.3)DS.m++}if(DS.acc<1)return;const f=DS.n?DS.m/DS.n:0;DS.acc=DS.n=DS.m=0;
  // 單次卡頓（載入、GC）不算進來；鎖 45 幀後解析度回升得較快
- const cpuB=FCPU.avg>T*.72;// CPU 本身就超過預算時，降解析度幫不上忙，只會讓畫面變糊：改成慢慢回升
+ // 只有「遊戲邏輯 update」本身超出預算才算 CPU 瓶頸。手機上 renderRaid 的 JS 時間大多是在等 GPU 消化前一幀（GPU 背壓），那時降解析度正好有用；
+ // 能讀到 GPU 計時（EXT_disjoint_timer_query）時直接看 GPU 實際時間：GPU 很閒卻掉幀才不降解析度
+ const gk=GPUT.ok&&GPUT.avg>0,cpuB=FCPU.ua>T*.55||(gk&&GPUT.avg<T*.55&&f>.08);
  if(cpuB){DS.good=0;if(POST.ds<1)POST.ds=Math.min(1,POST.ds+.02)}else if(f>.08){POST.ds=Math.max(.67,POST.ds-(f>.3?.08:.04));DS.good=0}else if(f<.02){if(++DS.good>=(AUTOFPS?2:3)){POST.ds=Math.min(1,POST.ds+(AUTOFPS?.05:.03));DS.good=1}}else DS.good=0}
 function paceAuto(dt){dsTick(dt);if(!touchDev||(S.set.fps&&S.set.fps!=='auto'))return;const cap=AUTOFPS||Math.round(1000/PACE.vs),eff=Math.max(1000/cap,PACE.vs);
  PACE.acc+=dt;PACE.n++;if(dt*1000>eff*1.4)PACE.miss++;if(PACE.acc<3)return;const miss=PACE.miss/PACE.n;PACE.acc=0;PACE.n=0;PACE.miss=0;
- PACE.bad=miss>.12?(PACE.bad||0)+1:0;if(PACE.bad>=2&&(!POST.on||POST.ds<=.82||FCPU.avg>eff*.72)){PACE.bad=0;const hz=1000/PACE.vs;let nx=0;for(let d=2;d<5;d++){const r=Math.round(hz/d);if(r<cap-2&&r>=40){nx=r;break}}if(nx){AUTOFPS=nx;if(S.set.perf)console.log('[pace] lock',nx,'miss',miss.toFixed(2))}}}
+ PACE.bad=miss>.12?(PACE.bad||0)+1:0;if(PACE.bad>=2&&(!POST.on||POST.ds<=.82||FCPU.ua>eff*.55)){PACE.bad=0;const hz=1000/PACE.vs;let nx=0;for(let d=2;d<5;d++){const r=Math.round(hz/d);if(r<cap-2&&r>=40){nx=r;break}}if(nx){AUTOFPS=nx;if(S.set.perf)console.log('[pace] lock',nx,'miss',miss.toFixed(2))}}}
 // 效能數據（設定→畫面→效能數據）
 const PERF={el:null,ft:[],acc:0,cpu:0,cpuN:0};
 function perfUI(){if(/[?&]perf=1/.test(location.search))S.set.perf=true;if(S.set.perf&&!PERF.el){const d=document.createElement('div');d.id='perfHud';d.style.cssText='position:fixed;right:max(8px,env(safe-area-inset-right));top:4px;z-index:9999;background:#000a;color:#cfe;font:600 11px/1.35 monospace;padding:3px 7px;border-radius:4px;pointer-events:none;white-space:pre';document.body.appendChild(d);PERF.el=d;R.info.autoReset=false}
  else if(!S.set.perf&&PERF.el){PERF.el.remove();PERF.el=null;R.info.autoReset=true}}
-const FCPU={u:0,r:0,t:0,avg:0};
+const FCPU={u:0,r:0,t:0,avg:0,ua:0};
+// GPU 實際執行時間（裝置支援 EXT_disjoint_timer_query_webgl2 才有；查詢結果晚 1～3 幀才拿得到，不會讓 CPU 等 GPU）
+const GPUT={ok:false,ext:null,q:[],free:[],cur:null,avg:0,last:0,tried:false};
+function gpuBegin(){if(!GPUT.tried){GPUT.tried=true;try{const gl=R.getContext();if(R.capabilities.isWebGL2)GPUT.ext=gl.getExtension('EXT_disjoint_timer_query_webgl2');GPUT.ok=!!GPUT.ext}catch(e){}}
+ if(!GPUT.ok||GPUT.cur||GPUT.q.length>4)return;const gl=R.getContext();const q=GPUT.free.pop()||gl.createQuery();gl.beginQuery(GPUT.ext.TIME_ELAPSED_EXT,q);GPUT.cur=q}
+function gpuEnd(){if(!GPUT.cur)return;const gl=R.getContext();gl.endQuery(GPUT.ext.TIME_ELAPSED_EXT);GPUT.q.push(GPUT.cur);GPUT.cur=null;
+ while(GPUT.q.length){const q=GPUT.q[0];if(!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE))break;GPUT.q.shift();const ms=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;if(ms>0&&ms<250){GPUT.last=ms;GPUT.avg=GPUT.avg?GPUT.avg+(ms-GPUT.avg)*.1:ms}GPUT.free.push(q)}}
 function perfTick(dt,cpu,upd){if(!PERF.el)return;PERF.ft.push(dt*1000);PERF.cpu+=cpu;PERF.upd=(PERF.upd||0)+(upd||0);PERF.cpuN++;PERF.acc+=dt;const ri=R.info.render;PERF.calls=ri.calls;PERF.tris=ri.triangles;R.info.reset();
  if(PERF.acc<.5)return;const a=PERF.ft,n=a.length,avg=a.reduce((x,y)=>x+y,0)/n,mx=Math.max(...a),cap=paceCap(),cu=PERF.upd/PERF.cpuN,ct=PERF.cpu/PERF.cpuN;
  let en=0,act=0;for(const e of EN){if(e.dead)continue;en++;if(!e._acc)act++}let pt=0;for(const q of PART)if(q.s.visible)pt++;let fx=BFX.length;for(const t of TRC)if(t.m.visible)fx++;
- PERF.el.textContent=`${(1000/avg).toFixed(0)} FPS  最慢 ${mx.toFixed(0)}ms  上限 ${cap||'無'}／螢幕 ${(1000/PACE.vs).toFixed(0)}Hz\nCPU 共 ${ct.toFixed(1)}ms＝邏輯 update ${cu.toFixed(1)}＋繪製指令 renderRaid ${(ct-cu).toFixed(1)}（JS 端，不含 GPU 實際執行）\n繪製 ${PERF.calls}  三角 ${(PERF.tris/1000).toFixed(0)}k  ${R.domElement.width}×${R.domElement.height} 解析度×${(POST.on?POST.ds:1).toFixed(2)}  ${QS||S.set.q}${QS?'(降)':''}\n敵人 ${act}/${en} 活躍  粒子 ${pt}  特效 ${fx}  傷害數字 ${DN.length}`;
+ PERF.el.textContent=`${(1000/avg).toFixed(0)} FPS  最慢 ${mx.toFixed(0)}ms  上限 ${cap||'無'}／螢幕 ${(1000/PACE.vs).toFixed(0)}Hz\nCPU 共 ${ct.toFixed(1)}ms＝邏輯 update ${cu.toFixed(1)}＋繪製指令 renderRaid ${(ct-cu).toFixed(1)}（JS 端，不含 GPU 實際執行）\n${GPUT.ok?'GPU 實測 '+GPUT.avg.toFixed(1)+'ms（最近 '+GPUT.last.toFixed(1)+'）':'GPU 實測：此裝置的瀏覽器不提供 GPU 計時'}\n繪製 ${PERF.calls}  三角 ${(PERF.tris/1000).toFixed(0)}k  ${R.domElement.width}×${R.domElement.height} 解析度×${(POST.on?POST.ds:1).toFixed(2)}  ${QS||S.set.q}${QS?'(降)':''}\n敵人 ${act}/${en} 活躍  粒子 ${pt}  特效 ${fx}  傷害數字 ${DN.length}`;
  PERF.ft=[];PERF.acc=0;PERF.cpu=0;PERF.upd=0;PERF.cpuN=0}
 function loop(t){requestAnimationFrame(loop);if(paceSkip(t))return;if(touchDev&&SCREEN==='hub'&&!hubDrag&&hubPtr.size===0&&Math.abs(opRotV)<.02&&t-last<30)return;const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
  if(SCREEN==='raid'&&running&&!PAUSED&&dt>0){fpsAcc+=dt;fpsN++;if(fpsAcc>=1){const fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0;fpsMax=Math.max(fps,fpsMax*.995);const thr=Math.min(40,fpsMax*.8);fpsLowT=fps<thr?fpsLowT+1:0;const auto=S.set.autoRes===true&&!(touchDev&&POST.on),cq=QS||S.set.q;if(auto&&fps>fpsMax*.95&&fps>thr+8&&DRS<1){DRS=Math.min(1,DRS+.05);setPR()}if(auto&&fpsLowT>=2&&DRS>.71){DRS=Math.max(.7,DRS-.05);setPR();fpsLowT=0}}}
- if(SCREEN==='raid'&&running){const c0=performance.now();if(!PAUSED){update(dt);if(TUT&&running)tutTick(dt);else ambient(dt);paceAuto(dt)}const c1=performance.now();if(running)renderRaid();const c2=performance.now();FCPU.u=c1-c0;FCPU.r=c2-c1;FCPU.t=c2-c0;FCPU.avg+=(FCPU.t-FCPU.avg)*.1;perfTick(dt,c2-c0,c1-c0)}
+ if(SCREEN==='raid'&&running){const c0=performance.now();if(!PAUSED){update(dt);if(TUT&&running)tutTick(dt);else ambient(dt);paceAuto(dt)}const c1=performance.now();if(running){try{gpuBegin()}catch(e){GPUT.ok=false;GPUT.cur=null}renderRaid();try{gpuEnd()}catch(e){GPUT.ok=false;GPUT.cur=null}}const c2=performance.now();FCPU.u=c1-c0;FCPU.r=c2-c1;FCPU.t=c2-c0;FCPU.avg+=(FCPU.t-FCPU.avg)*.1;FCPU.ua+=(FCPU.u-FCPU.ua)*.1;perfTick(dt,c2-c0,c1-c0)}
  else if(SCREEN==='hub'){hubFrame(dt);R.shadowMap.autoUpdate=true;R.setRenderTarget(null);R.clear();R.render(hubScene,hubCam)}}
 // 啟動
 LP.set(14,'載入幹員模型中…');LP.sec('SECTOR 07 · 載入幹員');
@@ -8442,10 +8459,19 @@ const INR=[],INY=[];INDOOR.slice(0,12).forEach(b=>{INR.push(new THREE.Vector4(b.
 const INU={inR:{value:INR},inY:{value:INY},inK:{value:1}};
 function indoorPick(){const px=P.pos.x,pz=P.pos.z,dd=b=>Math.max(0,Math.abs((b.x0+b.x1)/2-px)-(b.x1-b.x0)/2)+Math.max(0,Math.abs((b.z0+b.z1)/2-pz)-(b.z1-b.z0)/2);const L=INDOOR.slice().sort((a,b)=>dd(a)-dd(b));
  for(let i=0;i<12;i++){const b=L[i];if(b){INR[i].set(b.x0,b.z0,b.x1,b.z1);INY[i]=b.iy||(b.two?6.6:b.house?3.2:3.4)}else{INR[i].set(9e3,9e3,9e3,9e3);INY[i]=0}}}
+// 手機：室內遮罩改成一張俯視貼圖（1024²，1 公尺一格，涵蓋全圖所有室內），每個像素只取樣 1 次，取代逐像素跑 12 次的矩形迴圈；桌機維持原本算法
+const INT={t:null,n:-1};
+function indoorTex(){if(INT.t&&INT.n===INDOOR.length)return INT.t;const N=1024,W=1024,o=new Uint8Array(N*N*4),K=new Float32Array(N*N);
+ for(const b of INDOOR){const y=b.iy||(b.two?6.6:b.house?3.2:3.4);if(y<=-.5)continue;const hy=Math.round(Math.max(0,Math.min(255,(y+2)/12*255)));
+  const i0=Math.max(0,Math.floor((b.x0-3+W/2)/W*N)),i1=Math.min(N-1,Math.ceil((b.x1+3+W/2)/W*N)),j0=Math.max(0,Math.floor((b.z0-3+W/2)/W*N)),j1=Math.min(N-1,Math.ceil((b.z1+3+W/2)/W*N));
+  for(let j=j0;j<=j1;j++){const z=(j+.5)/N*W-W/2;for(let i=i0;i<=i1;i++){const x=(i+.5)/N*W-W/2,e=Math.min(x-b.x0,b.x1-x,z-b.z0,b.z1-z),t=Math.max(0,Math.min(1,(e+.3)/2.1)),k=t*t*(3-2*t),q=j*N+i;
+   if(k>K[q]||(!o[q*4+1]&&k>=K[q])){if(k>K[q])K[q]=k;o[q*4]=Math.round(K[q]*255);o[q*4+1]=hy}}}}
+ if(INT.t)INT.t.dispose();const t=new THREE.DataTexture(o,N,N,THREE.RGBAFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;INT.t=t;INT.n=INDOOR.length;INU.inT.value=t;return t}
+if(touchDev)INU.inT={value:null};
 function addIndoor(m){if(!m||m.userData.ind||!(m.isMeshStandardMaterial||m.isMeshPhysicalMaterial))return;m.userData.ind=1;const prev=m.onBeforeCompile;const pk=m.customProgramCacheKey?m.customProgramCacheKey():'';m.customProgramCacheKey=()=>'ind|'+pk;
  m.onBeforeCompile=(sh,r)=>{if(prev)prev.call(m,sh,r);Object.assign(sh.uniforms,INU);
   sh.vertexShader='varying vec3 vIW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 _iw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n_iw=instanceMatrix*_iw;\n#endif\nvIW=(modelMatrix*_iw).xyz;}');
-  sh.fragmentShader='varying vec3 vIW;uniform vec4 inR[12];uniform float inY[12];uniform float inK;\nfloat indoorF(vec3 p){float k=0.;for(int i=0;i<12;i++){vec4 r=inR[i];float e=min(min(p.x-r.x,r.z-p.x),min(p.z-r.y,r.w-p.z));k=max(k,smoothstep(-.3,1.8,e)*step(p.y,inY[i]));}return k;}\n'+
+  sh.fragmentShader=(touchDev?(indoorTex(),'varying vec3 vIW;uniform sampler2D inT;uniform float inK;\nfloat indoorF(vec3 p){vec2 tq=texture2D(inT,p.xz*(1./1024.)+.5).rg;return tq.x*step(p.y,tq.y*12.-2.);}\n'):'varying vec3 vIW;uniform vec4 inR[12];uniform float inY[12];uniform float inK;\nfloat indoorF(vec3 p){float k=0.;for(int i=0;i<12;i++){vec4 r=inR[i];float e=min(min(p.x-r.x,r.z-p.x),min(p.z-r.y,r.w-p.z));k=max(k,smoothstep(-.3,1.8,e)*step(p.y,inY[i]));}return k;}\n')+
    sh.fragmentShader.replace('#include <lights_fragment_end>','{float _ik=indoorF(vIW)*inK;irradiance*=1.-_ik*.74;\n#if defined( RE_IndirectSpecular )\nradiance*=1.-_ik*.7;iblIrradiance*=1.-_ik*.74;\n#endif\n}\n#include <lights_fragment_end>')};m.needsUpdate=true}
 function indoorAll(root){root.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(addIndoor)})}
 const LAMPL=[0,1].map(()=>{const l=new THREE.PointLight(lin(0xffe2b8),0,10,2);l.castShadow=false;scene.add(l);return l});
@@ -8459,7 +8485,7 @@ function fogTick(dt){const t=curReg&&FOGT[curReg.n];const k=Math.min(1,dt*.5);if
 let expo=.95,inDoorK=0;
 function worldTick(dt){updSmoke(dt);updPlanks(dt);regT-=dt;if(regT<=0){regT=.5;indoorPick();const r=regionAt(P.pos.x,P.pos.z);if(r&&r!==curReg){if(curReg||elapsed>1)showRegion(r);curReg=r}}
  const ins=typeof inside==='function'&&inside(P.pos.x,P.pos.z)?1:0;inDoorK=lerp(inDoorK,ins,Math.min(1,dt*1.5));R.toneMappingExposure=expo*(1+inDoorK*.12);lampTick(dt);fogTick(dt);}
-function worldReset(){indoorPick();resetGlass();resetCrates();curReg=null;inDoorK=0;scene.fog.color.copy(FOG0.c);scene.fog.density=FOG0.d;LAMPL.forEach(l=>{l.intensity=0;l.userData.g=null})}
+function worldReset(){indoorPick();if(touchDev)indoorTex();resetGlass();resetCrates();curReg=null;inDoorK=0;scene.fog.color.copy(FOG0.c);scene.fog.density=FOG0.d;LAMPL.forEach(l=>{l.intensity=0;l.userData.g=null})}
 // ---------- 高級物資點外觀 ----------
 const VDECO={stripe:null};
 function stripeTex(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#1a1a1a';g.fillRect(0,0,128,128);g.fillStyle='#d9a521';for(let i=-128;i<256;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i+16,0);g.lineTo(i+16-128,128);g.lineTo(i-128,128);g.fill()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);t.encoding=THREE.sRGBEncoding;return t}
