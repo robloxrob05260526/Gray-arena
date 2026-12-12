@@ -5084,7 +5084,8 @@ const CAL={
  '338':{n:'.338 Lapua Mag',s:'.338',p:70,st:20},
  '12g':{n:'12 號霰彈',s:'12G',p:16,st:25}};
 const AMN=['普通彈','標準彈','穿甲彈','高級穿甲彈','特種穿甲彈','鎢芯穿甲彈'],AMN12=['鳥彈','鹿彈','獨頭彈','穿甲獨頭彈','特種獨頭彈','鎢芯箭形彈'],AMS=['普通','標準','穿甲','高穿','特穿','鎢芯'];
-const AMDMG=[.94,1,1,1.03,1.06,1.1],AMARM=[.7,.85,1,1.2,1.4,1.65],AMPR=[1,1.8,3.6,7.5,15,32];
+// 子彈等級傷害加成：1 級 100%，每高一級 +5%（6 級 125%）；穿甲照舊由 armorHit 處理
+const AMDMG=[1,1.05,1.1,1.15,1.2,1.25],amDm=l=>AMDMG[clamp(l||2,1,6)-1],AMARM=[.7,.85,1,1.2,1.4,1.65],AMPR=[1,1.8,3.6,7.5,15,32];
 const AMD=['最便宜、穿透力最差，打 2 級以上防具大多被擋下','一般制式彈，能對付 1–2 級防具','穿甲彈，能打穿 3 級以下防具','高級穿甲彈，對 4 級防具也有效','特種穿甲彈，能打穿 5 級防具','鎢芯彈，6 級防具也擋不住；交易行買不到，只能在戰場上找到'];
 const GUNCAL={p9:'9x19',smg:'9x19',vk9:'45acp',m45:'45acp',pdw:'57x28',r50:'50ae',ar:'556',l46:'556',k74:'545',k47:'762x39',br17:'762x51',dmr:'762x51',s98:'762x51',sv:'762x54',l338:'338',sg:'12g',sa12:'12g'};
 for(const k in GUNCAL)if(DEF[k])DEF[k].cal=GUNCAL[k];
@@ -6521,7 +6522,7 @@ function eShoot(e,dist){if(e.dummy)return;const rel=angD(heading(),Math.atan2(e.
  e.g.updateMatrixWorld(true);e.muz.getWorldPosition(V1);emit('spark',V1,2);
  const ch=e.W.acc*(.3+.7*e.aim)*clamp(1-dist/(e.W.rng*1.15),.05,1)*(dist<8?1.15:1)*(P.vel.length()>2?.72:1)*(P.crouch?.8:1)*(P.ground?1:.6)*(Math.abs(P.lean)>.5?.8:1)*(e.moving>2?(e.elite?.9:.72):1)*skAcc(e.sk||1);const hit=Math.random()<ch;
  V2.set(P.pos.x+(hit?0:rnd(-1.6,1.6)),P.y+(hit?1.2:rnd(.4,2.4)),P.pos.z+(hit?0:rnd(-1.6,1.6)));tracer(V1,V2,0xffa070,3,e.wpn==='dmr'?600:420);
- if(hit){const hd=Math.random()<(e.wpn==='dmr'?.3:.14)*skAcc(e.sk||1);hurtPlayer(e.W.dmg,e,hd,{who:e.name||'敵方士兵',npc:1,w:({smg:'衝鋒槍',rifle:'步槍',erifle:'精英步槍',dmr:'精確射手步槍'})[e.wpn]||'步槍',head:hd,ds:Math.round(dist)})}else{if(dist<35&&Math.random()<.6)sfx.whiz(Math.sin(rel));if(dist<70)showDir(e.g.position,true)}}
+ if(hit){const hd=Math.random()<(e.wpn==='dmr'?.3:.14)*skAcc(e.sk||1);hurtPlayer(e.W.dmg*amDm(e.amL),e,hd,{who:e.name||'敵方士兵',npc:1,w:({smg:'衝鋒槍',rifle:'步槍',erifle:'精英步槍',dmr:'精確射手步槍'})[e.wpn]||'步槍',head:hd,ds:Math.round(dist)})}else{if(dist<35&&Math.random()<.6)sfx.whiz(Math.sin(rel));if(dist<70)showDir(e.g.position,true)}}
 function eUpdate(e,dt){
  if(e.dead){if(e.deadT<2.1){e.deadT+=dt;updDeath(e,dt)}return}
  const p=P.pos,dx=p.x-e.g.position.x,dz=p.z-e.g.position.z,dist=Math.hypot(dx,dz);e.moving=0;
@@ -7070,7 +7071,7 @@ let bufT=0;function updBuffs(){const b=P.buf||{},L=[['regen','止痛','#57d38c']
 const MF=[['all','全部'],['gun','槍械'],['ammo','彈藥'],['att','配件'],['armor','防具'],['bag','背包'],['med','消耗品']];
 function renderMarket(){$('mfilter').innerHTML=MF.map(f=>`<button class="chip${mFilter===f[0]?' on':''}" data-f="${f[0]}">${f[1]}</button>`).join('')+(mFilter==='ammo'?'<span class="sp" style="flex-basis:100%"></span>'+Object.keys(CAL).map(c=>`<button class="chip${mCal===c?' on':''}" data-c="${c}">${CAL[c].n}</button>`).join(''):'');
  const ok=k=>{const t=DEF[k].t;return mFilter==='all'||(mFilter==='gun'&&t==='gun')||(mFilter==='att'&&t==='att')||(mFilter==='armor'&&(t==='helmet'||t==='armor'))||(mFilter==='bag'&&t==='bag')||(mFilter==='med'&&(t==='med'||t==='ammo'||t==='gren'))};
- $('mrows').innerHTML=(mFilter==='ammo'?[1,2,3,4,5].map(l=>amK(mCal,l)):MK.filter(ok)).map(k=>{const d=DEF[k];let s=d.g?`${CAL[d.cal]?CAL[d.cal].n+'・':''}傷害 ${d.g.dmg}${d.g.pel>1?'×'+d.g.pel:''}・射速 ${d.g.rps}/秒・彈匣 ${d.g.mag}・射程 ${d.g.fall[0]}m${d.g.scope?'・內建 4 倍鏡':''}`:d.t==='ammo'?`${d.st} 發一盒・穿透 ${d.lv} 級・${d.d}`:d.t==='att'?d.d:d.dur?`防護 ${d.lv} 級・耐久 ${d.dur}`:d.cw?`容量 ${d.cw}×${d.ch} 格`:d.t==='med'?(d.d||`治療 +${d.heal}`):d.t==='gren'?'破片手榴彈':'補充全部槍彈藥';
+ $('mrows').innerHTML=(mFilter==='ammo'?[1,2,3,4,5].map(l=>amK(mCal,l)):MK.filter(ok)).map(k=>{const d=DEF[k];let s=d.g?`${CAL[d.cal]?CAL[d.cal].n+'・':''}傷害 ${d.g.dmg}${d.g.pel>1?'×'+d.g.pel:''}・射速 ${d.g.rps}/秒・彈匣 ${d.g.mag}・射程 ${d.g.fall[0]}m${d.g.scope?'・內建 4 倍鏡':''}`:d.t==='ammo'?`${d.st} 發一盒・穿透 ${d.lv} 級・傷害 ${Math.round(amDm(d.lv)*100)}%・${d.d}`:d.t==='att'?d.d:d.dur?`防護 ${d.lv} 級・耐久 ${d.dur}`:d.cw?`容量 ${d.cw}×${d.ch} 格`:d.t==='med'?(d.d||`治療 +${d.heal}`):d.t==='gren'?'破片手榴彈':'補充全部槍彈藥';
   const poor=S.money<mPrice(k);return `<div class="mrow${poor?' poor':''}"><div class="ic t${d.r}">${ii(d)}</div><div class="mi"><b>${esc(d.n)}</b><small>${esc(s)}</small><div class="mb"><span class="pr num"><i>¥</i>${fmt(mPrice(k))}</span><button class="buy" data-k="${k}" ${poor?'disabled':''}>購買</button></div></div></div>`}).join('');
  $('stRaids').textContent=S.raids;$('stExt').textContent=S.ext;$('stKills').textContent=S.kills}
 $('mfilter').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){mCal=c.dataset.c;sfx.ui();renderMarket();return}const b=e.target.closest('[data-f]');if(!b)return;mFilter=b.dataset.f;if(mFilter==='ammo'){const g=S.eq.main||S.eq.side;if(g&&DEF[g.k].cal)mCal=DEF[g.k].cal}renderMarket()});
@@ -7151,7 +7152,7 @@ function renderInv(){const c=P.cont;let o=`<div class="loot"><section class="ipa
   ${gridHTML(c.grid,'cont',{unk:true,cur:c.searchQ&&c.searchQ[0],sel:selIt})}<div class="tip">拖曳物品到背包或安全箱・連點兩下：箱內物資拿取、背包物資放回箱子</div></section>`}
  o+=`</div><div class="idet" id="idet"></div><button class="xbtn" data-a="close">關閉</button>`;$('inv').innerHTML=o;renderDet();P.bag.items.concat(P.safe.items,c?c.grid.items:[]).forEach(i=>i.pop=false)}
 function renderDet(){const el=$('idet');if(!el)return;if(!selIt){el.classList.add('hidden');return}el.classList.remove('hidden');const d=DEF[selIt.k];
- let info=d.g?`傷害 ${d.g.dmg}・射速 ${d.g.rps}/秒・射程 ${d.g.fall[0]}m`:d.heal?`治療 +${d.heal}${d.stim?'・加速':''}`:d.dur?`耐久 ${Math.round(selIt.dur)}/${d.dur}`:d.t==='att'?d.d:d.t==='gren'?'按投擲鈕丟出':d.t==='ammo'?(d.cal?`${selIt.n||0} 發・穿透 ${d.lv} 級`:'舊版彈藥盒'):`${d.w}×${d.h} 格`;
+ let info=d.g?`傷害 ${d.g.dmg}・射速 ${d.g.rps}/秒・射程 ${d.g.fall[0]}m`:d.heal?`治療 +${d.heal}${d.stim?'・加速':''}`:d.dur?`耐久 ${Math.round(selIt.dur)}/${d.dur}`:d.t==='att'?d.d:d.t==='gren'?'按投擲鈕丟出':d.t==='ammo'?(d.cal?`${selIt.n||0} 發・穿透 ${d.lv} 級・傷害 ${Math.round(amDm(d.lv)*100)}%`:'舊版彈藥盒'):`${d.w}×${d.h} 格`;
  let b='';const eqb=(['gun','helmet','armor','bag','att'].includes(d.t)&&selFrom!=='safe')?`<button class="ab pri" data-a="equip">${d.t==='att'?'裝到手上的槍':'換上'}</button>`:'';
  if(selFrom==='cont')b=eqb+`<button class="ab pri" data-a="take">拿取</button><button class="ab" data-a="csafe">放安全箱</button>`;
  else if(selFrom==='bag'){b+=eqb;if(d.t==='med'||d.t==='ammo')b+=`<button class="ab pri" data-a="use">${d.stim?'注射':d.t==='ammo'?'裝填':'使用'}</button>`;b+=`<button class="ab" data-a="tosafe">放安全箱</button>`;if(P.cont)b+=`<button class="ab" data-a="tocont">放回</button>`;b+=`<button class="ab" data-a="drop">丟棄</button>`}
@@ -9266,7 +9267,7 @@ function botShoot(e,tg,dist){const b=e.bot,W=b.W,p=e.g.position;if(!b._hearT||pe
  const hit=hits>0;const dir=tp.clone().sub(o);if(!hit){dir.x+=rnd(-1.8,1.8);dir.y+=rnd(-.9,1.1);dir.z+=rnd(-1.8,1.8)}dir.normalize();
  const ev={x:+o.x.toFixed(2),y:+o.y.toFixed(2),z:+o.z.toFixed(2),dx:+dir.x.toFixed(3),dy:+dir.y.toFixed(3),dz:+dir.z.toFixed(3),k:W.k,len:Math.min(dist+4,W.rng+20),sid:e.pid};
  sendFx(ev);playFx(ev);b.fireT=.5;e.flash=.05;
- if(hit){const dm=Math.round((W.k==='sg'?11*hits:W.dmg)*rnd(.85,1.05));
+ if(hit){const dm=Math.round((W.k==='sg'?11*hits:W.dmg)*rnd(.85,1.05)*amDm(e.amL));
   if(tg.kind==='me')hurtPlayer(dm,e,head,{who:e.name,w:({smg:'衝鋒槍',ar:'突擊步槍',k74:'突擊步槍',dmr:'精確射手步槍',sg:'霰彈槍'})[W.k]||(DEF[W.k]&&DEF[W.k].n)||'步槍',head,ds:Math.round(dist)});
   else if(tg.kind==='rem')sendEv(tg.e.owner,{t:'h',d:dm,head:head?1:0,am:e.amL||2,f:e.name,w:({smg:'衝鋒槍',ar:'突擊步槍',k74:'突擊步槍',dmr:'精確射手步槍',sg:'霰彈槍'})[W.k]||'步槍'});
   else if(tg.kind==='bot')botDamage(tg.e,dm,head,e,e.amL);
@@ -9373,7 +9374,7 @@ function npcShootBot(e,f,dist){const gp=e.g.position;e.flash=.05;e.ping=1.2;let 
  const pd=Math.hypot(gp.x-P.pos.x,gp.z-P.pos.z);if(pd<220){const rel=angD(heading(),Math.atan2(gp.x-P.pos.x,-(gp.z-P.pos.z)));gunSnd(e.W.snd,clamp(1.05-pd/90,.06,1),Math.sin(rel),clamp(pd/90,0,1),false,rel);svMark('g',gp.x,e.y0||0,gp.z,pd,e)}
  const ch=clamp(e.W.acc*(.3+.7*e.aim)*clamp(1-dist/(e.W.rng*1.25),.05,1)*((f.moving||0)>2?.72:1)*(f.bot.cr?.8:1)*(e.sk||1),.03,.8),hit=Math.random()<ch;
  if(pd<160){const tp=new THREE.Vector3(f.g.position.x+(hit?0:rnd(-1.6,1.6)),(f.y0||0)+(hit?1.2:rnd(.4,2.4)),f.g.position.z+(hit?0:rnd(-1.6,1.6)));tracer(o,tp,0xffa070,3,420);emit('spark',o,2)}
- if(hit)botDamage(f,Math.round(e.W.dmg*1.4),Math.random()<.12*(e.sk||1),e,e.amL);
+ if(hit)botDamage(f,Math.round(e.W.dmg*1.4*amDm(e.amL)),Math.random()<.12*(e.sk||1),e,e.amL);
  if(!e._hT||performance.now()-e._hT>1500){e._hT=performance.now();RAID.bots.forEach(o=>{if(o!==f)hear(o,gp.x,gp.z,-1)})}}
 function npcVsBot(e,dt){const R=RAID,gp=e.g.position;e._bs=(e._bs||0)-dt;
  if(e._bs<=0){e._bs=.45+Math.random()*.25;if(e.foe&&(e.foe.dead||e.foe.gone))e.foe=null;
