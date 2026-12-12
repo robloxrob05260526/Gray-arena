@@ -5502,7 +5502,7 @@ function loadProps(){const L=new THREE.GLTFLoader(),M4=new THREE.Matrix4(),Q=new
  Object.keys(PROPQ).forEach(n=>{const list=PROPQ[n];delete PROPQ[n];L.load('art/m/'+n+'.glb',g=>{g.scene.updateMatrixWorld(true);const parts=[];g.scene.traverse(o=>{if(o.isMesh){const geo=o.geometry.clone();for(const k in geo.attributes){const a=geo.attributes[k];if(!(a.array instanceof Float32Array)){const il=a.isInterleavedBufferAttribute,A=il?a.data.array:a.array,st=il?a.data.stride:a.itemSize,of=il?a.offset:0,dv=!a.normalized?1:A instanceof Int8Array?127:A instanceof Uint8Array?255:A instanceof Int16Array?32767:A instanceof Uint16Array?65535:1,f=new Float32Array(a.count*a.itemSize);for(let i=0;i<a.count;i++)for(let j=0;j<a.itemSize;j++){const v=A[i*st+of+j]/dv;f[i*a.itemSize+j]=a.normalized?Math.max(-1,v):v}geo.setAttribute(k,new THREE.BufferAttribute(f,a.itemSize))}}geo.applyMatrix4(o.matrixWorld);geo.computeBoundingSphere();
    const m=o.material;m.envMapIntensity=.8;if(m.map)m.map.anisotropy=ANI;parts.push([geo,m])}});
   parts.forEach(([geo,mat])=>{const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach(([x,y,z,ry,sc,col],i)=>{E.set(0,ry,0);Q.setFromEuler(E);Pv.set(x,y,z);if(Array.isArray(sc))Sv.set(sc[0],sc[1],sc[2]);else Sv.set(sc,sc,sc);M4.compose(Pv,Q,Sv);im.setMatrixAt(i,M4);C.setScalar(1);if(col!==undefined&&col!==null)C.set(col);im.setColorAt(i,C)});
-   const cz_=n.startsWith('c_');im.castShadow=!cz_;im.receiveShadow=true;scene.add(im);const before=FOLI.length;splitInst(im,48,cz_?60:touchDev?140:220,true);if(!n.startsWith('v_'))for(let i=before;i<FOLI.length;i++)walls.push(FOLI[i]);if(typeof rebuildTargets==='function'&&running)rebuildTargets()})},undefined,e=>console.warn('prop',n,e))})}
+   const cz_=n.startsWith('c_');im.castShadow=!cz_;im.receiveShadow=true;scene.add(im);const before=FOLI.length;splitInst(im,touchDev?64:48,cz_?60:touchDev?140:220,true);if(!n.startsWith('v_'))for(let i=before;i<FOLI.length;i++)walls.push(FOLI[i]);if(typeof rebuildTargets==='function'&&running)rebuildTargets()})},undefined,e=>console.warn('prop',n,e))})}
 const jersey=(x,z,rot)=>{const sh=new THREE.Shape();sh.moveTo(-.3,0);sh.lineTo(.3,0);sh.lineTo(.12,.35);sh.lineTo(.09,.8);sh.lineTo(-.09,.8);sh.lineTo(-.12,.35);sh.closePath();
  const ry=rot?0:Math.PI/2,j=(hsh(x,z)-.5)*.06;for(const o of [-.77,.77])prop('concrete_road_barrier_02',x+(rot?o:0),z+(rot?0:o),ry+j,[.98,.82,1.3]);
  rot?aabbs.push({x0:x-1.55,x1:x+1.55,z0:z-.3,z1:z+.3,y1:.9}):aabbs.push({x0:x-.3,x1:x+.3,z0:z-1.55,z1:z+1.55,y1:.9});ao(x,z,rot?3.6:1.4,rot?1.4:3.6)};
@@ -5936,7 +5936,7 @@ scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.userData.cross&&o.materia
 {const tm=(window.TREEMESH||[]).slice();tm.forEach(m=>splitInst(m,128,touchDev?330:560,true));
  const gl=[],bl=[],rl=[];scene.children.forEach(o=>{if(!o.isInstancedMesh||FOLI.includes(o))return;const mp=o.material&&o.material.map&&o.material.map.userData&&o.material.map.userData.k;
   if(o.material.alphaTest&&!o.castShadow)gl.push(o);else if(o.material.alphaTest)bl.push(o);else if(o.geometry.type==='DodecahedronGeometry'||o.geometry.type==='PolyhedronGeometry')rl.push(o)});
- gl.forEach(m=>splitInst(m,30,touchDev?42:65));bl.forEach(m=>splitInst(m,40,touchDev?80:110,true));rl.forEach(m=>splitInst(m,64,140,true))}
+ gl.forEach(m=>splitInst(m,touchDev?42:30,touchDev?42:65));bl.forEach(m=>splitInst(m,touchDev?64:40,touchDev?80:110,true));rl.forEach(m=>splitInst(m,64,140,true))}
 // 地面貼花：油漬、裂縫、水窪；牆面塗鴉與警告標誌
 {const DM={},D=(nm,x,y,z,w,h,ry,flat,op)=>{const mk=nm+(op||1);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),DM[mk]||(DM[mk]=new THREE.MeshStandardMaterial({map:ltex('art/s/'+nm+'.webp'),transparent:true,depthWrite:false,roughness:nm==='puddle'?.08:.9,metalness:0,opacity:op||1,polygonOffset:true,polygonOffsetFactor:-6})));
   if(flat){m.rotation.set(-Math.PI/2,0,ry||0)}else m.rotation.y=ry||0;m.position.set(x,y,z);m.receiveShadow=true;m.renderOrder=2;scene.add(m)};
@@ -6331,8 +6331,10 @@ const CYL=new THREE.CylinderGeometry(1,1,1,16);
 function vb(g,mat,sx,sy,sz,x,y,z,rx,ry,rz){const m=new THREE.Mesh(G,mat);m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);g.add(m);return m}
 const HSG=new THREE.SphereGeometry(1,14,10);
 // 圓潤手套：掌心＋四指＋拇指（取代方塊手）
-function vhand(g,mat,sx,sy,sz,x,y,z){const h=new THREE.Group();h.position.set(x,y,z);g.add(h);const e=(a,b,c,px,py,pz,rx)=>{const m=new THREE.Mesh(HSG,mat);m.scale.set(a,b,c);m.position.set(px,py,pz);if(rx)m.rotation.x=rx;h.add(m)};
- e(sx*.52,sy*.5,sz*.52,0,0,0);e(sx*.5,sy*.44,sz*.26,0,sy*.08,sz*.42);[-.36,-.12,.12,.36].forEach((k,i)=>{e(sx*.15,sy*.17,sz*.2,k*sx,-sy*.32,-sz*.32+(i%3?0:sz*.04),-.5);e(sx*.14,sy*.15,sz*.17,k*sx,-sy*.5,-sz*.12,-1.1)});e(sx*.17,sy*.17,sz*.3,-sx*.5,sy*.12,-sz*.2);return h}
+const VHG={};function vhand(g,mat,sx,sy,sz,x,y,z){const h=new THREE.Group();h.position.set(x,y,z);g.add(h);const key=[sx,sy,sz].join(','),cached=VHG[key],parts=[];const e=(a,b,c,px,py,pz,rx)=>{if(cached)return;const q=HSG.clone(),M4=new THREE.Matrix4().compose(new THREE.Vector3(px,py,pz),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,0,0)),new THREE.Vector3(a,b,c));q.applyMatrix4(M4);parts.push(q)};
+ e(sx*.52,sy*.5,sz*.52,0,0,0);e(sx*.5,sy*.44,sz*.26,0,sy*.08,sz*.42);[-.36,-.12,.12,.36].forEach((k,i)=>{e(sx*.15,sy*.17,sz*.2,k*sx,-sy*.32,-sz*.32+(i%3?0:sz*.04),-.5);e(sx*.14,sy*.15,sz*.17,k*sx,-sy*.5,-sz*.12,-1.1)});e(sx*.17,sy*.17,sz*.3,-sx*.5,sy*.12,-sz*.2);
+ // 11 個橢球合成一個網格：一隻手只要 1 次繪製（原本 11 次）
+ const geo=cached||(VHG[key]=mergeG(parts));h.add(new THREE.Mesh(geo,mat));return h}
 function vc(g,mat,r,len,x,y,z,rx){const m=new THREE.Mesh(CYL,mat);m.scale.set(r,len,r);m.rotation.x=rx===undefined?Math.PI/2:rx;m.position.set(x,y,z);g.add(m);return m}
 const flashG=new THREE.Group();
 const flashFront=new THREE.Sprite(new THREE.SpriteMaterial({map:TFX.flash,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));flashG.add(flashFront);
@@ -7480,7 +7482,7 @@ const _FR=new THREE.Frustum(),_FM=new THREE.Matrix4(),_FS=new THREE.Sphere();
 function enemyParts(e){if(e._parts)return e._parts;const p={sk:[],ol:[],gear:[]};e.g.traverse(o=>{if(!o.isMesh||o.material===HBM)return;if(o.userData.ol)p.ol.push(o);else if(o.userData.gun)return;else if(o.userData.gear)p.gear.push(o);else if(o.isSkinnedMesh)p.sk.push(o);else p.gear.push(o)});return e._parts=p}
 const _NOPMW=function(){};function cullEnemies(slow){const _g=GN_&&GN_(),CULLD=Math.max(110,_g?Math.min(470,_g.def.fall[0]+30):110);cam.updateMatrixWorld();_FM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_FR.setFromProjectionMatrix(_FM);
  for(const e of EN){const d=Math.hypot(e.g.position.x-P.pos.x,e.g.position.z-P.pos.z);_FS.center.set(e.g.position.x,(e.y0||0)+1,e.g.position.z);_FS.radius=1.6;
-  const v=d<CULLD&&(d<12||_FR.intersectsSphere(_FS));e.g.visible=v;{const rt=e.root;if(rt){if(!v){if(!rt._fz){rt._fz=1;rt.updateMatrixWorld=_NOPMW}}else if(rt._fz){rt._fz=0;delete rt.updateMatrixWorld}}}if(!slow||!v)continue;const p=enemyParts(e),sh=d<30,ol=d>4&&d<90,gr=d<(SOLDIER_REAL?120:60),lv=d<20?0:d<42?1:d<78?2:3;if(SLOD&&e._lv!==lv){e._lv=lv;p.sk.forEach(m=>lodSet(m,lv));p.ol.forEach(m=>lodSet(m,lv))}
+  const v=d<CULLD&&(d<12||_FR.intersectsSphere(_FS));e.g.visible=v;{const rt=e.root;if(rt){if(!v){if(!rt._fz){rt._fz=1;rt.updateMatrixWorld=_NOPMW}}else if(rt._fz){rt._fz=0;delete rt.updateMatrixWorld}}}if(!slow||!v)continue;const p=enemyParts(e),sh=d<(touchDev?20:30),ol=d>4&&d<90,gr=d<(SOLDIER_REAL?120:60),lv=touchDev?(d<12?0:d<30?1:d<60?2:3):(d<20?0:d<42?1:d<78?2:3);if(SLOD&&e._lv!==lv){e._lv=lv;p.sk.forEach(m=>lodSet(m,lv));p.ol.forEach(m=>lodSet(m,lv))}
   if(e._sh!==sh){e._sh=sh;p.sk.forEach(m=>m.castShadow=sh)}if(e._ol!==ol){e._ol=ol;p.ol.forEach(m=>m.visible=ol)}if(e._gr!==gr){e._gr=gr;p.gear.forEach(m=>m.visible=gr)}}}
 const inside=(x,z)=>INDOOR.some(b=>x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1);
 function leanFree(x,y,z){for(const b of aCand(x-.2,z-.2,x+.2,z+.2)){if(x>b.x0-.15&&x<b.x1+.15&&z>b.z0-.15&&z<b.z1+.15&&y>(b.y0||0)&&y<b.y1)return false}return true}
@@ -9515,6 +9517,31 @@ const iv=setInterval(()=>{if(mount())clearInterval(iv)},800);
 // 回到大廳時更新自己的成績
 const _ss=window.showScreen;if(_ss)window.showScreen=function(s){const r=_ss.apply(this,arguments);if(s==='hub')setTimeout(()=>{push();if($('rkbP')){render();load()}},600);return r};
 window.LBD={push,load,render,mine,get cache(){return cache},get err(){return err}};
+})();
+</script>
+<script>// ================= 手機效能（M6.2）：輕量渲染路徑 =================
+(function(){
+ // 1) 遠處過小物件不畫：投影後只剩幾個像素的物件（含遠方零碎的合併網格）在這一幀跳過繪製。
+ //    只在繪製當下暫時隱藏、畫完立刻還原，不影響碰撞、射線與遊戲邏輯。
+ const SC={list:[],hid:[],f:0,sph:new THREE.Sphere()};
+ function scBuild(){SC.list=scene.children.filter(o=>o.isMesh&&!o.isSkinnedMesh&&o.frustumCulled&&o.geometry&&!(window.FOLI&&FOLI.includes(o))&&!(o.material&&!Array.isArray(o.material)&&o.material.visible===false))}
+ window.scHide=function(){if(!running){SC.hid.length=0;return}
+  if((SC.f++%90)===0)scBuild();
+  if(SC.f%6===1){SC.hid.length=0;const cp=cam.position,k=touchDev?.0045:.003,far=touchDev?170:230,S=SC.sph;
+   for(const o of SC.list){if(!o.visible)continue;const g=o.geometry;let bs=o.isInstancedMesh&&o.userData.fs?o.userData.fs:g.boundingSphere;if(!bs){g.computeBoundingSphere();bs=g.boundingSphere}
+    S.copy(bs);if(!(o.isInstancedMesh&&o.userData.fs))S.applyMatrix4(o.matrixWorld);const d=S.center.distanceTo(cp)-S.radius;if(d<=20)continue;
+    const tris=g.index?g.index.count/3:g.attributes.position.count/3;
+    if(S.radius/d<k||(!o.isInstancedMesh&&tris<400&&d>far))SC.hid.push(o)}}
+  for(const o of SC.hid)o.visible=false};
+ window.scShow=function(){for(const o of SC.hid)o.visible=true};
+ const _rr=window.renderRaid;window.renderRaid=function(){scHide();try{return _rr.apply(this,arguments)}finally{scShow()}};
+ // 2) 手機：植被（樹葉、灌木、草）改用頂點光照材質，片段著色器只剩貼圖取樣，大幅減少樹林區的填充負擔
+ if(touchDev){const LB=new Map();
+  function lamb(m0){let m=LB.get(m0);if(m)return m;m=new THREE.MeshLambertMaterial({map:m0.map,alphaTest:m0.alphaTest,side:m0.side,color:m0.color.clone().multiply(new THREE.Color(.82,.87,.88)),fog:m0.fog});
+   m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('( gl_FrontFacing ) ? vLightFront : vLightBack','vLightFront').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack','vIndirectFront')};
+   m.customProgramCacheKey=()=>'folL';LB.set(m0,m);return m}
+  const conv=()=>scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||Array.isArray(o.material))return;const m=o.material;if(m&&m.isMeshStandardMaterial&&m.alphaTest>0&&m.map&&(o.isInstancedMesh||(o.geometry&&o.geometry.userData&&o.geometry.userData.cross)))o.material=lamb(m)});
+  const _sr=window.startRaid;window.startRaid=function(){conv();const r=_sr.apply(this,arguments);setTimeout(conv,4000);return r}}
 })();
 </script>
 </body></html>
