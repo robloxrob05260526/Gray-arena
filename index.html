@@ -6527,11 +6527,11 @@ function canSee(e,dist,dx,dz){const range=visR(e);if(dist>range||P.dead)return f
  if(dist>5){const ry=e.g.rotation.y,dot=(dx*Math.sin(ry)+dz*Math.cos(ry))/dist;if(dot<(e.st==='patrol'?(e.stat?.4:.55):-.3))return false}
  V1.set(e.g.position.x,e.y0+1.65,e.g.position.z);V2.copy(P.eyePos).sub(V1);V2.y-=.1;const d=V2.length();V2.normalize();RC.set(V1,V2);RC.far=d;return !rayHitsWalls()}
 function eShoot(e,dist){if(e.dummy)return;const rel=angD(heading(),Math.atan2(e.g.position.x-P.pos.x,-(e.g.position.z-P.pos.z)));
- gunSnd(e.W.snd,clamp(1.05-dist/60,.1,1),Math.sin(rel),clamp(dist/70,0,1),false,rel);svMark('g',e.g.position.x,e.y0||0,e.g.position.z,dist,e);e.ping=1.6*OPK('ping');e.flash=.05;
+ gunSnd(e.W.snd,clamp(1.05-dist/60,.1,1),Math.sin(rel),clamp(dist/70,0,1),false,rel,{k:GCAT[e.wpn]||'k47',d:dist,x:e.g.position.x,z:e.g.position.z});svMark('g',e.g.position.x,e.y0||0,e.g.position.z,dist,e);e.ping=1.6*OPK('ping');e.flash=.05;
  e.g.updateMatrixWorld(true);e.muz.getWorldPosition(V1);emit('spark',V1,2);
  const ch=e.W.acc*(.3+.7*e.aim)*clamp(1-dist/(e.W.rng*1.15),.05,1)*(dist<8?1.15:1)*(P.vel.length()>2?.72:1)*(P.crouch?.8:1)*(P.ground?1:.6)*(Math.abs(P.lean)>.5?.8:1)*(e.moving>2?(e.elite?.9:.72):1)*skAcc(e.sk||1);const hit=Math.random()<ch;
  V2.set(P.pos.x+(hit?0:rnd(-1.6,1.6)),P.y+(hit?1.2:rnd(.4,2.4)),P.pos.z+(hit?0:rnd(-1.6,1.6)));tracer(V1,V2,0xffa070,3,e.wpn==='dmr'?600:420);
- if(hit){const hd=Math.random()<(e.wpn==='dmr'?.3:.14)*skAcc(e.sk||1);hurtPlayer(e.W.dmg*amDm(e.amL),e,hd,{who:e.name||'敵方士兵',npc:1,w:({smg:'衝鋒槍',rifle:'步槍',erifle:'精英步槍',dmr:'精確射手步槍'})[e.wpn]||'步槍',head:hd,ds:Math.round(dist)})}else{if(dist<35&&Math.random()<.6)sfx.whiz(Math.sin(rel));if(dist<70)showDir(e.g.position,true)}}
+ if(hit){const hd=Math.random()<(e.wpn==='dmr'?.3:.14)*skAcc(e.sk||1);hurtPlayer(e.W.dmg*amDm(e.amL),e,hd,{who:e.name||'敵方士兵',npc:1,w:({smg:'衝鋒槍',rifle:'步槍',erifle:'精英步槍',dmr:'精確射手步槍'})[e.wpn]||'步槍',head:hd,ds:Math.round(dist)})}else{if(dist>4&&dist<160&&Math.random()<.75)sfx.whiz(Math.sin(rel),(GSPEC[GCAT[e.wpn]]||GSPEC.k47)[3],clamp(1.1-dist/160,.35,1),rel);if(dist<70)showDir(e.g.position,true)}}
 function eUpdate(e,dt){
  if(e.dead){if(e.deadT<2.1){e.deadT+=dt;updDeath(e,dt)}return}
  const p=P.pos,dx=p.x-e.g.position.x,dz=p.z-e.g.position.z,dist=Math.hypot(dx,dz);e.moving=0;
@@ -6666,7 +6666,7 @@ function shoot(){const gn=GN_(),w=gn.def;gn.mag--;gn.it.lm=gn.mag;P.shots++;P.la
  flashG.visible=!(w.scope&&P.adsT>.8)&&!w.sup&&!w.noflash;if(w.v==='s98'||w.bolt)setTimeout(()=>{if(running){mech('bolt');VM.boltCyc=1}},300);const FP=typeof flashFor==='function'?flashFor(gn,w):{f:1,s:.22,wd:.07,l:4,c:0xffffff},fs=FP.f*rnd(.8,1.2),fl=rnd(.75,1.25);flashFront.scale.set(.11*fs,.11*fs,1);flashFront.material.rotation=Math.random()*6.28;flashFront.material.color.setHex(FP.c);fs1.scale.set(FP.s*fl,FP.wd*fs,1);fs2.scale.set(FP.s*rnd(.7,1.3),FP.wd*fs*rnd(.8,1.2),1);fs1.visible=Math.random()>.12;fs2.visible=Math.random()>.3;flashG.rotation.z=Math.random()*6.28;if(FP.scr&&!w.sup&&!(w.scope&&P.adsT>.8)&&typeof screenFlash==='function')screenFlash(FP.scr);muzzleLight.color&&muzzleLight.color.setHex(FP.c);
  muzzleLight.position.copy(V3);muzzleLight.intensity=w.sup?.6:FP.l;setTimeout(()=>{flashG.visible=false;muzzleLight.intensity=0},FP.dur||38);
  if(P.shots%2===0||w.pel>1||w.scope||w.sup)emit('smoke',V3,w.pel>1||w.scope?2:1);
- window.GSR_=(typeof GSRATE!=='undefined'&&GSRATE[gn.k])||1;gunSnd(w.snd,1,0,0,w.sup);window.GSR_=1;alertNear(w.sup?8:w.loud?38:28);
+ window.GSR_=(typeof GSRATE!=='undefined'&&GSRATE[gn.k])||1;gunSnd(w.snd,1,0,0,w.sup,null,{own:1,k:gn.k});window.GSR_=1;alertNear(w.sup?8:w.loud?38:28);
  if(VM.slide)VM.slideKick=1;if(VM.bolt)VM.boltKick=1;
  if(w.shell){setTimeout(()=>{if(running&&!P.rel){VM.pumpT=.5;mech('pump');setTimeout(()=>ejectShell(true),120)}},260)}else ejectShell(false);
  if(gn.mag===0)setTimeout(()=>sfx.click(1200),90)}
@@ -6707,7 +6707,7 @@ const isMate=e=>{const R=window.RAID;return !!(R&&e&&e.team!==undefined&&e.team=
 // 腳步可被聽見的距離：衝刺 34m、走路 22m、慢走 13m、蹲走 9m
 const footRange=(mv,cr)=>cr?9:mv>5.2?34:mv>2.8?22:13;
 function heardStep(e,x,y,z,mv,cr){if(P.dead)return;const dist=Math.hypot(x-P.pos.x,z-P.pos.z),rng=footRange(mv,cr);if(dist>rng)return;
- const rel=angD(heading(),Math.atan2(x-P.pos.x,-(z-P.pos.z))),k=1-dist/rng;sfx.estep(clamp(.03+k*k*.3,.03,.33),Math.sin(rel),rel);if(!isMate(e))svMark('f',x,y,z,dist,e,rng)}
+ const rel=angD(heading(),Math.atan2(x-P.pos.x,-(z-P.pos.z))),k=1-dist/rng;sfx.estep(clamp(.03+k*k*.3,.03,.33),Math.sin(rel),rel,x,z,y);if(!isMate(e))svMark('f',x,y,z,dist,e,rng)}
 function svMark(kind,x,y,z,dist,key,rng){if(S.set.sndv===false||!running||P.dead)return;rng=rng||(kind==='g'?SV_GR:SV_FMAX);if(dist>rng)return;
  const L=SV.L,life=kind==='g'?2.4:1.15,k=clamp(1-dist/rng,0,1);let m=null;for(const o of L)if(o.key===key&&o.kind===kind){m=o;break}
  if(!m){if(L.length>=14){let mi=0;for(let i=1;i<L.length;i++)if(L[i].t<L[mi].t)mi=i;L.splice(mi,1)}m={kind,key,ph:Math.random()*6.28,k};L.push(m)}
@@ -6797,22 +6797,109 @@ function toast(m){const d=document.createElement('div');d.textContent=m;$('toast
    s.g.getWorldQuaternion(gq);grp.quaternion.premultiply(new THREE.Quaternion()).multiply(gq);grp.add(m);bone.add(grp);s.hubGear.push(grp)})}}
 </script>
 <script>'use strict';
-// ================= 實錄音效（Free Firearms SFX Library，CC0） =================
-const SB={};
-function loadSounds(){ensureAudio();if(!AC)return;['g_rifle','g_smg','g_pistol','g_sg','g_dmr','g_enemy','g_far','m_magout','m_magin','m_bolt','m_pmagout','m_pmagin','m_slide','m_shell','m_pump']
- .forEach(n=>fetch('snd/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>AC.decodeAudioData(b,res,rej))).then(buf=>{SB[n]=buf}).catch(()=>{}))}
-function playS(n,vol,pan,rate,lp,rev,delay,off){const b=SB[n];if(!AC||!b)return false;try{const t=AC.currentTime+(delay||0),s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=rate||1;let node=s;
- if(lp){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;node.connect(f);node=f}node.connect(outNode(vol,pan,rev||0));s.start(t,off||0);return true}catch(e){return false}}
-const synthGun=gunSnd,synthMech=mech;
-const GS={pistol:'g_pistol',smg:'g_smg',rifle:'g_rifle',sg:'g_sg',dmr:'g_dmr',enemy:'g_enemy'};
-gunSnd=function(key,vol,pan,far,sup){const n=GS[key];if(!AC||!SB[n])return synthGun(key,vol,pan,far,sup);try{
- if(sup){playS(n,vol*.3,pan,1.18,1400,.05);return}
- if(key==='enemy'&&far>.45&&SB.g_far){playS('g_far',vol*1.1,pan,rnd(.95,1.05),5200*(1-far*.55),(.3+far*.6)*REVMUL,far*.12);return}
- playS(n,vol*(key==='enemy'?.85:.95),pan,rnd(.96,1.04)*(key==='enemy'?1:(window.GSR_||1)),far>.15?7000*(1-far*.6):0,(.12+far*.6)*REVMUL,far*.1);
- if(key!=='enemy'){const t=AC.currentTime,o=outNode(.5,pan);osc(o,t,'sine',GSND[key].th,26,.18,.9,true);nz(o,t+.004,'bandpass',2700,2.2,.032,.5);nz(o,t+.03,'bandpass',1500,1.6,.05,.22)}}catch(e){}};
+// ================= 寫實音效 v2（CC0 實錄：Free Firearm Sound Library、Freesound；來源見 CREDITS.md，切片腳本 tools/pipeline/audio） =================
+// 每把槍專屬近距離實錄＋中距離實錄＋室外回音尾巴；距離越遠越晚到（音速）、越悶；室內走房間殘響、建築區加回音；
+// 腳步依地面材質；子彈呼嘯、命中、環境音。所有聲音走固定的「聲道池」，同時發聲數有上限（手機較少）。
+const SB={},SBO={};
+function sbDecode(path,n){return fetch(path).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>AC.decodeAudioData(b,res,rej))).then(buf=>{
+ // mp3 編碼前置靜音：找第一個有聲樣本，播放時跳過，開槍零延遲
+ const d=buf.getChannelData(0),lim=Math.min(d.length,Math.floor(buf.sampleRate*.06));let i=0;while(i<lim&&Math.abs(d[i])<.003)i++;SBO[n]=i<lim?Math.max(0,i-8)/buf.sampleRate:0;SB[n]=buf}).catch(()=>{})}
+const GSPEC={p9:['p9',1,.8,'pistol'],m45:['m45',1,.9,'pistol'],r50:['r50',.9,1.05,'pistol'],smg:['smg',1,.8,'smg'],vk9:['smg',1.07,.78,'smg'],pdw:['pdw',1.04,.78,'smg'],
+ ar:['ar',1,.9,'rifle'],k47:['k47',1,.95,'rifle'],k74:['k74',1.03,.9,'rifle'],l46:['l46',.97,.95,'rifle'],br17:['br17',1,1,'heavy'],dmr:['dmr',1,1,'heavy'],sv:['sv',1,1.05,'heavy'],
+ s98:['s98',1,1.05,'heavy'],l338:['l338',.93,1.15,'heavy'],sg:['sg',1,1.05,'sg'],sa12:['sa12',1,1,'sg']};// [樣本, 音高, 音量, 尾音類別]
+const GCAT={pistol:'p9',smg:'smg',rifle:'k47',erifle:'ar',dmr:'sv',sg:'sg',enemy:'k47'};
+const STN={conc:6,grav:6,grass:6,wood:6,metal:4};
+function loadSounds(){ensureAudio();if(!AC)return;
+ const L=[];['m_magout','m_magin','m_bolt','m_pmagout','m_pmagin','m_slide','m_shell','m_pump'].forEach(n=>L.push(['snd/'+n+'.mp3',n]));
+ const R=n=>L.push(['snd/r/'+n+'.mp3',n]);
+ [...new Set(Object.values(GSPEC).map(s=>s[0]))].forEach(b=>{R(b+'_n0');R(b+'_n1');R(b+'_m')});
+ ['pistol','smg','rifle','heavy','sg'].forEach(f=>R('tail_'+f));['sup_pistol','sup_rifle','whiz0','whiz1','whiz2','ric0','ric1','ric2','imp_flesh0','imp_flesh1','imp_metal0','imp_metal1','imp_metal2','imp_wood0','imp_dirt0','imp_dirt1','imp_conc0','imp_conc1','imp_conc2','imp_conc3','bodyfall'].forEach(R);
+ for(const s in STN)for(let i=0;i<STN[s];i++)R('st_'+s+i);
+ const L2=[];['amb_wind','amb_forest','amb_indoor','bird0','bird1','bird2','bird3','firefight','dist0','dist1','dist2'].forEach(n=>L2.push(['snd/r/'+n+'.mp3',n]));
+ // 先載槍聲／腳步，環境音之後再載，避免開場同時解碼太多
+ let k=0;const next=()=>{if(k>=L.length){L2.reduce((p,[a,n])=>p.then(()=>sbDecode(a,n)),Promise.resolve()).then(()=>{if(typeof SCREEN!=='undefined'&&SCREEN==='raid')ambStart()});return}const B=L.slice(k,k+6);k+=6;Promise.all(B.map(([a,n])=>sbDecode(a,n))).then(next)};next()}
+// ---- 聲道池 ----
+const VO={st:[],hr:[],init:false,maxS:touchDev?20:30,maxH:touchDev?6:10},ENVS={k:'open',bus:null,gOut:null,gRoom:null,gEcho:null,inn:false};
+function sndInit(){if(VO.init||!AC)return;VO.init=true;
+ // 環境匯流排：室外大空間殘響（既有 REVS）／室內房間殘響／建築區回音，依玩家所在位置淡入淡出
+ const bus=AC.createGain();ENVS.bus=bus;const gO=AC.createGain(),gR=AC.createGain(),gE=AC.createGain();bus.connect(gO);bus.connect(gR);bus.connect(gE);gO.connect(REVS);gO.gain.value=1;gR.gain.value=0;gE.gain.value=0;
+ const room=AC.createConvolver(),len=Math.floor(AC.sampleRate*.75),ir=AC.createBuffer(2,len,AC.sampleRate);
+ for(let c=0;c<2;c++){const a=ir.getChannelData(c);let lp=0;for(let i=0;i<len;i++){const t=i/AC.sampleRate;lp+=((Math.random()*2-1)-lp)*(.25+.6*Math.exp(-t/.05));a[i]=lp*Math.exp(-t/.13)}
+  [.007,.013,.019,.026,.034,.043].forEach((tt,j)=>{const ix=Math.floor((tt+c*.0017)*AC.sampleRate);if(ix<len)a[ix]+=(j%2?-.6:.7)*(1-j*.1)})}
+ room.buffer=ir;const rG=AC.createGain();rG.gain.value=.55;gR.connect(room);room.connect(rG);rG.connect(MASTER);
+ const d1=AC.createDelay(1),d2=AC.createDelay(1),eL=AC.createBiquadFilter(),fb=AC.createGain(),eG=AC.createGain();d1.delayTime.value=.16;d2.delayTime.value=.37;eL.type='lowpass';eL.frequency.value=2400;fb.gain.value=.28;eG.gain.value=.5;
+ gE.connect(eL);eL.connect(d1);eL.connect(d2);d1.connect(fb);fb.connect(eL);d1.connect(eG);d2.connect(eG);eG.connect(MASTER);
+ ENVS.gOut=gO;ENVS.gRoom=gR;ENVS.gEcho=gE;
+ const mk=h=>{const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=22000;lp.Q.value=.7;const g=AC.createGain();lp.connect(g);let pn=null;
+  if(h){pn=AC.createPanner();pn.panningModel='HRTF';pn.distanceModel='inverse';pn.refDistance=1;pn.rolloffFactor=0}else if(AC.createStereoPanner)pn=AC.createStereoPanner();
+  if(pn){g.connect(pn);pn.connect(MASTER)}else g.connect(MASTER);const sd=AC.createGain();sd.gain.value=0;g.connect(sd);sd.connect(bus);return {lp,g,pn,sd,h,src:null,end:0,pri:0,t0:0}};
+ for(let i=0;i<VO.maxS;i++)VO.st.push(mk(false));if(AC.createPanner)for(let i=0;i<VO.maxH;i++)VO.hr.push(mk(true))}
+function vGet(list,pri,now){let best=null;for(const s of list){if(s.end<now)return s;if(s.pri<=pri&&(!best||s.pri<best.pri||(s.pri===best.pri&&s.t0<best.t0)))best=s}
+ if(best&&best.src){try{best.src.onended=null;best.src.stop();best.src.disconnect()}catch(e){}best.src=null}return best}
+// o: v 音量, pan, rel(相對方位，給 HRTF), rate, lp 低通, send 殘響量, delay, pri 優先(1 腳步/尾音 2 敵槍 3 自己), off, dur
+function vPlay(n,o){const b=SB[n];if(!AC||!b)return null;sndInit();try{const now=AC.currentTime,t=now+(o.delay||0);let lp=o.lp||22000;
+ let st=o.rel!=null&&VO.hr.length?vGet(VO.hr,o.pri||1,now):null;if(!st)st=vGet(VO.st,o.pri||1,now);if(!st)return null;
+ const s=AC.createBufferSource();s.buffer=b;const r=o.rate||1;s.playbackRate.value=r;
+ st.g.gain.cancelScheduledValues(now);st.g.gain.setValueAtTime(o.v,now);st.sd.gain.setValueAtTime(o.send||0,now);
+ if(st.h){const c=Math.cos(o.rel),sn=Math.sin(o.rel);if(c<-.15)lp=Math.min(lp,9000-5200*Math.min(1,-c));if(st.pn.positionX){st.pn.positionX.setValueAtTime(sn,now);st.pn.positionY.setValueAtTime(0,now);st.pn.positionZ.setValueAtTime(-c,now)}else st.pn.setPosition(sn,0,-c)}
+ else if(st.pn)st.pn.pan.setValueAtTime(clamp(o.rel!=null?Math.sin(o.rel):(o.pan||0),-1,1),now);
+ st.lp.frequency.setValueAtTime(Math.min(22000,lp),now);s.connect(st.lp);const off=(SBO[n]||0)+(o.off||0),dur=o.dur||Math.max(.01,b.duration-off);s.start(t,off,dur);
+ st.src=s;st.end=t+dur/r+.03;st.pri=o.pri||1;st.t0=now;s.onended=()=>{if(st.src===s){st.src=null;st.end=0}try{s.disconnect()}catch(e){}};return st}catch(e){return null}}
+function vFade(st,tc){if(!st||!st.src)return;try{const now=AC.currentTime;st.g.gain.cancelScheduledValues(now);st.g.gain.setTargetAtTime(0,now,tc||.05);const s=st.src;s.stop(now+(tc||.05)*5)}catch(e){}}
+const sbPick=(b,n)=>{const k=b+((Math.random()*n)|0);return SB[k]?k:b+'0'};
+// ---- 環境判斷：室內／建築區／空曠／森林 ----
+function sndEnvAt(x,z){if(typeof inside==='function'&&inside(x,z))return 'in';if(Math.abs(x)<106&&Math.abs(z)<106)return 'urb';const r=typeof regionAt==='function'&&regionAt(x,z);return r&&/林|森|農/.test(r.n)?'forest':'open'}
+function sndEnv(){if(!AC||!VO.init||typeof P==='undefined')return;const k=sndEnvAt(P.pos.x,P.pos.z),now=AC.currentTime;ENVS.k=k;ENVS.inn=k==='in';
+ ENVS.gOut.gain.setTargetAtTime(k==='in'?.15:k==='forest'?.8:k==='urb'?.55:.45,now,.3);ENVS.gRoom.gain.setTargetAtTime(k==='in'?1:0,now,.3);ENVS.gEcho.gain.setTargetAtTime(k==='urb'?.9:k==='forest'?.25:0,now,.3);
+ ambEnv(k);if(!window._sdWrap&&typeof startDeath==='function'){window._sdWrap=1;const sd0=startDeath;startDeath=function(e){try{const g=e.g.position,d=Math.hypot(g.x-P.pos.x,g.z-P.pos.z);if(d<35)setTimeout(()=>vPlay('bodyfall',{v:clamp(.9-d/40,.08,.8),rel:angD(heading(),Math.atan2(g.x-P.pos.x,-(g.z-P.pos.z))),rate:rnd(.9,1.1),send:.15,pri:1,lp:d>15?3500:0}),rnd(450,700))}catch(_){}return sd0.apply(this,arguments)}}}
+// ---- 槍聲 ----
+const synthGun=gunSnd,synthMech=mech,TAILV={};let tailLast={};
+function gkOf(key,o){return o&&o.k&&GSPEC[o.k]?o.k:GCAT[key]||'k47'}
+function playTail(fam,v,o){if(ENVS.inn&&!o.remote)return;const now=AC.currentTime;if(o.own){if(TAILV.own&&TAILV.own.src)vFade(TAILV.own,.06)}else{if(now-(tailLast[fam]||0)<.3)return;tailLast[fam]=now}
+ const st=vPlay('tail_'+fam,{v:v*(ENVS.k==='forest'?.7:ENVS.k==='urb'?.85:.75),rel:o.rel,pan:o.pan,rate:o.rate||1,lp:o.lp,delay:(o.delay||0)+.2,pri:1,send:.1});if(o.own)TAILV.own=st}
+gunSnd=function(key,vol,pan,far,sup,rel,o){if(!AC)return;o=o||{};const gk=gkOf(key,o),sp=GSPEC[gk],fam=sp[3],nN=sp[0]+'_n'+(Math.random()<.5?0:1),nM=sp[0]+'_m';
+ if(!SB[sp[0]+'_n0']||!SB[nM])return synthGun(GSND[key]?key:'enemy',vol,pan,far,sup,rel);try{
+ if(o.own){const r=sp[1]*rnd(.975,1.025);
+  if(sup){const sn=fam==='pistol'||fam==='smg'?'sup_pistol':'sup_rifle';vPlay(sn,{v:.75*sp[2],rate:r*(fam==='smg'?1.06:fam==='heavy'?.9:1),send:.18,pri:3});if(fam==='heavy'||fam==='rifle')playTail(fam,.12,{own:1,rate:1.1});return}
+  vPlay(SB[nN]?nN:sp[0]+'_n0',{v:sp[2],rate:r,send:ENVS.inn?.55:.22,pri:3});
+  const t=AC.currentTime,th=outNode(.32,0);osc(th,t,'sine',fam==='pistol'?95:fam==='smg'?85:60,28,.16,1,true);// 低頻胸口震感（錄音已切掉 70Hz 以下的風噪）
+  playTail(fam,sp[2]*.9,{own:1,rate:r});return}
+ const d=o.d!=null?o.d:far*80,rl=d<150?rel:null,del=Math.min(d/343,1.5),inS=o.x!=null?sndEnvAt(o.x,o.z)==='in':false,muf=inS!==ENVS.inn&&d>3?1500:22000;
+ const v0=clamp(14/(d+9),.025,1.1)*sp[2]*(o.amb?.55:1)*(o.v||1),r=sp[1]*rnd(.98,1.02);
+ if(sup){vPlay(fam==='pistol'||fam==='smg'?'sup_pistol':'sup_rifle',{v:v0*.4,rel:rl,pan,rate:r,lp:Math.min(muf,d>25?3000:9000),delay:del,send:.2,pri:2});return}
+ const wN=clamp(1-(d-12)/28,0,1),lpD=d>130?clamp(5200-(d-130)*9,650,5200):d>45?9000:22000;
+ if(wN>0)vPlay(SB[nN]?nN:sp[0]+'_n0',{v:v0*wN,rel:rl,pan,rate:r,lp:Math.min(muf,d>20?12000:22000),delay:del,send:.18,pri:2});
+ if(wN<1)vPlay(nM,{v:v0*(1-wN*.7)*1.25,rel:rl,pan,rate:r,lp:Math.min(muf,lpD),delay:del,send:inS?.5:.3,pri:2});
+ if(d<160&&!inS)playTail(fam,v0*(d<40?.7:.5),{rel:rl,pan,rate:r,lp:Math.min(muf,d>60?4000:22000),delay:del,remote:1})}catch(e){}};
 mech=function(kind,delay){const pis=typeof P!=='undefined'&&P.guns&&P.guns[P.cur]&&P.guns[P.cur].def.model==='pistol';
  const map={magout:pis?['m_pmagout',0]:['m_magout',.02],magin:pis?['m_pmagin',0]:['m_magin',.4],bolt:['m_bolt',.12],slide:['m_slide',.05],shell:['m_shell',0],pump:['m_pump',.02]}[kind];
- if(map&&SB[map[0]]&&playS(map[0],.75,.2,rnd(.97,1.03),0,.08*REVMUL,delay||0,map[1]))return;synthMech(kind,delay)};
+ if(map&&SB[map[0]]&&vPlay(map[0],{v:.75,pan:.2,rate:rnd(.97,1.03),delay:delay||0,off:map[1],send:ENVS.inn?.25:.06,pri:3}))return;synthMech(kind,delay)};
+// 子彈飛掠：計算彈道離玩家最近的距離，近身才有呼嘯／超音速爆裂聲
+function flyby(ox,oy,oz,dx,dy,dz,len,fam){if(!AC||typeof P==='undefined'||P.dead)return;const px=P.pos.x-ox,py=(P.y+1.5)-oy,pz=P.pos.z-oz,t=px*dx+py*dy+pz*dz;if(t<6||t>(len||300))return;
+ const cx=px-dx*t,cy=py-dy*t,cz=pz-dz*t,m=Math.hypot(cx,cy,cz);if(m>3.2)return;const rel=angD(heading(),Math.atan2(-cx,cz));sfx.whiz(Math.sin(rel),fam,clamp(1.2-m/3.2,.2,1),rel)}
+// ---- 腳步：依地面材質 ----
+function surfAt(x,z,y){const ins=typeof inside==='function'&&inside(x,z);if(ins){const r=typeof regionAt==='function'&&regionAt(x,z);return r&&/小屋|農|村/.test(r.n)?'wood':'conc'}
+ if(y>.35)return 'metal';if(typeof onRoad==='function'&&onRoad(x,z,0))return 'conc';if(Math.abs(x)<106&&Math.abs(z)<106)return hsh(Math.floor(x/9),Math.floor(z/9))<.25?'conc':'grav';
+ const r=typeof regionAt==='function'&&regionAt(x,z);if(r&&/林|森|農/.test(r.n))return 'grass';return hsh(Math.floor(x/14),Math.floor(z/14))<.45?'grass':'grav'}
+let lastStep='';function stepName(s){let n=sbPick('st_'+s,STN[s]);if(n===lastStep)n=sbPick('st_'+s,STN[s]);lastStep=n;return n}
+{const st0=sfx.step,es0=sfx.estep,wz0=sfx.whiz,ric0=sfx.ric,hit0=sfx.hit;
+ sfx.step=(v)=>{if(typeof P==='undefined'||!SB.st_conc0)return st0(v);const s=surfAt(P.pos.x,P.pos.z,P.y),k=(v||.14);vPlay(stepName(s),{v:clamp(k*3.6*(s==='metal'?.8:s==='grass'?1.15:1),.05,1),pan:rnd(-.08,.08),rate:rnd(.92,1.08)*(P.sprint?1.06:1),lp:P.crouch?4500:0,send:ENVS.inn?.2:.03,pri:1})};
+ sfx.estep=(vol,pan,rel,x,z,y)=>{if(x==null||!SB.st_conc0)return es0(vol,pan,rel);const s=surfAt(x,z,y||0);vPlay(stepName(s),{v:clamp(vol*2.6,.03,.9),rel,pan,rate:rnd(.9,1.08),lp:vol<.1?3500:vol<.2?7000:0,send:ENVS.inn?.25:.05,pri:1})};
+ sfx.whiz=(pan,fam,k,rel)=>{const n=fam==='pistol'||fam==='smg'?'whiz'+(1+((Math.random()*2)|0)):fam?'whiz0':'whiz1';if(!SB[n])return wz0(pan);vPlay(n,{v:(k||.8)*(n==='whiz0'?1:.7),rel,pan,rate:rnd(.92,1.1),pri:2,send:.05})};
+ sfx.ric=(pan,v,rel)=>{const n=sbPick('ric',3);if(!SB[n])return ric0(pan);vPlay(n,{v:(v||.5)*.55,rel,pan,rate:rnd(.9,1.15),pri:1,send:.15})};
+ sfx.hit=()=>{const n=sbPick('imp_flesh',2);if(SB[n]){vPlay(n,{v:.7,rate:rnd(.9,1.1),pri:2});tone(1900,.02,'square',.025)}else hit0()}}
+// 子彈命中材質（金屬／木頭／地面／水泥），玻璃仍用合成
+const impSynth=typeof impSnd==='function'?impSnd:null;
+function impReal(kd,pt){if(!AC||kd==='g'||!SB.imp_conc0)return false;const d=Math.hypot(pt.x-cam.position.x,pt.z-cam.position.z);if(d>55)return true;const v=clamp(1.05-d/55,0,1),rel=angD(heading(),Math.atan2(pt.x-P.pos.x,-(pt.z-P.pos.z)));
+ const n=kd==='m'?sbPick('imp_metal',3):kd==='w'?(Math.random()<.5?'imp_wood0':sbPick('imp_conc',4)):pt.y<.2?sbPick('imp_dirt',2):sbPick('imp_conc',4);
+ vPlay(n,{v:v*(kd==='m'?.5:.6),rel:d>2?rel:null,rate:rnd(.88,1.12)*(kd==='w'&&n!=='imp_wood0'?.8:1),lp:d>25?5000:0,send:.12,pri:1});if(kd==='m'&&Math.random()<.3)sfx.ric(0,v,rel);return true}
+// ---- 環境音：風（室外）、森林鳥叫、室內機房低鳴、遠方交火 ----
+const AMB={on:false,L:{},birdT:8};
+function ambStart(){if(!AC||AMB.on||!SB.amb_wind)return;sndInit();AMB.on=true;for(const n of ['amb_wind','amb_forest','amb_indoor']){if(!SB[n])continue;const s=AC.createBufferSource();s.buffer=SB[n];s.loop=true;const g=AC.createGain();g.gain.value=0;s.connect(g);g.connect(MASTER);s.start(AC.currentTime,Math.random()*SB[n].duration);AMB.L[n]=g}
+ if(WIND)WIND.g.gain.value=0;ambEnv(ENVS.k)}
+function ambEnv(k){if(!AMB.on)return;const raid=typeof SCREEN!=='undefined'&&SCREEN==='raid',now=AC.currentTime,set=(n,v)=>{if(AMB.L[n])AMB.L[n].gain.setTargetAtTime(raid?v:0,now,1.2)};
+ set('amb_wind',k==='in'?.03:k==='forest'?.12:.2);set('amb_forest',k==='forest'?.3:k==='open'?.12:k==='urb'?.04:0);set('amb_indoor',k==='in'?.22:0);if(WIND)WIND.g.gain.value=0}
+const setWind0=setWind;setWind=function(on){if(AMB.on)ambEnv(ENVS.k);else setWind0(on)};
 
 // ================= 手部骨架與道具 =================
 const HANDS=new THREE.Group();vmScene.add(HANDS);HANDS.scale.setScalar(.88);HANDS.visible=false;
@@ -7457,7 +7544,7 @@ function applyQuality(){const q=QS||S.set.q;if(q===QApplied)return;QApplied=q;co
 function showScreen(s){SCREEN=s;$('hub').classList.toggle('hidden',s!=='hub');$('game').classList.toggle('hidden',s!=='raid');$('result').classList.toggle('hidden',s!=='result');setWind(s==='raid')}
 const RAID=1500,EXHOLD=5;let cullT=0;
 function startRaid(){SV.L.length=0;const e=S.eq;if(!e.main&&!e.side){htoast('請先裝備武器');return}if(typeof duelWalls==='function')duelWalls(false);
- QS=null;resToast=0;DRS=1;POST.ds=1;QApplied=null;applyQuality();MODE='normal';startWind();AUTOFPS=0;PACE.n=0;perfUI();
+ QS=null;resToast=0;DRS=1;POST.ds=1;QApplied=null;applyQuality();MODE='normal';startWind();ambStart();AUTOFPS=0;PACE.n=0;perfUI();
  clearEnemies();crates.splice(fixedCrates);if(typeof spawnVaults==='function')spawnVaults();
  crates.forEach(c=>{c.grid=null;c.searchQ=null;c.open=0;c.aiLooted=0;c.looted=0;c.bot=null;if(c.lidP)c.lidP.rotation.x=0;if(c.door)c.door.rotation.y=0;if(c.drawer)c.drawer.position.z=c.drawerZ});ACT=null;HANDS.visible=false;GRN.forEach(g=>scene.remove(g.m));GRN.length=0;
  const sec=!TUT&&rkHi();// 高段位：敵兵配置加強
@@ -7544,7 +7631,7 @@ function update(dt){
  sky.position.copy(cam.position);MTN.forEach(m=>m.position.set(cam.position.x,0,cam.position.z));
  cullT-=dt;const slow=cullT<=0;if(slow){cullT=.25;crates.forEach(c=>{if(c.g)c.g.visible=Math.hypot(c.x-P.pos.x,c.z-P.pos.z)<62})}cullEnemies(slow);
  const sx=Math.round(P.pos.x),sz=Math.round(P.pos.z);sun.position.set(sx+SUNDIR.x*90,SUNDIR.y*90,sz+SUNDIR.z*90);sun.target.position.set(sx,0,sz);sun.target.updateMatrixWorld();
- revT-=dt;if(revT<=0){revT=.4;REVMUL=inside(P.pos.x,P.pos.z)?2.4:1}
+ revT-=dt;if(revT<=0){revT=.4;REVMUL=inside(P.pos.x,P.pos.z)?2.4:1;sndEnv()}
  aimAssist(dt,adsE);assist=0;if(touchDev&&S.set.assist){cam.getWorldDirection(DIR);for(const e of EN){if(e.dead)continue;V1.set(e.g.position.x,e.y0+1.3,e.g.position.z).sub(cam.position);const d=V1.length();if(d>50)continue;if(DIR.dot(V1.divideScalar(d))>Math.cos(.05+adsE*.02)){assist=1;break}}}
  // 武器
  if(P.sw>0)P.sw-=dt;if(P.rel>0)relProgress(dt);
@@ -7621,7 +7708,12 @@ function aimAssist(dt,adsE){const nowAds=P.ads;if(nowAds&&!wasAds){const t=aimTa
  if(firing&&P.ads&&touchDev){const t=aimTarget(.05);if(t)steerTo(t.pt,Math.min(1,dt*2.2))}}
 let footT=0;function alertNearFoot(){footT-=1;if(footT>0)return;footT=30;EN.forEach(e=>{if(e.dead||e.st!=='patrol')return;if(Math.hypot(e.g.position.x-P.pos.x,e.g.position.z-P.pos.z)<9*OPK('foot')){e.st='alert';e.lookT=0;e.lastSeen={x:P.pos.x,z:P.pos.z}}})}
 // 遠方交火環境音
-let ambT=25;function ambient(dt){ambT-=dt;if(ambT>0)return;ambT=rnd(25,50);const pan=rnd(-1,1),n=rnd(3,8)|0;for(let i=0;i<n;i++)setTimeout(()=>{if(running)gunSnd('enemy',.35,pan,1)},i*rnd(90,160)+rnd(0,400))}
+let ambT=25;function ambient(dt){ambT-=dt;AMB.birdT-=dt;
+ if(AMB.birdT<=0){AMB.birdT=rnd(7,22);if(SB.bird0&&ENVS.k!=='in'&&ENVS.k!=='urb'||Math.random()<.25&&ENVS.k==='urb')vPlay(sbPick('bird',4),{v:rnd(.08,.2)*(ENVS.k==='forest'?1.4:1),pan:rnd(-.9,.9),rate:rnd(.95,1.05),pri:1,send:.1})}
+ if(ambT>0)return;ambT=rnd(22,45);const pan=rnd(-1,1);
+ if(SB.firefight&&Math.random()<.4){vPlay('firefight',{v:rnd(.08,.16)*(ENVS.inn?.5:1),pan,lp:ENVS.inn?900:rnd(1600,2800),rate:rnd(.92,1.05),pri:1,send:.3});return}
+ const ks=['k47','ar','smg','sv','k74','l46'],gk=ks[(Math.random()*ks.length)|0],d=rnd(260,620),n=rnd(2,7)|0,gap=GSPEC[gk][3]==='heavy'?rnd(700,1400):rnd(85,140);
+ for(let i=0;i<n;i++)setTimeout(()=>{if(running)gunSnd('enemy',.35,pan,1,false,null,{k:gk,d,amb:1})},i*gap+rnd(0,300))}
 let fpsAcc=0,fpsN=0,fpsLowT=0,fpsMax=30;const QDOWN={ultra:'high',high:'mid',mid:'low'};
 // 幀率節奏：以螢幕更新間隔為單位鎖定幀率，避免 90Hz 下 11ms/22ms 交錯造成的頓挫
 let AUTOFPS=0;const PACE={vs:16.7,raf:0,next:0,acc:0,n:0,miss:0};
@@ -8167,7 +8259,7 @@ function emitX(type,pos,n,nrm,o){for(let k=0;k<n;k++){const p=PART[pIdx++%PART.l
  p.v.set(rnd(-1,1),rnd(-.2,1),rnd(-1,1)).normalize();if(nrm)p.v.addScaledVector(nrm,o.bias||1).normalize();p.v.multiplyScalar(rnd(o.sp[0],o.sp[1]));
  p.life=p.t=rnd(o.life[0],o.life[1]);const sz=rnd(o.sz[0],o.sz[1]);p.s.scale.set(sz,sz,1);p.grow=o.grow||0;p.grav=o.grav||0}}
 // 命中音（依距離衰減）
-function impSnd(kd,pt){if(!AC)return;const d=Math.hypot(pt.x-cam.position.x,pt.z-cam.position.z);if(d>45)return;const v=clamp(1-d/45,0,1);
+function impSnd(kd,pt){if(!AC)return;if(typeof impReal==='function'&&impReal(kd,pt))return;const d=Math.hypot(pt.x-cam.position.x,pt.z-cam.position.z);if(d>45)return;const v=clamp(1-d/45,0,1);
  try{const t=AC.currentTime;if(kd==='m'){const o=outNode(.16*v);osc(o,t,'triangle',rnd(1800,2600),rnd(900,1300),.18,.5);osc(o,t,'sine',rnd(3800,4600),0,.1,.25);nz(o,t,'highpass',3000,1,.04,.6)}
   else if(kd==='w'){const o=outNode(.22*v);nz(o,t,'bandpass',rnd(500,700),1.5,.09,1);osc(o,t,'sine',220,110,.06,.4)}
   else if(kd==='g'){const o=outNode(.22*v);for(let i=0;i<4;i++)osc(o,t+i*.03,'sine',rnd(3000,6000),0,.12,.25);nz(o,t,'highpass',4000,1,.2,.8)}
@@ -8982,7 +9074,7 @@ function sendEv(o){const D=window.DUEL;if(!D||D.done)return;db.push('rooms/'+D.r
 function onEvent(ev){const D=window.DUEL;if(!D||D.done||!ev)return;
  if(ev.t==='h'){if(P.dead)return;hurtPlayer(ev.d,{g:D.av.g,amL:ev.am},!!ev.head,{who:D.av.name||'對手',w:ev.w||'',head:!!ev.head,ds:Math.round(Math.hypot(D.av.g.position.x-P.pos.x,D.av.g.position.z-P.pos.z))})}
  else if(ev.t==='s'){try{const av=D.av,o=new THREE.Vector3(ev.x,ev.y,ev.z),d=new THREE.Vector3(ev.dx,ev.dy,ev.dz).normalize(),dist=Math.hypot(ev.x-P.pos.x,ev.z-P.pos.z);
-   const rel=angD(heading(),Math.atan2(ev.x-P.pos.x,-(ev.z-P.pos.z)));const sn=(DEF[ev.k]&&DEF[ev.k].g.snd)||'rifle';gunSnd(sn,clamp(1.05-dist/90,.08,1),Math.sin(rel),clamp(dist/90,0,1),false,rel);svMark('g',ev.x,ev.y-1.5,ev.z,dist,'duel');
+   const rel=angD(heading(),Math.atan2(ev.x-P.pos.x,-(ev.z-P.pos.z)));const sn=(DEF[ev.k]&&DEF[ev.k].g.snd)||'rifle';gunSnd(sn,clamp(1.05-dist/90,.08,1),Math.sin(rel),clamp(dist/90,0,1),false,rel,{k:ev.k,d:dist,x:ev.x,z:ev.z});flyby(ev.x,ev.y,ev.z,d.x,d.y,d.z,ev.len||300,(GSPEC[ev.k]||GSPEC.ar)[3]);svMark('g',ev.x,ev.y-1.5,ev.z,dist,'duel');
    const end=o.clone().addScaledVector(d,Math.min(ev.len||80,120));tracer(o,end,0xffa070,3,500);emit('spark',o,2)}catch(e){}}}
 async function duelFinish(res,why){const D=window.DUEL;if(!D||D.done)return;D.done=true;clearInterval(D.iv);{const dc=document.getElementById('dcause');if(dc)dc.style.display='none'}
  if(res==='lose'||why==='hp')try{await db.put('rooms/'+D.rid+'/res',{loser:res==='lose'?AU.uid:D.opp,why:why||'',t:SV})}catch(e){}
@@ -9135,7 +9227,7 @@ function doEv(key,arr){const R=RAID;if(!R||R.seen.has(key)||!arr)return;R.seen.a
 function avGroup(name){const R=RAID;for(const k in R.av){const e=R.av[k];if(e.name===name)return e.g}return null}
 function doFx(key,o){const R=RAID;if(!R||R.seen.has(key)||!o)return;R.seen.add(key);if(o.f===R.me)return;(o.e||[]).forEach(playFx)}
 function playFx(ev){try{const R=RAID;const o=new THREE.Vector3(ev.x,ev.y,ev.z),d=new THREE.Vector3(ev.dx,ev.dy,ev.dz).normalize(),dist=Math.hypot(ev.x-P.pos.x,ev.z-P.pos.z);
- const rel=angD(heading(),Math.atan2(ev.x-P.pos.x,-(ev.z-P.pos.z)));const sn=(DEF[ev.k]&&DEF[ev.k].g.snd)||'rifle';gunSnd(sn,clamp(1.05-dist/90,.08,1),Math.sin(rel),clamp(dist/90,0,1),false,rel);{const se=ev.sid&&R.av[ev.sid];if(!se||!isMate(se))svMark('g',ev.x,ev.y-1.5,ev.z,dist,ev.sid||'?')}
+ const rel=angD(heading(),Math.atan2(ev.x-P.pos.x,-(ev.z-P.pos.z)));const sn=(DEF[ev.k]&&DEF[ev.k].g.snd)||'rifle';gunSnd(sn,clamp(1.05-dist/90,.08,1),Math.sin(rel),clamp(dist/90,0,1),false,rel,{k:ev.k,d:dist,x:ev.x,z:ev.z});flyby(ev.x,ev.y,ev.z,d.x,d.y,d.z,ev.len||300,(GSPEC[ev.k]||GSPEC.ar)[3]);{const se=ev.sid&&R.av[ev.sid];if(!se||!isMate(se))svMark('g',ev.x,ev.y-1.5,ev.z,dist,ev.sid||'?')}
  const end=o.clone().addScaledVector(d,Math.min(ev.len||80,120));tracer(o,end,0xffa070,3,500);emit('spark',o,2);
  if(ev.sid&&R.av[ev.sid])R.av[ev.sid].rp.fire=performance.now();
  if(R.isHost)R.bots.forEach(b=>hear(b,ev.x,ev.z,ev.team))}catch(e){}}
@@ -9441,7 +9533,7 @@ function npcHit(n,d,head,src){if(n.dead)return;if(head&&n.elite)d*=.8;d=aiArmor(
   const g=gridNew(6,4),zw=ZW[MODE].body,items=Array.from({length:1+(Math.random()<.5?1:0)},()=>mkLoot(pickW(zw)));if(Math.random()<.5)items.push(mkIt('ammo'));if(Math.random()<.3)items.push(mkIt('band'));aiDrops(n,items);
   items.forEach(it=>{if(it.dur)it.dur=Math.round(it.dur*rnd(.35,.8));autoPlace(g,it)});if(n.core)coreDrop(n,g);crates.push({kind:'body',e:n,x:n.g.position.x,z:n.g.position.z,y:n.y0,grid:g,searchQ:null,sT:0,zone:'body'})}}
 function npcShootBot(e,f,dist){const gp=e.g.position;e.flash=.05;e.ping=1.2;let o;try{e.g.updateMatrixWorld(true);e.muz.getWorldPosition(V1);o=V1.clone()}catch(_){o=new THREE.Vector3(gp.x,(e.y0||0)+1.5,gp.z)}
- const pd=Math.hypot(gp.x-P.pos.x,gp.z-P.pos.z);if(pd<220){const rel=angD(heading(),Math.atan2(gp.x-P.pos.x,-(gp.z-P.pos.z)));gunSnd(e.W.snd,clamp(1.05-pd/90,.06,1),Math.sin(rel),clamp(pd/90,0,1),false,rel);svMark('g',gp.x,e.y0||0,gp.z,pd,e)}
+ const pd=Math.hypot(gp.x-P.pos.x,gp.z-P.pos.z);if(pd<220){const rel=angD(heading(),Math.atan2(gp.x-P.pos.x,-(gp.z-P.pos.z)));gunSnd(e.W.snd,clamp(1.05-pd/90,.06,1),Math.sin(rel),clamp(pd/90,0,1),false,rel,{k:GCAT[e.wpn]||'k47',d:pd,x:gp.x,z:gp.z});svMark('g',gp.x,e.y0||0,gp.z,pd,e)}
  const ch=clamp(e.W.acc*(.3+.7*e.aim)*clamp(1-dist/(e.W.rng*1.25),.05,1)*((f.moving||0)>2?.72:1)*(f.bot.cr?.8:1)*(e.sk||1),.03,.8),hit=Math.random()<ch;
  if(pd<160){const tp=new THREE.Vector3(f.g.position.x+(hit?0:rnd(-1.6,1.6)),(f.y0||0)+(hit?1.2:rnd(.4,2.4)),f.g.position.z+(hit?0:rnd(-1.6,1.6)));tracer(o,tp,0xffa070,3,420);emit('spark',o,2)}
  if(hit)botDamage(f,Math.round(e.W.dmg*1.4*amDm(e.amL)),Math.random()<.12*(e.sk||1),e,e.amL);
