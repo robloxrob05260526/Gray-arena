@@ -6296,11 +6296,11 @@ function animSoldier2(s,dt,spd,combat,aimPitch,crouch,full){
  _GRIP.set(0,-.07,-.03);s.gunG.localToWorld(_GRIP);_HG.set(0,-.03,s.lhZ);s.gunG.localToWorld(_HG);
  if(B.RightArm){_POLE.set(-.7,.75,-.25);g.localToWorld(_POLE);ik2(B.RightArm,B.RightForeArm,B.RightHand,_GRIP,_POLE);_POLE.set(.55,.7,.15);g.localToWorld(_POLE);ik2(B.LeftArm,B.LeftForeArm,B.LeftHand,_HG,_POLE)}
  if(full&&SGRIP){for(const [n,q] of SGRIP){const b=B[n];if(b){b.quaternion.copy(q);b.updateMatrixWorld(true)}}}
- if(s.flinch>0&&typeof applyFlinch==='function')applyFlinch(s);if(!full)return;const H=s.H;if(!H)return;B.Head.getWorldPosition(_A);_A.y+=.08;H.head.position.copy(_A);H.head.quaternion.copy(g.quaternion);H.head.updateMatrix();H.head.updateMatrixWorld(true);
+ if(s.flinch>0&&typeof applyFlinch==='function')applyFlinch(s);const H=s.H;if(!H)return;B.Head.getWorldPosition(_A);_A.y+=.08;H.head.position.copy(_A);H.head.quaternion.copy(g.quaternion);H.head.updateMatrix();H.head.updateMatrixWorld(true);
  B.Spine1.getWorldPosition(_A);B.Neck.getWorldPosition(_B);segBox(H.torso,_A,_B,.32);B.Hips.getWorldPosition(_A);H.pelvis.position.copy(_A);H.pelvis.quaternion.copy(g.quaternion);H.pelvis.updateMatrix();H.pelvis.updateMatrixWorld(true);
  B.LeftUpLeg.getWorldPosition(_A);B.LeftLeg.getWorldPosition(_B);segBox(H.lt,_A,_B,.05);B.LeftFoot.getWorldPosition(_C);segBox(H.ls,_B,_C,.05);
  B.RightUpLeg.getWorldPosition(_A);B.RightLeg.getWorldPosition(_B);segBox(H.rt,_A,_B,.05);B.RightFoot.getWorldPosition(_C);segBox(H.rs,_B,_C,.05);
- B.LeftArm.getWorldPosition(_A);B.LeftForeArm.getWorldPosition(_B);segBox(H.la,_A,_B,.02);B.RightArm.getWorldPosition(_A);B.RightForeArm.getWorldPosition(_B);segBox(H.ra,_A,_B,.02)}
+ B.LeftArm.getWorldPosition(_A);B.LeftForeArm.getWorldPosition(_B);segBox(H.la,_A,_B,.02);B.RightArm.getWorldPosition(_A);B.RightForeArm.getWorldPosition(_B);segBox(H.ra,_A,_B,.02);(s._hbp||(s._hbp=new THREE.Vector3())).copy(s.g.position)}
 // 倒地：播放倒地動作（往後倒），槍照舊脫手掉地
 function deathAnimStart(e){const a=e.A&&e.A.Death;if(!a)return false;for(const k in e.A)if(k!=='Death')e.A[k].fadeOut(.15);a.reset();a.setEffectiveWeight(1);a.timeScale=1.25;a.fadeIn(.12);a.play();e.dA=a;
  if(e.hitDir){const want=Math.atan2(-e.hitDir.x,-e.hitDir.z);let d=want-e.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));e.dYaw=clamp(d,-1,1)}return true}
@@ -6310,15 +6310,14 @@ function animSoldier(s,dt,spd,combat,aimPitch,crouch,full){if(s.A&&s.A.Jog)retur
  if(s.A.Walk)s.A.Walk.timeScale=clamp(spd/1.6,.6,1.6);if(s.A.Run)s.A.Run.timeScale=clamp(spd/4.5,.7,1.3);
  s.mixer.update(dt);s.ready=lerp(s.ready,combat?1:0,Math.min(1,dt*6));s.aimP=lerp(s.aimP,aimPitch,Math.min(1,dt*8));
  const r=s.ready,gy=lerp(1.13,1.36,r),gz=lerp(.22,.3,r);s.gunG.position.set(lerp(.1,.08,r),gy-(crouch?.35:0),gz);s.gunG.rotation.set(lerp(.6,-s.aimP,r),lerp(-.55,0,r),lerp(.15,0,r));
- if(!full){s.g.updateMatrixWorld(true);return}
  s.g.updateMatrixWorld(true);const B=s.B;
- _GRIP.set(0,-.07,-.03);s.gunG.localToWorld(_GRIP);_HG.set(0,-.03,s.lhZ);s.gunG.localToWorld(_HG);
- if(B.RightArm){_POLE.set(.6,.7,-.4);s.g.localToWorld(_POLE);ik2(B.RightArm,B.RightForeArm,B.RightHand,_GRIP,_POLE);_POLE.set(-.6,.6,-.1);s.g.localToWorld(_POLE);ik2(B.LeftArm,B.LeftForeArm,B.LeftHand,_HG,_POLE)}
+ if(full){_GRIP.set(0,-.07,-.03);s.gunG.localToWorld(_GRIP);_HG.set(0,-.03,s.lhZ);s.gunG.localToWorld(_HG);}
+ if(full&&B.RightArm){_POLE.set(.6,.7,-.4);s.g.localToWorld(_POLE);ik2(B.RightArm,B.RightForeArm,B.RightHand,_GRIP,_POLE);_POLE.set(-.6,.6,-.1);s.g.localToWorld(_POLE);ik2(B.LeftArm,B.LeftForeArm,B.LeftHand,_HG,_POLE)}
  if(s.flinch>0&&typeof applyFlinch==='function')applyFlinch(s);const H=s.H;if(!H)return;B.Head.getWorldPosition(_A);_A.y+=.08;H.head.position.copy(_A);H.head.quaternion.copy(s.g.quaternion);H.head.updateMatrix();H.head.updateMatrixWorld(true);
  B.Spine1.getWorldPosition(_A);B.Neck.getWorldPosition(_B);segBox(H.torso,_A,_B,.32);B.Hips.getWorldPosition(_A);H.pelvis.position.copy(_A);H.pelvis.quaternion.copy(s.g.quaternion);H.pelvis.updateMatrix();H.pelvis.updateMatrixWorld(true);
  B.LeftUpLeg.getWorldPosition(_A);B.LeftLeg.getWorldPosition(_B);segBox(H.lt,_A,_B,.05);B.LeftFoot.getWorldPosition(_C);segBox(H.ls,_B,_C,.05);
  B.RightUpLeg.getWorldPosition(_A);B.RightLeg.getWorldPosition(_B);segBox(H.rt,_A,_B,.05);B.RightFoot.getWorldPosition(_C);segBox(H.rs,_B,_C,.05);
- B.LeftArm.getWorldPosition(_A);B.LeftForeArm.getWorldPosition(_B);segBox(H.la,_A,_B,.02);B.RightArm.getWorldPosition(_A);B.RightForeArm.getWorldPosition(_B);segBox(H.ra,_A,_B,.02)}
+ B.LeftArm.getWorldPosition(_A);B.LeftForeArm.getWorldPosition(_B);segBox(H.la,_A,_B,.02);B.RightArm.getWorldPosition(_A);B.RightForeArm.getWorldPosition(_B);segBox(H.ra,_A,_B,.02);(s._hbp||(s._hbp=new THREE.Vector3())).copy(s.g.position)}
 
 // ================= 第一人稱武器（含配件） =================
 const VMM={metal:stdM(0x3c3f44,.3,.85,{envMapIntensity:1.1}),dark:stdM(0x1f2023,.45,.6,{envMapIntensity:1}),poly:stdM(0x232427,.6,.08),tan:stdM(0x8a7653,.75,.05),
@@ -6635,7 +6634,9 @@ function alertNear(r){EN.forEach(e=>{if(e.dead||e.st==='combat')return;const d=M
 
 // ================= 彈道（飛行時間＋下墜） =================
 const IMP=[];
-function fireRay(origin,dir,w){const MR=w.fall[0];RC.set(origin,dir);RC.far=MR;let h=RC.intersectObjects(targets,false)[0];if(!h)return null;
+// 判定框跟上身體：遠處士兵動畫 0.1～0.25 秒才更新一次（看不到的更久），開槍前把每個判定框平移到身體目前位置，避免遠距離明明瞄準卻打在舊位置
+function hbFollow(){for(const e of EN){if(e.dead||!e.parts||!e._hbp)continue;const p=e.g.position,dx=p.x-e._hbp.x,dy=p.y-e._hbp.y,dz=p.z-e._hbp.z;if(dx*dx+dy*dy+dz*dz<1e-6)continue;for(const m of e.parts){m.position.x+=dx;m.position.y+=dy;m.position.z+=dz;m.updateMatrix();m.updateMatrixWorld(true)}e._hbp.copy(p)}}
+let _hbF=-1;function fireRay(origin,dir,w){if(_hbF!==elapsed){_hbF=elapsed;hbFollow()}const MR=w.fall[0];RC.set(origin,dir);RC.far=MR;let h=RC.intersectObjects(targets,false)[0];if(!h)return null;
  if(h.distance>MR*.7&&!(w.scope||w.bolt||w.model==='dmr')){const f=(h.distance/MR-.7)/.3,ja=f*.0018;_F.copy(dir);_F.x+=(Math.random()-.5)*2*ja;_F.y+=(Math.random()-.5)*2*ja;_F.z+=(Math.random()-.5)*2*ja;_F.normalize();RC.set(origin,_F);RC.far=MR;h=RC.intersectObjects(targets,false)[0]||h;dir=_F.clone()}
  const t=h.distance/w.spd,t0=100/w.spd,drop=Math.max(0,4.9*(t*t-t0*t0*h.distance/100)*(w.dk||1));if(drop>.02){const a=Math.atan(drop/h.distance);_F.copy(dir);_F.y-=Math.tan(a);_F.normalize();RC.set(origin,_F);h=RC.intersectObjects(targets,false)[0]||h}return h}
 let HOLEM=null;function holeKind(mt){if(!HOLEM){HOLEM=new Map();['c0','c1','c2','c3','truck','bus','shed','barrel','rbarrel','pole','crane','carR','carB','carW','carG','carK','dark'].forEach(k=>MAT[k]&&HOLEM.set(MAT[k],'m'));HOLEM.set(COLMAT,'m');if(MAT.glass)HOLEM.set(MAT.glass,'g');['wood','tiles'].forEach(k=>MAT[k]&&HOLEM.set(MAT[k],'w'));for(const k in CM)HOLEM.set(CM[k],'m')}return HOLEM.get(mt)||'c'}
