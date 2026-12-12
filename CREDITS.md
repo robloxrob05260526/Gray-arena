@@ -228,3 +228,10 @@ In-world loot containers (tools/pipeline/containers: mk.mjs + ctable.json). Sket
 - art/i/gmaya.webp — "Ancient Golden Mayan mask" by jungle_jim (https://sketchfab.com/3d-models/ancient-golden-mayan-mask-2f39da21aab44cd5a9454a40b3c5669b), CC Attribution
 - art/i/buddha.webp — "Tibetan Amoghasiddhi Buddha, 13th C CE" by artsmia / Minneapolis Institute of Art (https://sketchfab.com/3d-models/tibetan-amoghasiddhi-buddha-13th-c-ce-a2c46e73a9294f32ab12520c6b87a079), CC0
 - art/i/opaint.webp — "Oil on Canvas of Caroline S. Harrison - Preview" by IUI-UniversityLibrary (https://sketchfab.com/3d-models/oil-on-canvas-of-caroline-s-harrison-preview-a3647f7a23a0455b8c0eb155f7157e10), CC Attribution
+
+## 核心設施（室內核心區，art/m/c_*.glb，tools/pipeline/core/props 產生）
+- art/m/c_rack.glb — "Network Server Rack" by ngdkh (https://sketchfab.com/3d-models/network-server-rack-3b15fb8779274844b54e63a40194d450), CC Attribution
+- art/m/c_unit.glb — "Server rack" by Crysis007-94 (https://sketchfab.com/3d-models/server-rack-5320622f6c0741b7aed399bfa2965dc4), CC Attribution
+- art/m/c_wallcon.glb — "Large Wall-Mounted Computer Console" by dradnon (https://sketchfab.com/3d-models/large-wall-mounted-computer-console-298b7d9b68064618a3819d1a8fae4baf), CC Attribution
+- art/m/c_cab.glb — "Armored Cabinet" by rayferric (https://sketchfab.com/3d-models/armored-cabinet-d16736e243904210b938590a42c8ea88), CC Attribution
+- art/m/c_{crane,hlamp,wlamp,cam,ext,pbox,shelf,mrack,desk,cart,comp,shutter}.glb — Poly Haven (https://polyhaven.com) CC0: overhead_crane, hanging_industrial_lamp, industrial_wall_lamp, security_camera_01, korean_fire_extinguisher_01, power_box_01, steel_frame_shelves_02, worn_metal_rack, metal_office_desk, tool_cart, old_military_compressor, rollershutter_door
