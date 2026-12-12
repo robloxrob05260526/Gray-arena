@@ -1,0 +1,151 @@
+{
+"rack": {
+"src": "rack",
+"len": 2.4,
+"ratio": 1,
+"tex": 512,
+"metal": 0.5,
+"rough": 0.5,
+"emis": 1
+},
+"cab": {
+"src": "cabinet",
+"len": 0.58,
+"ratio": 0.4,
+"tex": 512,
+"metal": 0.6,
+"rough": 0.5,
+"err": 0.02
+},
+"unit": {
+"src": "coreunit",
+"len": 1.15,
+"ratio": 0.1,
+"tex": 1024,
+"metal": 0.6,
+"rough": 0.4,
+"emis": 1,
+"err": 0.02
+},
+"wallcon": {
+"src": "wallcon",
+"yaw": 90,
+"len": 3.4,
+"ratio": 1,
+"tex": 1024,
+"metal": 0.4,
+"rough": 0.45,
+"emis": 1
+},
+"crane": {
+"src": "overhead_crane",
+"yaw": 90,
+"len": 12.5,
+"ratio": 0.05,
+"tex": 512,
+"metal": 0.5,
+"rough": 0.55,
+"err": 0.03
+},
+"hlamp": {
+"src": "hanging_industrial_lamp",
+"len": 0.55,
+"ratio": 0.15,
+"tex": 256,
+"metal": 0.6,
+"rough": 0.5,
+"emis": 1,
+"err": 0.06
+},
+"wlamp": {
+"src": "industrial_wall_lamp",
+"len": 0.14,
+"ratio": 0.2,
+"tex": 256,
+"emis": 1,
+"err": 0.05
+},
+"cam": {
+"src": "security_camera_01",
+"len": 0.55,
+"ratio": 0.08,
+"tex": 256,
+"metal": 0.4,
+"rough": 0.5,
+"err": 0.08
+},
+"ext": {
+"src": "korean_fire_extinguisher_01",
+"len": 0.37,
+"ratio": 0.1,
+"tex": 256,
+"metal": 0.3,
+"rough": 0.4,
+"err": 0.05
+},
+"pbox": {
+"src": "power_box_01",
+"len": 0.4,
+"ratio": 0.05,
+"tex": 256,
+"metal": 0.5,
+"rough": 0.6,
+"err": 0.08
+},
+"shelf": {
+"src": "steel_frame_shelves_02",
+"len": 0.5,
+"ratio": 0.3,
+"tex": 512,
+"metal": 0.5,
+"rough": 0.6,
+"err": 0.02
+},
+"mrack": {
+"src": "worn_metal_rack",
+"len": 0.6,
+"ratio": 0.25,
+"tex": 512,
+"metal": 0.5,
+"rough": 0.6,
+"err": 0.03
+},
+"desk": {
+"src": "metal_office_desk",
+"yaw": 90,
+"len": 2.0,
+"ratio": 0.25,
+"tex": 512,
+"metal": 0.5,
+"rough": 0.55,
+"err": 0.02
+},
+"cart": {
+"src": "tool_cart",
+"yaw": 90,
+"len": 1.27,
+"ratio": 0.08,
+"tex": 512,
+"metal": 0.5,
+"rough": 0.55,
+"err": 0.05
+},
+"comp": {
+"src": "old_military_compressor",
+"len": 1.68,
+"ratio": 0.05,
+"tex": 512,
+"metal": 0.4,
+"rough": 0.6,
+"err": 0.06
+},
+"shutter": {
+"src": "rollershutter_door",
+"yaw": 90,
+"len": 3.08,
+"ratio": 1,
+"tex": 512,
+"metal": 0.6,
+"rough": 0.5
+}
+}

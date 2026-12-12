@@ -5493,23 +5493,23 @@ sbox(-44,1,36,1,2,3,'dark');sbox(44,1,-22,1,2,3,'dark');
  .forEach((c,i)=>{const lx=c[2]>3;contP(c[0],1.3,c[1],lx,i);ao(c[0],c[1],c[2]+1.6,c[3]+1.6);
   if(i%3===0)contP(c[0]+(lx?.6:0),3.9,c[1]+(lx?0:.6),lx,i+1)});
 // 木箱堆、棧板
-[[-15,-25],[18,-12],[-25,5],[25,18],[0,22],[-8,-38],[35,-5],[-50,8],[8,50],[44,50],[-35,-8],[15,-48]].forEach((c,i)=>{sbox(c[0],.6,c[1],1.2,1.2,1.2,'wood');ao(c[0],c[1],2.4,2.4);if(i%2===0)sbox(c[0]+.15,1.75,c[1]-.1,1.05,1.05,1.05,'wood');if(i%3===0){sbox(c[0]+1.25,.55,c[1]+.2,1.1,1.1,1.1,'wood');ao(c[0]+1.25,c[1]+.2,2,2)}});
-[[-18,-8],[24,-8],[-6,48],[38,-48],[-48,-30]].forEach(c=>{for(let k=0;k<4;k++)sbox(c[0],.07+k*.15,c[1],1.2,.12,1,'wood',k===3);ao(c[0],c[1],2,1.8)});
+[[-15,-25],[-25,5],[25,18],[0,22],[-8,-38],[35,-5],[-50,8],[8,50],[44,50],[-35,-8],[15,-48]].forEach((c,i)=>{sbox(c[0],.6,c[1],1.2,1.2,1.2,'wood');ao(c[0],c[1],2.4,2.4);if(i%2===0)sbox(c[0]+.15,1.75,c[1]-.1,1.05,1.05,1.05,'wood');if(i%3===0){sbox(c[0]+1.25,.55,c[1]+.2,1.1,1.1,1.1,'wood');ao(c[0]+1.25,c[1]+.2,2,2)}});
+[[24,-8],[-6,48],[38,-48],[-48,-30]].forEach(c=>{for(let k=0;k<4;k++)sbox(c[0],.07+k*.15,c[1],1.2,.12,1,'wood',k===3);ao(c[0],c[1],2,1.8)});
 // 沙包、水泥護欄
-[[-6,-20,3,1],[6,-18,1,3],[-18,14,3,1],[18,-30,3,1],[-30,-12,1,3],[28,32,3,1],[-14,44,3,1],[46,-8,1,3],[-46,-48,3,1],[4,-46,3,1]].forEach(c=>{sbox(c[0],.45,c[1],c[2]*.9,.9,c[3]*.9,'sand');ao(c[0],c[1],c[2]+1,c[3]+1)});
+[[-6,-20,3,1],[18,-30,3,1],[-30,-12,1,3],[28,32,3,1],[-14,44,3,1],[46,-8,1,3],[-46,-48,3,1],[4,-46,3,1]].forEach(c=>{sbox(c[0],.45,c[1],c[2]*.9,.9,c[3]*.9,'sand');ao(c[0],c[1],c[2]+1,c[3]+1)});
 // ===== 3D 掃描道具（Poly Haven CC0，離線減面＋WebP 貼圖，art/m/*.glb）：同款道具合併成 InstancedMesh，依區塊做距離剔除 =====
 function loadProps(){const L=new THREE.GLTFLoader(),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),Pv=new THREE.Vector3(),Sv=new THREE.Vector3(),C=new THREE.Color();
  Object.keys(PROPQ).forEach(n=>{const list=PROPQ[n];delete PROPQ[n];L.load('art/m/'+n+'.glb',g=>{g.scene.updateMatrixWorld(true);const parts=[];g.scene.traverse(o=>{if(o.isMesh){const geo=o.geometry.clone();for(const k in geo.attributes){const a=geo.attributes[k];if(!(a.array instanceof Float32Array)){const il=a.isInterleavedBufferAttribute,A=il?a.data.array:a.array,st=il?a.data.stride:a.itemSize,of=il?a.offset:0,dv=!a.normalized?1:A instanceof Int8Array?127:A instanceof Uint8Array?255:A instanceof Int16Array?32767:A instanceof Uint16Array?65535:1,f=new Float32Array(a.count*a.itemSize);for(let i=0;i<a.count;i++)for(let j=0;j<a.itemSize;j++){const v=A[i*st+of+j]/dv;f[i*a.itemSize+j]=a.normalized?Math.max(-1,v):v}geo.setAttribute(k,new THREE.BufferAttribute(f,a.itemSize))}}geo.applyMatrix4(o.matrixWorld);geo.computeBoundingSphere();
    const m=o.material;m.envMapIntensity=.8;if(m.map)m.map.anisotropy=ANI;parts.push([geo,m])}});
   parts.forEach(([geo,mat])=>{const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach(([x,y,z,ry,sc,col],i)=>{E.set(0,ry,0);Q.setFromEuler(E);Pv.set(x,y,z);if(Array.isArray(sc))Sv.set(sc[0],sc[1],sc[2]);else Sv.set(sc,sc,sc);M4.compose(Pv,Q,Sv);im.setMatrixAt(i,M4);C.setScalar(1);if(col!==undefined&&col!==null)C.set(col);im.setColorAt(i,C)});
-   im.castShadow=true;im.receiveShadow=true;scene.add(im);const before=FOLI.length;splitInst(im,48,touchDev?140:220,true);if(!n.startsWith('v_'))for(let i=before;i<FOLI.length;i++)walls.push(FOLI[i]);if(typeof rebuildTargets==='function'&&running)rebuildTargets()})},undefined,e=>console.warn('prop',n,e))})}
+   const cz_=n.startsWith('c_');im.castShadow=!cz_;im.receiveShadow=true;scene.add(im);const before=FOLI.length;splitInst(im,48,cz_?60:touchDev?140:220,true);if(!n.startsWith('v_'))for(let i=before;i<FOLI.length;i++)walls.push(FOLI[i]);if(typeof rebuildTargets==='function'&&running)rebuildTargets()})},undefined,e=>console.warn('prop',n,e))})}
 const jersey=(x,z,rot)=>{const sh=new THREE.Shape();sh.moveTo(-.3,0);sh.lineTo(.3,0);sh.lineTo(.12,.35);sh.lineTo(.09,.8);sh.lineTo(-.09,.8);sh.lineTo(-.12,.35);sh.closePath();
  const ry=rot?0:Math.PI/2,j=(hsh(x,z)-.5)*.06;for(const o of [-.77,.77])prop('concrete_road_barrier_02',x+(rot?o:0),z+(rot?0:o),ry+j,[.98,.82,1.3]);
  rot?aabbs.push({x0:x-1.55,x1:x+1.55,z0:z-.3,z1:z+.3,y1:.9}):aabbs.push({x0:x-.3,x1:x+.3,z0:z-1.55,z1:z+1.55,y1:.9});ao(x,z,rot?3.6:1.4,rot?1.4:3.6)};
-jersey(-2,-28,1);jersey(4,-24,0);jersey(-24,24,1);jersey(26,-12,0);jersey(-36,0,0);jersey(14,14,1);jersey(-14,-14,1);jersey(34,40,1);
+jersey(-2,-28,1);jersey(4,-24,0);jersey(-24,24,1);jersey(26,-12,0);jersey(-36,0,0);jersey(34,40,1);
 // 油桶
 const barrel=(x,z,mk)=>{const h=hsh(x,z);prop('barrel_03',x,z,h*6.28,1.07,0,mk==='rbarrel'?0xb9b0a8:null);if(h<.35)prop('metal_jerrycan',x+.55,z+.2,h*20,1);else if(h>.8)prop('propane_tank',x-.5,z+.35,h*9,1);aabbs.push({x0:x-.33,x1:x+.33,z0:z-.33,z1:z+.33,y1:1});ao(x,z,1.2,1.2)};
-[[-14,-23],[-13.3,-23.4],[20,-10],[-27,7],[33,-3],[33.6,-3.5],[-48,10],[10,52],[-37,-6],[46,52],[-2,-20.6],[16,-46]].forEach((c,i)=>barrel(c[0],c[1],i%3?'barrel':'rbarrel'));
+[[-14,-23],[-13.3,-23.4],[-27,7],[33,-3],[33.6,-3.5],[-48,10],[10,52],[-37,-6],[46,52],[-2,-20.6],[16,-46]].forEach((c,i)=>barrel(c[0],c[1],i%3?'barrel':'rbarrel'));
 // 輪胎堆
 [[-26,-44],[42,12],[-8,26]].forEach(c=>{for(let k=0;k<3;k++){const g=new THREE.TorusGeometry(.38,.16,8,16);g.rotateX(Math.PI/2);g.translate(c[0],.16+k*.3,c[1]);sgeo(g,'rubber')}aabbs.push({x0:c[0]-.55,x1:c[0]+.55,z0:c[1]-.55,z1:c[1]+.55,y1:1});ao(c[0],c[1],1.6,1.6)});
 // 卡車
@@ -5691,50 +5691,91 @@ loot(448,-142,'pc');loot(320,-146,'weapon');loot(240,-140,'tool');
 foe(300,-188,{});foe(238,-288,{zone:'off',armored:true});foe(400,-188,{});foe(448,-160,{});foe(350,-230,{});
 FORESTS.push([200,-420,130,60,320],[430,-320,50,60,160],[100,-180,40,40,120]);
 
-// ---- 地圖正中央：核心區（M7，取代原本的實驗室）：核心金庫（門禁卡開門，內有 3 個保險箱），外圍 8 名傭兵守衛 ----
-const COREC={x:0,z:0,H:5,posts:[[-7,15],[7,15],[19,4],[15,-15],[0,-17],[-15,-15],[-19,4],[0,27]]};COREC.bx0=COREC.x-9;COREC.bx1=COREC.x+9;COREC.bz0=COREC.z-8;COREC.bz1=COREC.z+6;
+// ---- 地圖正中央：核心區（M7.2）：室內核心設施大廳（伺服器機櫃、天車、控制台），8 名傭兵守在室內，大廳後方是門禁卡金庫（3 個保險箱）----
+// 道具：Poly Haven（CC0）＋ Sketchfab（CC BY，見 CREDITS.md），tools/pipeline/core/props 產生 art/m/c_*.glb
+const COREC={x:0,z:0,H:7.5,hx0:-21,hx1:21,hz0:-17,hz1:15,posts:[[-5.5,-3],[5.5,-3],[0,6],[-14,9],[14,9],[-16,-9],[16,-9],[0,12.5]]};
+COREC.bx0=-7;COREC.bx1=7;COREC.bz0=-16.1;COREC.bz1=-6;COREC.Hv=4.6;
 MAT.coreLed=new THREE.MeshBasicMaterial({color:0xe08a2e,toneMapped:false});MAT.coreLed.userData.ts=1;NOSHADOW.coreLed=1;NOHIT.coreLed=1;DETM.coreLed=1;
+MAT.coreCyan=new THREE.MeshBasicMaterial({color:0x58c8e0,toneMapped:false});MAT.coreCyan.userData.ts=1;NOSHADOW.coreCyan=1;NOHIT.coreCyan=1;DETM.coreCyan=1;
 MAT.coreGold=new THREE.MeshStandardMaterial({color:lin(0xb8913f),roughness:.28,metalness:.95,envMapIntensity:1.3});MAT.coreGold.userData.ts=1;DETM.coreGold=1;
 MAT.coreSteel=new THREE.MeshStandardMaterial({map:TX.metal,normalMap:NM.metal,color:lin(0x4a4f55),roughness:.42,metalness:.8,envMapIntensity:1.1});MAT.coreSteel.userData.ts=2;
 MAT.coreWall=new THREE.MeshStandardMaterial({map:TX.labwall,color:lin(0x4c5058),roughness:.4,metalness:.55,envMapIntensity:1});MAT.coreWall.userData.ts=4.2;
 MAT.coreOut=new THREE.MeshStandardMaterial({map:TX.concrete,normalMap:NM.concrete,color:lin(0x6b6a66),roughness:.9,envMapIntensity:.7});MAT.coreOut.userData.ts=4;
-{const {x:cx,bx0,bx1,bz0,bz1,H}=COREC,cz=(bz0+bz1)/2,W=bx1-bx0,Dd=bz1-bz0,T=.6,dl=cx-1.3,dr=cx+1.3,sz=COREC.z-5.75;
- pl(cx,cz+3,30,28,'pad',.016);
- // 金庫外殼：深色水泥＋金屬護板、斑馬警示帶、壁柱、上緣金屬飾板與燈帶
- sbox(cx,H/2,bz0,W+T,H,T,'coreOut');sbox(bx0,H/2,cz,T,H,Dd,'coreOut');sbox(bx1,H/2,cz,T,H,Dd,'coreOut');
- sbox((bx0-T/2+dl)/2,H/2,bz1,dl-(bx0-T/2),H,T,'coreOut');sbox((dr+bx1+T/2)/2,H/2,bz1,bx1+T/2-dr,H,T,'coreOut');sbox(cx,3.2+(H-3.2)/2,bz1,2.6,H-3.2,T,'coreOut');
- for(const [s,f] of [[-1,bz0],[1,bz1]])sbox(cx,.22,f+s*.33,W+T+.12,.44,.06,'stripe',false);
- for(const [s,f] of [[-1,bx0],[1,bx1]])sbox(f+s*.33,.22,cz,.06,.44,Dd+T,'stripe',false);
- for(let x=bx0;x<=bx1+.01;x+=4.5){if(Math.abs(x-cx)<2)continue;sbox(x,H/2,bz1+.42,.5,H,.25,'coreSteel',false);sbox(x,H/2,bz0-.42,.5,H,.25,'coreSteel',false)}
- for(let z=bz0;z<=bz1+.01;z+=4.66){sbox(bx0-.42,H/2,z,.25,H,.5,'coreSteel',false);sbox(bx1+.42,H/2,z,.25,H,.5,'coreSteel',false)}
- for(const [s,f] of [[-1,bz0],[1,bz1]]){sbox(cx,H-.55,f+s*.36,W+T+.3,1.1,.12,'coreSteel',false);sbox(cx,H-1.14,f+s*.43,W+T+.3,.05,.03,'coreLed',false)}
- for(const [s,f] of [[-1,bx0],[1,bx1]]){sbox(f+s*.36,H-.55,cz,.12,1.1,Dd+T+.3,'coreSteel',false);sbox(f+s*.43,H-1.14,cz,.03,.05,Dd+T+.3,'coreLed',false)}
- sbox(cx,H+.35,cz,W+1.2,.7,Dd+1.2,'coreOut',false);sbox(cx,H+.74,cz,W+1.3,.08,Dd+1.3,'coreSteel',false);sbox(cx,H+.05,cz,W-.6,.1,Dd-.6,'roof',false);
- [[cx-5,cz-3],[cx+3,cz-3]].forEach(([x,z])=>{sbox(x,H+1.15,z,2.4,1.4,1.6,'shed',false);sbox(x,H+1.9,z,1.6,.1,1.1,'dark',false)});sbox(cx+7,H+4,cz+3,.12,8,.12,'pole',false);sbox(cx+7,H+7.9,cz+3,.6,.06,.06,'pole',false);
- // 大門外框、燈箱雨遮、地面警示
- sbox(cx-1.55,1.65,bz1+.45,.5,3.3,.35,'coreSteel',false);sbox(cx+1.55,1.65,bz1+.45,.5,3.3,.35,'coreSteel',false);sbox(cx,3.45,bz1+.45,3.6,.4,.35,'coreSteel',false);
- sbox(cx,3.25,bz1+.63,3.1,.05,.02,'coreLed',false);sbox(cx,.025,bz1+1.6,3.2,.02,2.2,'stripe',false);sbox(cx,.03,bz1+2.9,4.4,.02,.18,'coreLed',false);
- sbox(cx,4.6,bz1+1.3,4.6,.14,2.4,'coreSteel',false);[[cx-2,bz1+1.9],[cx+2,bz1+1.9]].forEach(([x,z])=>sbox(x,4.52,z,.8,.03,.2,'lamp',false));
- // 室內：拋光地板、深色金屬內牆、吊頂、燈條
- sbox(cx,.03,cz,W-T,.06,Dd-T,'lab',false);
- sbox(cx,H/2,bz0+.33,W-T,H,.06,'coreWall',false);sbox(bx0+.33,H/2,cz,.06,H,Dd-T,'coreWall',false);sbox(bx1-.33,H/2,cz,.06,H,Dd-T,'coreWall',false);
- sbox((bx0+T/2+dl)/2,H/2,bz1-.33,dl-(bx0+T/2),H,.06,'coreWall',false);sbox((dr+bx1-T/2)/2,H/2,bz1-.33,bx1-T/2-dr,H,.06,'coreWall',false);
- sbox(cx,H-.06,cz,W-T,.12,Dd-T,'dark',false);
- for(const x of [cx-4.5,cx,cx+4.5])sbox(x,H-.14,cz,.3,.05,Dd-2.4,'labLamp',false);
- sbox(cx,.065,bz0+.62,W-1.4,.01,.06,'coreGold',false);sbox(cx,.065,bz1-.62,W-1.4,.01,.06,'coreGold',false);sbox(bx0+.62,.065,cz,.06,.01,Dd-1.4,'coreGold',false);sbox(bx1-.62,.065,cz,.06,.01,Dd-1.4,'coreGold',false);
- sbox(cx,.12,bz0+.37,W-T,.04,.03,'coreLed',false);sbox(bx0+.37,.12,cz,.03,.04,Dd-T,'coreLed',false);sbox(bx1-.37,.12,cz,.03,.04,Dd-T,'coreLed',false);
- for(const z of [cz-4,cz,cz+4]){sbox(bx0+.37,2.6,z,.03,4.2,.07,'coreLed',false);sbox(bx1-.37,2.6,z,.03,4.2,.07,'coreLed',false)}
- [[cx-6,cz+3.8],[cx+6,cz+3.8]].forEach(([x,z])=>{sbox(x,H/2,z,.7,H,.7,'coreSteel');sbox(x,.2,z,.86,.4,.86,'dark',false);sbox(x,H-.4,z,.86,.12,.86,'coreGold',false)});
- for(const x of [cx-5.5,cx,cx+5.5]){sbox(x,.15,sz,1.6,.3,1.45,'dark');sbox(x,.305,sz,1.64,.03,1.49,'coreGold',false);sbox(x,.06,sz+.75,1.6,.04,.03,'coreLed',false);sbox(x,H-.2,sz+.35,1.4,.04,.5,'labLamp',false)}
- sbox(cx,.45,cz+.6,1.9,.9,.9,'coreSteel');sbox(cx,.905,cz+.6,1.8,.01,.8,'coreLed',false);sbox(cx,.915,cz+.6,1.66,.01,.66,'dark',false);
- sbox(cx,.07,bz1-1.2,2.6,.01,.12,'stripe',false);
- ao(cx,bz0-.8,W+3,2.4);ao(cx,bz1+.8,W+3,2.4);ao(bx0-.8,cz,2.4,Dd+3);ao(bx1+.8,cz,2.4,Dd+3);
- INDOOR.push({x0:bx0,x1:bx1,z0:bz0,z1:bz1,iy:H-.1,core:1,noLamp:1});
- COREC.doorBB={x0:dl,x1:dr,z0:bz1-.3,z1:bz1+.3,y0:0,y1:3.2};aabbs.push(COREC.doorBB);
- // 門口兩側探照燈、水泥護欄
- [[cx-12,bz1+8],[cx+12,bz1+8]].forEach(([x,z])=>{sbox(x,4.5,z,.22,9,.22,'pole');sbox(x,9,z,1.2,.35,.6,'coreSteel',false);sbox(x,8.8,z-.32,1,.12,.05,'lamp',false)});
- [[cx-12,cz],[cx+12,cz]].forEach(([x,z])=>jersey(x,z,0));
- COREC.posts.forEach(([x,z])=>{const dx=x-cx,dz=z-COREC.z,ax=Math.abs(dx)>Math.abs(dz);OUTT.push(['sand',x+(ax?Math.sign(dx)*1.6:0),z+(ax?0:Math.sign(dz)*1.6),3.6,ax?1:0])})}
+MAT.coreFloor=new THREE.MeshStandardMaterial({map:TX.concrete,normalMap:NM.concrete,color:lin(0x77797a),roughness:.55,metalness:.1,envMapIntensity:1});MAT.coreFloor.userData.ts=5;
+MAT.coreLine=new THREE.MeshStandardMaterial({color:lin(0xd2a72a),roughness:.7});MAT.coreLine.userData.ts=1;NOSHADOW.coreLine=1;NOHIT.coreLine=1;DETM.coreLine=1;
+{const C=COREC,{hx0,hx1,hz0,hz1,H,bx0,bx1,bz0,bz1,Hv}=C,T=.6,hcx=(hx0+hx1)/2,hcz=(hz0+hz1)/2,HW=hx1-hx0,HD=hz1-hz0,vcx=(bx0+bx1)/2,vcz=(bz0+bz1)/2,VW=bx1-bx0,VD=bz1-bz0,dl=vcx-1.3,dr=vcx+1.3;
+ // 牆段：沿 x 或 z 的一道牆，gaps=[[中心,寬,高]]，門洞上方補牆
+ const wl=(a0,a1,f,ax,gaps,h,mk,th)=>{th=th||T;let s=a0;const seg=(p,q,y0,y1)=>ax==='x'?sbox((p+q)/2,(y0+y1)/2,f,q-p,y1-y0,th,mk):sbox(f,(y0+y1)/2,(p+q)/2,th,y1-y0,q-p,mk);
+  gaps.slice().sort((a,b)=>a[0]-b[0]).forEach(([c,w,gh])=>{if(c-w/2>s)seg(s,c-w/2,0,h);seg(c-w/2,c+w/2,gh,h);s=c+w/2});if(a1>s)seg(s,a1,0,h)};
+ const G_S=[[hcx,6,4.2]],G_N=[[13.5,3,3.2]],G_E=[[-1,3.2,3.2]],G_W=[[6,3.2,3.2]];
+ wl(hx0-T/2,hx1+T/2,hz1,'x',G_S,H,'coreOut');wl(hx0-T/2,hx1+T/2,hz0,'x',G_N,H,'coreOut');wl(hz0,hz1,hx1,'z',G_E,H,'coreOut');wl(hz0,hz1,hx0,'z',G_W,H,'coreOut');
+ // 外觀：底部警示帶、金屬壁柱、上緣金屬飾板＋燈帶、屋頂
+ for(const [s,f] of [[-1,hz0],[1,hz1]]){sbox(hcx,.22,f+s*.33,HW+T+.12,.44,.06,'stripe',false);sbox(hcx,H-.6,f+s*.36,HW+T+.3,1.2,.12,'coreSteel',false);sbox(hcx,H-1.24,f+s*.43,HW+T+.3,.05,.03,'coreLed',false)}
+ for(const [s,f] of [[-1,hx0],[1,hx1]]){sbox(f+s*.33,.22,hcz,.06,.44,HD+T,'stripe',false);sbox(f+s*.36,H-.6,hcz,.12,1.2,HD+T+.3,'coreSteel',false);sbox(f+s*.43,H-1.24,hcz,.03,.05,HD+T+.3,'coreLed',false)}
+ for(let x=hx0;x<=hx1+.01;x+=4.2){if(Math.abs(x-hcx)<3.6)continue;sbox(x,(H-1.2)/2,hz1+.42,.5,H-1.2,.25,'coreSteel',false);sbox(x,(H-1.2)/2,hz0-.42,.5,H-1.2,.25,'coreSteel',false)}
+ for(let z=hz0;z<=hz1+.01;z+=4){sbox(hx0-.42,(H-1.2)/2,z,.25,H-1.2,.5,'coreSteel',false);sbox(hx1+.42,(H-1.2)/2,z,.25,H-1.2,.5,'coreSteel',false)}
+ sbox(hcx,H+.3,hcz,HW+1.2,.6,HD+1.2,'coreOut',false);sbox(hcx,H+.64,hcz,HW+1.3,.08,HD+1.3,'coreSteel',false);
+ [[-12,-9],[-4,-12],[10,-11],[12,4]].forEach(([x,z])=>{sbox(x,H+1.25,z,2.4,1.4,1.6,'shed',false);sbox(x,H+2,z,1.6,.1,1.1,'dark',false)});sbox(17,H+4.5,-12,.14,8,.14,'pole',false);
+ // 正門：雨遮＋燈箱位置＋地面警示，門洞上方捲門（捲起）
+ sbox(hcx,4.9,hz1+1.6,8,.16,3.2,'coreSteel',false);sbox(hcx,4.8,hz1+3.1,8,.05,.05,'coreLed',false);[[-2.5,hz1+2],[2.5,hz1+2]].forEach(([x,z])=>sbox(x,4.78,z,1,.03,.25,'lamp',false));
+ for(const s of [-1,1])sbox(hcx+s*3.25,2.1,hz1+.45,.5,4.2,.4,'coreSteel',false);sbox(hcx,.025,hz1+1.8,6,.02,2.4,'stripe',false);
+ // 牆上封閉的捲門（裝飾）
+ for(const [x,z,ry] of [[hx1-.5,-9,0],[hx0+.5,-8,0],[-12,hz0+.5,Math.PI/2]])prop('c_shutter',x,z,ry,1);
+ // 室內：混凝土地坪＋黃色走道線、內牆、天花板鋼梁、燈
+ sbox(hcx,.03,hcz,HW-T,.06,HD-T,'coreFloor',false);
+ for(const z of [hz1-2.2,1.2])sbox(hcx,.065,z,HW-3,.01,.12,'coreLine',false);for(const x of [-9.6,9.6])sbox(x,.065,(hz1-2.2+bz1)/2+1,.12,.01,hz1-2.2-bz1+2,'coreLine',false);
+ for(const x of [-9.6,9.6])sbox(x,.065,(hz0+1)/2+.6,.12,.01,1.2-hz0-1,'coreLine',false);
+ sbox(hcx,H/2,hz0+.33,HW-T,H,.06,'coreWall',false);sbox(hcx,H/2,hz1-.33,HW-T,H,.06,'coreWall',false);sbox(hx0+.33,H/2,hcz,.06,H,HD-T,'coreWall',false);sbox(hx1-.33,H/2,hcz,.06,H,HD-T,'coreWall',false);
+ sbox(hcx,H-.05,hcz,HW-T,.1,HD-T,'dark',false);
+ for(let z=hz0+3;z<hz1-1;z+=5){sbox(hcx,H-.45,z,HW-T,.7,.3,'coreSteel',false);sbox(hcx,H-.82,z,HW-T,.05,.12,'coreSteel',false)}
+ for(const x of [-15,-5,5,15])for(let z=hz0+2.5;z<hz1-1.5;z+=4)sbox(x,H-.95,z,.22,.05,2.6,'labLamp',false);
+ for(const x of [-15,15])for(const z of [-12,-2,8])sbox(x,H/2,z,.5,H,.5,'coreSteel');
+ // 牆面燈帶（青色，科技感）
+ for(const z of [-12,-6,0,6,12]){sbox(hx0+.37,2.8,z,.03,3.6,.06,'coreCyan',false);sbox(hx1-.37,2.8,z,.03,3.6,.06,'coreCyan',false)}
+ sbox(hcx,.12,hz0+.37,HW-T,.04,.03,'coreCyan',false);sbox(hx0+.37,.12,hcz,.03,.04,HD-T,'coreCyan',false);sbox(hx1-.37,.12,hcz,.03,.04,HD-T,'coreCyan',false);
+ // 金庫（大廳後方，獨立的厚牆房間）
+ sbox(vcx,Hv/2,bz0,VW+T,Hv,T,'coreSteel');sbox(bx0,Hv/2,vcz,T,Hv,VD,'coreSteel');sbox(bx1,Hv/2,vcz,T,Hv,VD,'coreSteel');
+ sbox((bx0-T/2+dl)/2,Hv/2,bz1,dl-(bx0-T/2),Hv,T,'coreSteel');sbox((dr+bx1+T/2)/2,Hv/2,bz1,bx1+T/2-dr,Hv,T,'coreSteel');sbox(vcx,3.2+(Hv-3.2)/2,bz1,2.6,Hv-3.2,T,'coreSteel');
+ sbox(vcx,Hv+.12,vcz,VW+T+.2,.24,VD+T+.2,'dark');sbox(vcx,Hv+.26,vcz,VW+T+.3,.04,VD+T+.3,'coreGold',false);
+ sbox(vcx,.22,bz1+.33,VW+T,.44,.06,'stripe',false);for(const s of [-1,1]){sbox(vcx+s*(VW/2+T/2+.03),.22,vcz,.06,.44,VD+T,'stripe',false);sbox(vcx+s*(VW/2+T/2+.04),Hv-.3,vcz,.03,.05,VD+T,'coreLed',false)}
+ sbox(vcx,Hv-.3,bz1+.34,VW+T,.05,.03,'coreLed',false);
+ sbox(vcx-1.55,1.65,bz1+.45,.5,3.3,.35,'coreGold',false);sbox(vcx+1.55,1.65,bz1+.45,.5,3.3,.35,'coreGold',false);sbox(vcx,3.45,bz1+.45,3.6,.4,.35,'coreGold',false);
+ sbox(vcx,.025,bz1+1.6,3.2,.02,2.2,'stripe',false);sbox(vcx,.03,bz1+2.9,4.4,.02,.18,'coreLed',false);
+ // 金庫內部
+ sbox(vcx,.03,vcz,VW-T,.06,VD-T,'lab',false);
+ sbox(vcx,Hv/2,bz0+.33,VW-T,Hv,.06,'coreWall',false);sbox(bx0+.33,Hv/2,vcz,.06,Hv,VD-T,'coreWall',false);sbox(bx1-.33,Hv/2,vcz,.06,Hv,VD-T,'coreWall',false);
+ sbox((bx0+T/2+dl)/2,Hv/2,bz1-.33,dl-(bx0+T/2),Hv,.06,'coreWall',false);sbox((dr+bx1-T/2)/2,Hv/2,bz1-.33,bx1-T/2-dr,Hv,.06,'coreWall',false);
+ sbox(vcx,Hv-.06,vcz,VW-T,.12,VD-T,'dark',false);for(const x of [vcx-3.6,vcx+3.6])sbox(x,Hv-.14,vcz,.3,.05,VD-2,'labLamp',false);
+ sbox(vcx,.065,bz0+.62,VW-1.4,.01,.06,'coreGold',false);sbox(vcx,.065,bz1-.62,VW-1.4,.01,.06,'coreGold',false);sbox(bx0+.62,.065,vcz,.06,.01,VD-1.4,'coreGold',false);sbox(bx1-.62,.065,vcz,.06,.01,VD-1.4,'coreGold',false);
+ sbox(vcx,.12,bz0+.37,VW-T,.04,.03,'coreLed',false);for(const z of [vcz-2.5,vcz+1.5]){sbox(bx0+.37,2.2,z,.03,3.6,.07,'coreLed',false);sbox(bx1-.37,2.2,z,.03,3.6,.07,'coreLed',false)}
+ for(const x of [vcx-4.5,vcx,vcx+4.5]){const z=bz0+2.25;sbox(x,.15,z,1.6,.3,1.45,'dark');sbox(x,.305,z,1.64,.03,1.49,'coreGold',false);sbox(x,.06,z+.75,1.6,.04,.03,'coreLed',false);sbox(x,Hv-.2,z+.35,1.4,.04,.5,'labLamp',false)}
+ sbox(vcx,.07,bz1-1.2,2.6,.01,.12,'stripe',false);
+ // 大廳設備：機櫃列（掩體）、控制台、貨架、天車、燈
+ const rack=(x,z,rot)=>{prop('c_rack',x,z,rot?Math.PI/2:0,1);rot?colBox(x-1.2,x+1.2,z-.64,z+.64,0,2.1):colBox(x-.64,x+.64,z-1.2,z+1.2,0,2.1)};
+ for(const s of [-1,1]){rack(s*12.2,-12.2,0);rack(s*12.2,-9.4,0);rack(s*12.2,-3.6,0);rack(s*12.2,-.8,0);rack(s*17.6,2.6,1);rack(s*17.6,-5.4,1)}
+ for(const s of [-1,1]){rack(s*6.2,9.4,0);rack(s*4.4,4.6,1)}
+ for(const s of [-1,1])prop('c_wallcon',s*4.4,bz1+.98,Math.PI/2*(s<0?1:1),1,.6);colBox(-5.4,-3.4,bz1+.3,bz1+1.6,0,2.6);colBox(3.4,5.4,bz1+.3,bz1+1.6,0,2.6);
+ for(const [x,z] of [[-19.9,-14.6],[-19.9,-12.8],[19.9,10.5],[19.9,12.3]]){prop('c_shelf',x,z,Math.PI/2,1);colBox(x-.3,x+.3,z-.6,z+.6,0,2.1)}
+ for(const [x,z] of [[-19.95,12],[19.95,-14.5]]){prop('c_mrack',x,z,Math.PI/2,1);colBox(x-.32,x+.32,z-.48,z+.48,0,1.9)}
+ for(const [x,z,r] of [[-17.5,13.6,0],[17.6,-15.8,1]]){prop('c_desk',x,z,r?0:Math.PI/2,1);r?colBox(x-.48,x+.48,z-1,z+1,0,.8):colBox(x-1,x+1,z-.48,z+.48,0,.8)}
+ prop('c_comp',-19.7,-6,0,1);colBox(-20.1,-19.3,-6.7,-5.3,0,1.2);prop('c_comp',19.7,-12.5,Math.PI,1);colBox(19.3,20.1,-13.2,-11.8,0,1.2);
+ prop('c_cart',-9,-14.6,Math.PI/2,1);colBox(-9.65,-8.35,-15,-14.2,0,1);prop('c_cart',10,12.8,0,1);colBox(9.6,10.4,12.15,13.45,0,1);
+ for(const [x,z] of [[-14,-13],[14,-13],[-8,13],[8,13.6],[-3,-14.5]]){prop('wooden_military_crate',x,z,hsh(x,z)*3,1.05);colBox(x-.62,x+.62,z-.62,z+.62,0,.8)}
+ for(const [x,z] of [[-12,6.5],[12,6.5],[-1.8,10.8]]){prop('old_military_crate',x,z,hsh(z,x)*3,1.2);colBox(x-.75,x+.75,z-.75,z+.75,0,1);prop('old_military_crate',x+.1,z,hsh(z,x)*3+.3,1.1,1)}
+ [[hx0+.3,-9,Math.PI/2],[hx1-.3,9,-Math.PI/2],[-11,hz1-.3,Math.PI],[11,hz1-.3,Math.PI],[-4,hz0+.3,0]].forEach(([x,z,r])=>prop('c_pbox',x+Math.sin(r)*.18,z+Math.cos(r)*.18,r,1,1.3));
+ [[hx0+.45,4,Math.PI/2],[hx1-.45,-3,-Math.PI/2],[-3.6,hz1-.45,Math.PI],[12,hz0+.45,0]].forEach(([x,z,r])=>prop('c_ext',x,z,r,1));
+ [[hx0+.35,hz0+.35,Math.PI*.25],[hx1-.35,hz0+.35,-Math.PI*.25],[hx0+.35,hz1-.35,Math.PI*.75],[hx1-.35,hz1-.35,-Math.PI*.75],[-3,bz1+.4,Math.PI]].forEach(([x,z,r])=>prop('c_cam',x,z,r,1.3,H-1.6));
+ [[-10,hz1-.4,Math.PI],[10,hz1-.4,Math.PI],[hx0+.4,-4,Math.PI/2],[hx1-.4,4,-Math.PI/2],[-16.5,hz0+.4,0],[6,hz0+.4,0]].forEach(([x,z,r])=>prop('c_wlamp',x,z,r,1.6,3.3));
+ for(const x of [-10,10])prop('c_crane',x,-1,0,1,H-5.3);
+ for(const [x,z] of [[-10,8],[10,8],[-10,-8],[10,-8],[0,-2],[0,10]])prop('c_hlamp',x,z,0,1.2,H-1.65);
+ // 大廳中央：原型核心機組展示台（金色圓台＋青色燈圈）
+ {const ux=0,uz=1.4;sbox(ux,.12,uz,2.8,.24,2.2,'dark');sbox(ux,.25,uz,2.9,.02,2.3,'coreGold',false);sbox(ux,.03,uz,3.4,.02,2.8,'coreCyan',false);prop('c_unit',ux,uz,0,1,.26);colBox(ux-1.45,ux+1.45,uz-1.15,uz+1.15,0,3)}
+ for(const x of [-8.4,8.4]){prop('c_cab',x,hz0+.62,0,1);colBox(x-.57,x+.57,hz0+.33,hz0+.91,0,2)}
+ ao(hcx,hz0-.8,HW+3,2.4);ao(hcx,hz1+.8,HW+3,2.4);ao(hx0-.8,hcz,2.4,HD+3);ao(hx1+.8,hcz,2.4,HD+3);
+ INDOOR.push({x0:hx0,x1:hx1,z0:hz0,z1:hz1,iy:-1,core:1,noLamp:1},{x0:bx0,x1:bx1,z0:bz0,z1:bz1,iy:Hv-.1,core:1,noLamp:1});
+ C.doorBB={x0:dl,x1:dr,z0:bz1-.3,z1:bz1+.3,y0:0,y1:3.2};aabbs.push(C.doorBB);
+ // 正門外：探照燈、護欄
+ [[-7,hz1+6],[7,hz1+6]].forEach(([x,z])=>{sbox(x,4.5,z,.22,9,.22,'pole');sbox(x,9,z,1.2,.35,.6,'coreSteel',false);sbox(x,8.8,z-.32,1,.12,.05,'lamp',false)})}
 // ---- 海岸與地圖邊界 ----
 sbox(100.4,.55,-114,.8,1.1,28,'trim');sbox(100.4,.55,114,.8,1.1,28,'trim');
 for(const s of [-1,1]){sbox(302,.55,s*128.4,404,1.1,.8,'trim');for(let x=104;x<500;x+=6)sbox(x,1.2,s*128.3,.12,1.2,.12,'pole',false);sbox(302,1.75,s*128.3,400,.08,.08,'pole',false)}
@@ -5783,7 +5824,7 @@ function mkCont(type,x,z,zone,y,rot,vk){y=y||0;rot=rot||0;const g=new THREE.Grou
 OUTC.forEach(p=>mkCont(p[2],p[0],p[1],p[3],p[4],p[5]));
 // 核心金庫的 3 個保險箱（固定容器，每局重置；AI 玩家不會去搜）
 CT.core={n:'核心保險箱',ic:'safebox',gw:5,gh:3,n0:4,n1:6,pool:['crown','fegg','gmaya','buddha','opaint','gold','gold','diamond','jade','statue','vase','core','phase','heart','sample','chip','tablet','gpu','docs','thermal','drone','moonr','spinst','dagger','bronze','bust','pwatch'].filter(k=>DEF[k]),sp:1.6,up:2};
-COREC.safes=[[-5.5,'safe_heavy'],[0,'vault_a'],[5.5,'safe_kp']].map(([x,vk])=>{const c=mkCont('safe',COREC.x+x,COREC.z-5.75,'up',.31,0,vk);c.type='core';c.name=CT.core.n;c.lock=1;c.vault=1;return c});
+COREC.safes=[[-4.5,'safe_heavy'],[0,'vault_a'],[4.5,'safe_kp']].map(([x,vk])=>{const c=mkCont('safe',(COREC.bx0+COREC.bx1)/2+x,COREC.bz0+2.25,'up',.31,0,vk);c.type='core';c.name=CT.core.n;c.lock=1;c.vault=1;return c});
 DEF.kcard={n:'核心區門禁卡',t:'loot',r:4,w:1,h:1,min:9000,max:14000,ic:'kcard',price:11500,key:'kcard',desc:'打開核心金庫大門，用一次就會被讀卡機回收'};
 ICONS.kcard=['0 0 32 32','M3 8h26v17H3zM6 12h7v6H6zM8 13h3v1H8zM8 15h3v1H8zM15 12h11v2H15zM15 16h8v1H15zM15 19h10v1H15zM5 22h22v1H5z'];
 const fixedCrates=crates.length;
@@ -7051,7 +7092,7 @@ function drawThumb(){const cv=$('mapThumb');cv.width=cv.height=200;const c=cv.ge
  c.fillStyle='#ff6a2b';PSPAWN.forEach(p=>{c.beginPath();c.arc(t(p[0]),t(p[1]),5,0,6.283);c.fill()})}
 drawThumb();
 // 選用：放入 art/map/base.webp（正方形，涵蓋 -104～104 公尺）就會取代程式畫的戰區地圖
-{const im=new Image();im.onload=()=>{try{mapBase.getContext('2d').drawImage(im,MX(-104),MX(-104),208*MKp,208*MKp);if(typeof COREC!=='undefined'){const x=mapBase.getContext('2d'),R=(a,b,c,d,f)=>{x.fillStyle=f;x.fillRect(MX(a),MX(b),(c-a)*MKp,(d-b)*MKp)};R(-13,-13,13,13,'#77756d');R(COREC.bx0-.6,COREC.bz0-.6,COREC.bx1+.6,COREC.bz1+.6,'#1d1f22');R(COREC.bx0+.4,COREC.bz0+.4,COREC.bx1-.4,COREC.bz1-.4,'#34373b');R(COREC.x-1.5,COREC.bz1,COREC.x+1.5,COREC.bz1+2.5,'#b8412f')}drawThumb()}catch(e){}};im.onerror=()=>{};im.src='art/map/base.webp'}
+{const im=new Image();im.onload=()=>{try{mapBase.getContext('2d').drawImage(im,MX(-104),MX(-104),208*MKp,208*MKp);if(typeof COREC!=='undefined'){const C=COREC,x=mapBase.getContext('2d'),R=(a,b,c,d,f)=>{x.fillStyle=f;x.fillRect(MX(a),MX(b),(c-a)*MKp,(d-b)*MKp)};R(-16,-16,16,16,'#77756d');R(C.hx0-.6,C.hz0-.6,C.hx1+.6,C.hz1+.6,'#1d1f22');R(C.hx0+.5,C.hz0+.5,C.hx1-.5,C.hz1-.5,'#3a3d41');R(C.bx0,C.bz0,C.bx1,C.bz1,'#24211c');R(-3,C.hz1,3,C.hz1+2.6,'#b8412f');for(const [a,b,c,d] of [[-12,-6,-11,-5],[10,-14,13,-12],[-5,-15,-3,-13],[11,2,14,5]])R(a,b,c,d,'#55585c')}drawThumb()}catch(e){}};im.onerror=()=>{};im.src='art/map/base.webp'}
 // 戰區實景截圖（大廳地圖卡）
 function shootMap(){try{const W=960,H=420,rt=new THREE.WebGLRenderTarget(W,H,{encoding:THREE.sRGBEncoding}),c2=new THREE.PerspectiveCamera(42,W/H,.5,900);c2.position.set(-38,46,-118);c2.lookAt(12,0,-8);
  const prevFog=scene.fog.density;scene.fog.density=.0035;R.setRenderTarget(rt);R.clear();R.render(scene,c2);const px=new Uint8Array(W*H*4);R.readRenderTargetPixels(rt,0,0,W,H,px);R.setRenderTarget(null);scene.fog.density=prevFog;rt.dispose();
@@ -8443,9 +8484,9 @@ const CORE={open:0,openT:0,mercs:[],dropped:0,seen:0,callT:0,beat:0,leaves:[],le
    for(let i=0;i<3;i++){const a=i*2.094-1.571;x.save();x.rotate(a);x.fillStyle='#c9a14a';x.fillRect(56,-9,70,18);x.restore()}
    x.font='bold 64px "Share Tech Mono",monospace';x.textAlign='center';x.fillStyle='#c9a14a';x.fillText('C O R E',0,250)});
  const s2=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.MeshBasicMaterial({map:t2,transparent:true,depthWrite:false,color:0xd0c0a0}));s2.position.set(COREC.x,2.75,COREC.bz0+.37);scene.add(s2);
- for(const x of [COREC.x-4.5,COREC.x,COREC.x+4.5])for(const zz of [COREC.z-4,COREC.z+1])GLOWS.push([x,COREC.H-.2,zz]);
+ for(const x of [-3.6,3.6])for(const zz of [COREC.bz0+3,COREC.bz1-2.5])GLOWS.push([x,COREC.Hv-.2,zz]);for(const x of [-15,-5,5,15])for(const zz of [-11,-2,7])if(Math.abs(x)>8||zz>-5)GLOWS.push([x,COREC.H-1,zz]);
  // 室內燈：只在玩家靠近時開（固定 1 盞，不投影）
- CORE.light=new THREE.PointLight(lin(0xffe0b0),0,20,1.6);CORE.light.position.set(COREC.x,4.3,COREC.z-3.5);scene.add(CORE.light)})();
+ CORE.light=new THREE.PointLight(lin(0xffe0b0),0,20,1.6);CORE.light.position.set(COREC.x,3.9,(COREC.bz0+COREC.bz1)/2);scene.add(CORE.light)})();
 function coreHasCard(){for(const g of [P.bag,P.safe])if(g&&g.items)for(const it of g.items)if(it.k==='kcard')return {g,it};return null}
 function coreNearDoor(){return !CORE.open&&!P.dead&&P.y<1&&Math.abs(P.pos.x-COREC.x)<2.3&&P.pos.z>COREC.bz1&&P.pos.z<COREC.bz1+2.8}
 function coreDoorNear(){if(!coreNearDoor())return null;return coreHasCard()?'F 刷門禁卡開啟核心金庫':'核心金庫：需要門禁卡'}
@@ -8457,7 +8498,7 @@ function coreDoorUse(){if(!coreNearDoor()||busy())return false;const h=coreHasCa
 function coreReset(){CORE.open=0;CORE.openT=0;CORE.leaves.forEach(g=>{g.position.x=COREC.x+g.userData.s*.65;if(!walls.includes(g.userData.col))walls.push(g.userData.col)});
  if(!aabbs.includes(COREC.doorBB))aabbs.push(COREC.doorBB);CORE.led.material.color.setHex(0xff3a2a);CORE.bea.material.color.setHex(0xff3a2a)}
 function coreSpawn(){coreReset();CORE.mercs.length=0;CORE.dropped=0;CORE.seen=0;CORE.callT=0;
- COREC.posts.forEach(([x,z])=>{const f=Math.atan2(x-COREC.x,z-COREC.z);spawnEnemy(x,z,{zone:'off',elite:true,face:f});const e=EN[EN.length-1];if(!e)return;
+ COREC.posts.forEach(([x,z])=>{const f=Math.atan2(x*.4,1);spawnEnemy(x,z,{zone:'off',elite:true,face:f});const e=EN[EN.length-1];if(!e)return;
   e.core=1;e.name='核心傭兵';e.hp=e.hp0=260;CORE.mercs.push(e)})}
 // 傭兵倒下：最後一名的屍體裡放門禁卡（玩家擊殺與 AI 玩家擊殺兩條路都會呼叫）
 function coreDrop(e,g){if(!e||!e.core)return;const left=CORE.mercs.filter(m=>!m.dead).length;const near=Math.hypot(P.pos.x-COREC.x,P.pos.z-COREC.z)<160;
@@ -8470,8 +8511,8 @@ function coreTick(dt){if(!CORE.leaves.length)return;
   if(k>=1)CORE.open=2}
  CORE.beat+=dt;if(!CORE.open)CORE.bea.material.color.setHex(Math.sin(CORE.beat*5)>0?0xff3a2a:0x3a0a08);
  const d=Math.hypot(P.pos.x-COREC.x,P.pos.z-COREC.z);
- CORE.light.intensity=d<30?(CORE.open?2.6:1.2):0;
- if(!CORE.seen&&d<36&&running){CORE.seen=1;const n=CORE.mercs.filter(m=>!m.dead).length;toast(n?`進入核心區：${n} 名傭兵守衛金庫，最後倒下的傭兵身上有門禁卡`:'進入核心區')}
+ CORE.light.intensity=Math.hypot(P.pos.x-COREC.x,P.pos.z-(COREC.bz0+COREC.bz1)/2)<16?(CORE.open?2.6:1.2):0;
+ if(!CORE.seen&&d<30&&running){CORE.seen=1;const n=CORE.mercs.filter(m=>!m.dead).length;toast(n?`進入核心設施：${n} 名傭兵守在大廳，最後倒下的傭兵身上有門禁卡`:'進入核心區')}
  // 協同防守：有一名傭兵交戰，最近的 3 名同伴過來支援
  CORE.callT-=dt;if(CORE.callT<=0){CORE.callT=1.5;const fight=CORE.mercs.find(m=>!m.dead&&(m.st==='combat'||m.st==='chase')&&m.lastSeen);
   if(fight){CORE.mercs.filter(m=>!m.dead&&m!==fight&&(m.st==='patrol'||m.st==='search')).map(m=>[m,Math.hypot(m.g.position.x-fight.g.position.x,m.g.position.z-fight.g.position.z)]).sort((a,b)=>a[1]-b[1]).slice(0,3).forEach(([m])=>{
