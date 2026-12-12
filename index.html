@@ -9405,7 +9405,7 @@ window.RN={start,createRoom,get raid(){return RAID},BW,NAMES};
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const N=()=>window.NET&&NET.auth?NET:null;
 const CATS=[['nw','總資產','NET WORTH'],['kd','K/D','KILL / DEATH'],['ex','撤離次數','EXTRACTIONS']];
-let cat='nw',cache=null,cacheT=0,busy=false,lastUp='',upT=0,err='';
+let denied=false,cat='nw',cache=null,cacheT=0,busy=false,lastUp='',upT=0,err='';
 function stat(){try{return (window.STATS&&STATS.ST())||S.stat||{}}catch(e){return{}}}
 function netWorth(){let v=S.money||0;try{v+=gVal(S.stash)}catch(e){}try{if(S.safe)v+=gVal(S.safe)}catch(e){}try{v+=eqValue()}catch(e){}return Math.round(v)}
 function kdOf(pk,d){return d>0?pk/d:pk}
@@ -9414,16 +9414,17 @@ function mine(){const t=stat(),pk=t.pk||0,d=t.deaths||0;
 // 上傳：在大廳、有變動才寫（遊戲中的裝備不算進總資產，避免出擊時數字亂跳）
 function push(force){const n=N();if(!n||(typeof running!=='undefined'&&running))return;
  const e=mine(),key=JSON.stringify(e);if(!force&&key===lastUp)return;lastUp=key;const o=Object.assign({},e,{t:n.SV});
- n.db.put('lb/'+n.auth.uid,o).catch(x=>{err=String(x&&x.message||x)});n.db.put('users/'+n.auth.uid+'/lb',o).catch(()=>{});
+ n.db.put('lb/'+n.auth.uid,o).catch(()=>{});n.db.put('users/'+n.auth.uid+'/lb',o).catch(()=>{});n.db.put('rooms/_lb/'+n.auth.uid,o).catch(x=>{err=String(x&&x.message||x)});
  if(cache)cache[n.auth.uid]=Object.assign({},e,{t:Date.now()})}
 const _cs=window.cloudSaveHook;window.cloudSaveHook=function(){const r=_cs&&_cs.apply(this,arguments);clearTimeout(upT);upT=setTimeout(push,4000);return r};
 // 讀取：先讀 lb，讀不到就從 users 的戰績推算（舊玩家還沒上傳過也能上榜）
 async function load(force){const n=N();if(!n||busy)return;if(!force&&cache&&Date.now()-cacheT<60000)return;busy=true;
- let out=null;try{const v=await n.db.get('lb');if(v&&typeof v==='object')out=v}catch(e){err=String(e&&e.message||e)}
+ let out=null,okN=0;const add=v=>{if(v&&typeof v==='object'){out=out||{};for(const k in v){const a=v[k],b=out[k];if(a&&typeof a==='object'&&a.n&&(!b||(a.t||0)>=(b.t||0)))out[k]=a}}};
+ for(const path of ['rooms/_lb','lb']){try{add(await n.db.get(path));okN++}catch(e){}}
  try{const us=await n.db.get('users');if(us&&typeof us==='object'){out=out||{};for(const uid in us){const u=us[uid];if(!u||out[uid])continue;
    if(u.lb&&typeof u.lb==='object'){out[uid]=u.lb;continue}
-   const t=u.stat;if(t&&typeof t==='object'&&(t.raids||0)>0)out[uid]={n:u.name||'?',nw:null,kd:+kdOf(t.pk||0,t.deaths||0).toFixed(2),k:t.pk||0,d:t.deaths||0,ex:t.ext||0,r:t.raids||0}}}}catch(e){}
- busy=false;if(out){cache=out;cacheT=Date.now();err=''}render()}
+   const t=u.stat;if(t&&typeof t==='object'&&(t.raids||0)>0)out[uid]={n:u.name||'?',nw:null,kd:+kdOf(t.pk||0,t.deaths||0).toFixed(2),k:t.pk||0,d:t.deaths||0,ex:t.ext||0,r:t.raids||0}}okN++}}catch(e){}
+ busy=false;denied=!okN;cache=out||{};cacheT=Date.now();render()}
 function fmtNW(v){if(v==null)return'—';if(v>=1e8)return(v/1e8).toFixed(2)+' 億';if(v>=1e4)return(v/1e4).toFixed(v>=1e6?0:1)+' 萬';return Math.round(v).toLocaleString('en-US')}
 function rows(){const n=N(),me=n?n.auth.uid:'';const all=Object.assign({},cache||{});if(n)all[me]=Object.assign({},all[me]||{},mine());
  let list=Object.keys(all).map(uid=>Object.assign({uid},all[uid])).filter(r=>r&&r.n);
@@ -9442,6 +9443,7 @@ function render(){const box=$('rkbP');if(!box)return;const {list,me}=rows(),top=
  <div class="rkbCap"><span>名次</span><span>玩家</span><span>${c[1]}</span></div>
  <div class="rkbL">${top.length?top.map((r,i)=>row(r,i,me)).join(''):`<div class="rkbE">${busy||!cache?'讀取中…':'還沒有資料'}</div>`}</div>
  ${mi>=0?`<div class="rkbL rkbMe">${row(list[mi],mi,me)}</div>`:''}
+ ${denied?'<small class="rkbN" style="color:#c4524a!important">讀不到其他玩家（資料庫權限）</small>':list.length<2&&cache?'<small class="rkbN">其他玩家更新到新版、回大廳一次後就會出現</small>':''}
  ${cat==='kd'?'<small class="rkbN">K/D＝擊殺玩家（含 AI 玩家）÷ 陣亡</small>':cat==='nw'?'<small class="rkbN">總資產＝資金＋倉庫＋身上裝備＋安全箱</small>':'<small class="rkbN">右側為撤離率</small>'}`}
 function click(ev){const b=ev.target.closest('button');if(b&&b.dataset.c){cat=b.dataset.c;render();try{sfx.ui&&sfx.ui()}catch(e){}return}
  if(b&&b.classList.contains('rkbRf')){load(true);return}
