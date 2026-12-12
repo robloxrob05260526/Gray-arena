@@ -8716,6 +8716,8 @@ function watch(path,cb,raw){const w={path,cb,es:null,val:null,dead:false,timer:0
    es.onerror=()=>{if(es.readyState===2&&!w.dead){w.timer=setTimeout(w.open,2000)}}}catch(e){w.timer=setTimeout(w.open,3000)}};
  w.close=()=>{w.dead=true;clearTimeout(w.timer);if(w.es)w.es.close();WATCHERS.delete(w)};WATCHERS.add(w);w.open();return w}
 function reopenAll(){WATCHERS.forEach(w=>{if(!w.dead)w.open()})}
+// 切到背景再回來：手機瀏覽器常把即時連線悄悄斷掉（不會觸發錯誤），離開超過 4 秒就全部重新連線
+{let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now()}else{const away=hidAt?Date.now()-hidAt:0;hidAt=0;if(away>4000&&AU)reopenAll();try{if(window.RN&&RN.onResume)RN.onResume(away)}catch(e){}}})}
 
 // ---------- 雲端存檔 ----------
 let upT=0,upBusy=false;
@@ -9042,7 +9044,7 @@ function mkEntity(m,ti,pos,bot){
  else{e.remote=1;e.dummy=1;e.hp=1e9;e.ap=0;e.al=0;e.hl=0;e.hd=0;e.st='patrol'}
  if(ti===RAID.team)e.tag=nameTag(m.n,'#7be08a'),e.g.add(e.tag);
  return e}
-function start(rid,room){
+function start(rid,room,rs){
  if(RAID||window.DUEL||typeof SCREEN==='undefined'||SCREEN!=='hub')return false;
  if(!S.eq.main&&!S.eq.side){htoast('請先到「配裝」裝備武器');return false}
  const me=N.auth.uid;let ti=-1,idx=0;room.teams.forEach((t,i)=>t.m.forEach((m,j)=>{if(m.u===me){ti=i;idx=j}}));if(ti<0)return false;
@@ -9051,20 +9053,50 @@ function start(rid,room){
  const sp=spOf(room.teams[ti].sp);P.pos.set(sp[0]+(idx-1)*2.4,0,sp[1]+1.5);P.yaw=Math.PI;P.pitch=0;P.vel.set(0,0,0);P.team=ti;
  // 其他玩家：房主負責模擬 AI，其他人看到的是同樣的遠端角色
  room.teams.forEach((t,i)=>{const s=spOf(t.sp);t.m.forEach((m,j)=>{if(m.u===me)return;const pos=[s[0]+(j-1)*2.4,s[1]+1.5];const bot=!!m.b&&R.isHost;const e=mkEntity(m,i,pos,bot);R.av[m.id]=e;if(bot)R.bots.push(e)})});
+ if(rs)applyResume(R,room,rs);
  rebuildTargets();
  R.bots.forEach(e=>{const t=room.teams[e.team];const hum=t.m.find(m=>m.u);if(hum)e.bot.leaderId=hum.u});
  // 即時連線
  R.w.push(N.watch('rooms/'+rid,onRoom,true));
  R.iv=setInterval(tick,110);R.ivb=R.isHost&&R.bots.length?setInterval(botTick,170):0;
  N.setStatus('raid');startT=performance.now();
- toast(`配對完成：${room.teams[ti].m.filter(m=>m.id!==me).map(m=>m.n).join('、')||'單人出擊'}`);
+ toast(rs?'已重新連回原本的對局':`配對完成：${room.teams[ti].m.filter(m=>m.id!==me).map(m=>m.n).join('、')||'單人出擊'}`);memRaid(R,true);
  return true}
+// ---------- 重新連回對局 ----------
+// 對局中每秒把「房間編號、位置、血量、時間、已搜過的箱子」記在本機；如果頁面被手機關掉重開（或重新整理），
+// 回到大廳時會自動連回同一個房間，不會另外開一場新的。
+const RKEY=()=>'hq_raid_'+N.auth.uid;
+function memRaid(R,force){try{const now=Date.now();if(!force&&now-(R._memT||0)<1000)return;R._memT=now;const lt=[];for(let i=0;i<fixedCrates;i++)if(crates[i]&&crates[i].looted)lt.push(i);
+ localStorage.setItem(RKEY(),JSON.stringify({rid:R.rid,u:R.me,at:now,el:+elapsed.toFixed(1),x:+P.pos.x.toFixed(2),z:+P.pos.z.toFixed(2),yaw:+P.yaw.toFixed(3),hp:Math.round(P.hp),dead:P.dead?1:0,lt}))}catch(e){}}
+function forgetRaid(){try{localStorage.removeItem(RKEY())}catch(e){}}
+function applyResume(R,room,rs){
+ const away=Math.max(0,(Date.now()-rs.at)/1000);elapsed=(rs.el||0)+away;raidT=Math.max(1,1500-elapsed);
+ if(typeof findClear==='function'){const q=findClear(rs.x,rs.z,1);P.pos.set(q.x,0,q.z)}else P.pos.set(rs.x,0,rs.z);P.yaw=rs.yaw||0;P.hp=Math.max(1,Math.min(100,rs.hp||100));
+ S.raids=Math.max(0,S.raids-1);try{save()}catch(e){}
+ (rs.lt||[]).forEach(i=>{const c=crates[i];if(c&&i<fixedCrates)aiLootApply(c)});
+ EX.forEach(x=>{if(!x.open&&elapsed>=x.openAt)x.open=true});
+ // 房主重開：AI 玩家接回原本的位置與死活
+ const bs=room.bots||{};if(R.isHost)R.bots.forEach(e=>{const b=bs[e.pid];if(!b)return;
+  if(b.st===2||b.hp<=0){e.dead=true;e.deadT=9;e.g.visible=false;if(e.tag)e.g.remove(e.tag)}else if(b.st===1){e.gone=true;e.g.visible=false}
+  else{e.g.position.x=b.x;e.g.position.z=b.z;e.hp=Math.max(1,b.hp|0)}})}
+let RESUMING=false;
+async function tryResume(){if(RESUMING||RAID||window.DUEL||!N.auth||typeof SCREEN==='undefined'||SCREEN!=='hub'||typeof S==='undefined'||!S)return;
+ let rs=null;try{rs=JSON.parse(localStorage.getItem(RKEY())||'null')}catch(e){}if(!rs||!rs.rid)return;
+ const away=(Date.now()-rs.at)/1000;if(rs.u!==N.auth.uid||rs.dead||away<0||(rs.el||0)+away>1500-30){forgetRaid();return}
+ RESUMING=true;try{const room=await db.get('rooms/'+rs.rid);
+  const mine=room&&room.k==='raid'&&room.teams&&room.teams.some(t=>(t.m||[]).some(m=>m.u===N.auth.uid));const pl=room&&room.pl&&room.pl[N.auth.uid];
+  if(!mine||(pl&&(pl.st===1||pl.st===2))){forgetRaid();return}
+  if(RAID||SCREEN!=='hub')return;
+  if(!start(rs.rid,room,rs)){if(!S.eq.main&&!S.eq.side)forgetRaid()}}catch(e){console.warn('resume',e)}finally{RESUMING=false}}
+setInterval(tryResume,2000);
+// 從背景回來：給其他玩家 12 秒時間把新位置傳過來，不要因為自己暫停太久就把他們當成離線；並立刻送出自己的位置
+function onResume(away){const R=RAID;if(!R||R.dead)return;R.resT=performance.now();R._pls=0;R.busy=false;R.botBusy=false}
 
 // ---------- 連線：收資料 ----------
 function setRp(e,d){if(!e||!d)return;const r=e.rp;if(d.ln&&d.ln!==r.lnSeen&&d.ll){r.lnSeen=d.ln;d.ll.forEach(i=>aiLootApply(crates[i]))}Object.assign(r,d);r.got=1;r.t=performance.now();if(d.fi)r.fire=performance.now();if(e.isBot===false&&d.hp!==undefined)e.hpNet=d.hp}
 function onRoom(path,data){const R=RAID;if(!R)return;const ps=path.split('/').filter(Boolean);
  if(!ps.length){if(data){if(data.pl)for(const u in data.pl)if(u!==R.me)setRp(R.av[u],data.pl[u]);if(data.bots&&!R.isHost)for(const b in data.bots)setRp(R.av[b],data.bots[b]);
-   if(data.ev&&data.ev[R.me])for(const k in data.ev[R.me])doEv(k,data.ev[R.me][k]);if(data.fx)for(const k in data.fx)doFx(k,data.fx[k])}return}
+   if(data.ev&&data.ev[R.me])for(const k in data.ev[R.me])doEv(k,data.ev[R.me][k]);if(data.fx)for(const k in data.fx)R.seen.add(k)}return}
  const a=ps[0];
  if(a==='pl'){if(ps.length===1){if(data)for(const u in data)if(u!==R.me)setRp(R.av[u],data[u])}else if(ps[1]!==R.me)setRp(R.av[ps[1]],data)}
  else if(a==='bots'&&!R.isHost){if(ps.length===1){if(data)for(const b in data)setRp(R.av[b],data[b])}else setRp(R.av[ps[1]],data)}
@@ -9086,13 +9118,13 @@ function playFx(ev){try{const R=RAID;const o=new THREE.Vector3(ev.x,ev.y,ev.z),d
 function sendEv(target,ev){const R=RAID;if(!R)return;(R.out[target]=R.out[target]||[]).push(ev)}
 function sendFx(ev){const R=RAID;if(!R)return;ev.team=R.team;R.fxq.push(ev)}
 function gunKey(){try{return P.guns[P.cur].k}catch(e){return''}}
-async function tick(){const R=RAID;if(!R||R.dead)return;if(R.busy)return;R.busy=true;
+async function tick(){const R=RAID;if(!R||R.dead)return;if(R.busy&&Date.now()-R.busyT<6000)return;R.busy=true;R.busyT=Date.now();memRaid(R);
  try{const st=P.dead?2:0,pl={x:+P.pos.x.toFixed(2),y:+(P.y||0).toFixed(2),z:+P.pos.z.toFixed(2),yaw:+P.yaw.toFixed(3),pit:+P.pitch.toFixed(3),mv:+Math.min(6,P.vel.length()).toFixed(2),cr:P.crouch?1:0,hp:Math.max(0,Math.round(P.hp)),st,k:gunKey()};
   const plk=pl.x+','+pl.y+','+pl.z+','+pl.yaw+','+pl.pit+','+pl.mv+','+pl.cr+','+pl.hp+','+pl.st+','+pl.k,nowT=Date.now(),ps=[];if(plk!==R._plk||nowT-(R._pls||0)>700){R._plk=plk;R._pls=nowT;ps.push(db.put('rooms/'+R.rid+'/pl/'+R.me,pl))}
   const outs=R.out;R.out={};for(const t in outs){if(outs[t].length)ps.push(db.put('rooms/'+R.rid+'/ev/'+t+'/'+R.me+'_'+(++R.seq),outs[t]))}
   if(R.fxq.length){const e=R.fxq.splice(0,12);ps.push(db.put('rooms/'+R.rid+'/fx/'+R.me+'_'+(++R.seq),{f:R.me,e}))}
   await Promise.all(ps)}catch(e){}R.busy=false}
-async function botTick(){const R=RAID;if(!R||R.botBusy||R.dead)return;R.botBusy=true;
+async function botTick(){const R=RAID;if(!R||R.dead||(R.botBusy&&Date.now()-R.botBusyT<6000))return;R.botBusy=true;R.botBusyT=Date.now();
  try{const o={};R.bots.forEach(e=>{const p=e.g.position;o[e.pid]={x:+p.x.toFixed(2),y:+(e.y0||0).toFixed(2),z:+p.z.toFixed(2),yaw:+e.face.toFixed(3),pit:+(e.aimPitch||0).toFixed(3),mv:+(e.moving||0).toFixed(2),cr:e.bot.cr?1:0,hp:e.dead?0:Math.max(1,Math.round(e.hp)),st:e.dead?2:e.gone?1:0,k:e.bot.W.k,fi:e.bot.fireT>0?1:0,ln:e.lootN||0,ll:e.lootL||[]}});
   await db.put('rooms/'+R.rid+'/bots',o)}catch(e){}R.botBusy=false}
 
@@ -9109,10 +9141,10 @@ function avatarGone(e){if(e.dead||e.gone)return;e.gone=true;e.g.visible=false;re
 const _eu=window.eUpdate;
 window.eUpdate=function(e,dt){const R=RAID;
  if(R&&e.bot&&!e.dead){if(!e.gone)botUpdate(e,dt);return}
- if(R&&e.remote){if(e.gone)return;if(e.dead){if(e.deadT<2.1){e.deadT+=dt;try{updDeath(e,dt)}catch(_){}}return}
+ if(R&&e.remote){if(e.gone){const r=e.rp;if(e.goneTO&&r.t>e.goneTO&&!r.st&&r.hp>0){e.gone=false;e.goneTO=0;e.g.visible=true;rebuildTargets()}else return}if(e.dead){if(e.deadT<2.1){e.deadT+=dt;try{updDeath(e,dt)}catch(_){}}return}
   const r=e.rp;if(r.got){if(r.st===1){avatarGone(e);return}if(r.st===2||r.hp<=0){avatarDie(e);return}}
   // 沒有收到資料太久：當作離線
-  if(r.got&&performance.now()-(r.t||0)>12000&&!e.isBot){avatarGone(e);return}
+  if(r.got&&performance.now()-Math.max(r.t||0,R.resT||0)>12000&&!e.isBot){avatarGone(e);e.goneTO=r.t||1;return}
   const was=e.rp.fire&&performance.now()-e.rp.fire<1200;e.rp.fireNow=was}
  return _eu.apply(this,arguments)};
 
@@ -9416,7 +9448,7 @@ const _sh=window.shoot;window.shoot=function(){const r=_sh.apply(this,arguments)
   if(R.isHost)R.bots.forEach(b=>hear(b,cam.position.x,cam.position.z,R.team))}catch(e){}}return r};
 
 // ---------- 結束 ----------
-function finish(why){const R=RAID;if(!R||R.dead)return;R.dead=true;clearInterval(R.iv);clearInterval(R.ivb);
+function finish(why){const R=RAID;if(!R||R.dead)return;R.dead=true;clearInterval(R.iv);clearInterval(R.ivb);forgetRaid();
  try{const outs=R.out;R.out={};for(const t in outs)if(outs[t].length)db.put('rooms/'+R.rid+'/ev/'+t+'/'+R.me+'_'+(++R.seq),outs[t]).catch(()=>{})}catch(e){}
  const st=why==='ok'?1:P.dead||why==='dead'?2:1;
  // 最後一筆狀態：撤離=1、死亡=2；房主的 AI 一併離場
@@ -9424,7 +9456,7 @@ function finish(why){const R=RAID;if(!R||R.dead)return;R.dead=true;clearInterval
   if(R.isHost){const o={};R.bots.forEach(e=>{o[e.pid]={x:+e.g.position.x.toFixed(2),y:0,z:+e.g.position.z.toFixed(2),yaw:0,pit:0,mv:0,cr:0,hp:e.dead?0:1,st:e.dead?2:1}});db.put('rooms/'+R.rid+'/bots',o);setTimeout(()=>{try{db.del('rooms/'+R.rid)}catch(e){}},15000)}}catch(e){}
  R.w.forEach(w=>w.close());N.setStatus('lobby');RAID=window.RAID=null}
 const _er=window.endRaid;window.endRaid=function(ok,why){if(RAID)finish(ok?'ok':P.dead?'dead':'out');return _er.apply(this,arguments)};
-window.RN={start,createRoom,get raid(){return RAID},BW,NAMES};
+window.RN={start,createRoom,onResume,tryResume,get raid(){return RAID},BW,NAMES};
 })();
 </script>
 <script>// ================= 手機效能（M6.1）=================
