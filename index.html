@@ -650,7 +650,7 @@ LP.set(6,'載入 3D 引擎中…');
   </section>
   <section class="deploy">
    <div class="panel mapcard">
-    <div class="mshot"><img id="mapShot" alt=""><canvas id="mapThumb" width="300" height="120"></canvas><div class="mtitle"><small>撤離行動 · 戰區</small><h3>零號工業區</h3></div></div><div class="mtags"><span>200m 大地圖</span><span>15 分鐘</span><span>3 個撤離點</span><span>約 30 名敵人</span></div>
+    <div class="mshot"><img id="mapShot" alt=""><canvas id="mapThumb" width="300" height="120"></canvas><div class="mtitle"><small>撤離行動 · 戰區</small><h3>零號工業區</h3></div></div><div class="mtags"><span>1 公里大地圖</span><span>25 分鐘</span><span>隨機撤離點</span><span>70+ 名敵人</span></div>
     <div class="modes" id="modes"></div>
     <div class="eqv"><span>攜帶裝備價值</span><b class="num" id="eqVal">0</b></div>
    </div>
@@ -7131,7 +7131,7 @@ function renderDeploy(){$('slots').innerHTML=SLOTS.map(slotHTML).join('');
  const ev=eqValue();$('eqVal').textContent='¥ '+fmt(ev);
  const ri=rkIdx(S.rk.p),R0=RANKS[ri],nx=RANKS[ri+1],pc=nx?(S.rk.p-R0.p)/(nx.p-R0.p)*100:100,ls=S.rk.last;
  $('modes').innerHTML=`<button class="mode on" data-rk="1" style="grid-column:1/-1"><b style="color:${R0.c}">段位・${R0.n}</b><small>${fmt(S.rk.p)} 分${nx?`・下一段「${nx.n}」${fmt(nx.p)} 分`:'・已是最高段位'}${ls?`・上局 ${ls>0?'+':''}${ls}`:''}</small><div class="mbar"><i style="width:${pc}%;background:${R0.c}"></i></div><small>對手強度：AI 玩家平均「${rkSkillTxt(R0.bot)}」水準・點此看段位表</small></button>`;
- const hasGun=S.eq.main||S.eq.side;$('go').disabled=!hasGun;$('goSub').textContent=!hasGun?'請先裝備武器':`${R0.n}段位・15 分鐘`}
+ const hasGun=S.eq.main||S.eq.side;$('go').disabled=!hasGun;$('goSub').textContent=!hasGun?'請先裝備武器':`${R0.n}段位・25 分鐘`}
 $('slots').addEventListener('click',e=>{const sm=e.target.closest('[data-smith]');if(sm){openSmith(S.eq[sm.dataset.smith]);return}const b=e.target.closest('[data-slot]');if(!b)return;openPick(b.dataset.slot)});
 $('packGrid').addEventListener('click',e=>{const t=e.target.closest('[data-id]');if(!t)return;const it=S.pack.items.find(i=>i.id==t.dataset.id);if(!it)return;if(moveItem(it,S.pack,S.stash)){sfx.ui();save();refreshHub()}else htoast('倉庫空間不足')});
 $('safeGrid').addEventListener('click',e=>{const t=e.target.closest('[data-id]');if(!t)return;const it=S.safe.items.find(i=>i.id==t.dataset.id);if(!it)return;if(moveItem(it,S.safe,S.stash)){sfx.ui();save();refreshHub()}else htoast('倉庫空間不足')});
@@ -7147,7 +7147,9 @@ function openPick(slot){const label=SLOTS.find(s=>s[0]===slot)[1];const list=S.s
  <button class="dbtn" data-x="1" style="width:100%;margin-top:10px">關閉</button>`);
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===el||(b&&b.dataset.x)){el.remove();return}if(!b)return;if(b.dataset.un){unequip(slot);el.remove();return}const it=S.stash.items.find(i=>i.id==b.dataset.id);if(it){equip(it);el.remove()}})}
 $('packTitle').addEventListener('click',e=>{if(!e.target.closest('[data-a="amfill"]'))return;const r=autoAmmo(true);sfx.ui();save();refreshHub();htoast(r.moved||r.bought?`已補彈：從倉庫拿 ${r.moved} 發${r.bought?`、購買 ${r.bought} 發（¥${fmt(r.cost)}）`:''}`:r.miss.length?'錢不夠買子彈':'背包子彈已足夠')});
-$('go').addEventListener('click',()=>{ensureAudio();{const r=autoAmmo(false);if(r.moved){save();htoast(`已從倉庫帶上 ${r.moved} 發子彈`)}if(r.miss.length)htoast(`${r.miss.join('、')} 沒有子彈：按「一鍵補彈」或到交易行買`)}if(window.NET&&NET.goRaid)NET.goRaid();else startRaid()});
+// 出擊前自動從倉庫帶子彈（配裝頁「開始行動」與大廳「開始配對」共用）
+function prepRaidAmmo(){const r=autoAmmo(false);if(r.moved){save();htoast(`已從倉庫帶上 ${r.moved} 發子彈`)}if(r.miss.length)htoast(`${r.miss.join('、')} 沒有子彈：按「一鍵補彈」或到交易行買`)}
+$('go').addEventListener('click',()=>{ensureAudio();prepRaidAmmo();if(window.NET&&NET.goRaid)NET.goRaid();else startRaid()});
 // 倉庫
 function renderStash(){$('sfilter').innerHTML=FILTERS.map(f=>`<button class="chip${sFilter===f[0]?' on':''}" data-f="${f[0]}">${f[1]}</button>`).join('')+`<span class="sp"></span><button class="sbtn" data-a="sort">整理</button><button class="sbtn" data-a="sellj">賣出普通收集品</button>`;
  const flt=FILTERS.find(f=>f[0]===sFilter)[2];$('stashGrid').innerHTML=gridHTML(S.stash,'stash',{c:'var(--hc)',sel:selS,filter:flt});renderDetail()}
@@ -7790,7 +7792,7 @@ const TOUR=[
  {sel:'#packGrid',page:'pDeploy',t:'背包',b:'背包裡的東西會一起帶進場，例如繃帶、醫療包、手雷。場內搜到的物資也放這裡，撤離成功才會存進倉庫。背包越大，能帶回的東西越多。'},
  {sel:'#safeGrid',page:'pDeploy',t:'安全箱',b:'安全箱的物品<b>就算倒下也不會遺失</b>，只有 2 格。場內搜到小而值錢的東西（金條、晶片），優先放進安全箱。'},
  {sel:'#modes',page:'pDeploy',t:'段位',b:'每局依表現加減<b>段位分</b>：撤離成功、擊倒越多加越多，陣亡會扣分。<br>段位越高，配到的 AI 玩家和敵兵越強（命中、反應都更好）。'},
- {sel:'#go',page:'pDeploy',t:'開始行動',b:'準備好就按這裡進場。一局 15 分鐘，時間到還沒撤離算「失蹤」，一樣會遺失裝備。<br>每局地圖上有 3 個金色的<b>高級物資點</b>（高級保險箱），刷在建築物裡；打開全圖點金色標記就能導航過去。'},
+ {sel:'#go',page:'pDeploy',t:'開始行動',b:'準備好就按這裡進場。一局 25 分鐘，時間到還沒撤離算「失蹤」，一樣會遺失裝備。<br>每局地圖上有 3 個金色的<b>高級物資點</b>（高級保險箱），刷在建築物裡；打開全圖點金色標記就能導航過去。'},
  {sel:'#stashGrid',page:'pStash',t:'倉庫',b:'點物品可以看詳情、裝備、改槍、放入背包或安全箱，也可以直接出售換資金。'},
  {sel:'#mrows',page:'pMarket',t:'交易行',b:'裝備壞了、子彈藥品不夠，都在這裡補。建議每局都帶一點治療品。'},
  {sel:'.tab[data-p="pMeta"]',t:'戰備',b:'<b>每日任務</b>：每天 3 個，完成領資金。<br><b>成就</b>：長期目標，達成也有獎勵。<br><b>圖鑑</b>：戰場上搜到的物品都會記錄下來。<br><b>幹員</b>：5 位幹員各有一點輔助加成（治療、偵察、衝刺換彈、搜索、撤離），出擊前選好。'},
@@ -9008,7 +9010,7 @@ async function lobbyClick(e){const b=e.target.closest('[data-a]');if(!b)return;c
  if(a==='md'){if(QR)return;RMD=id==='crowd'?'crowd':'std';try{localStorage.setItem('hq_md',RMD)}catch(e){}renderLobby();return}
  try{
  if(a==='qjoin')joinQueue();else if(a==='qcancel')leaveQueue();
- else if(a==='rjoin')joinRaidQ();else if(a==='rcancel')cancelRaidQ();else if(a==='pleave')leaveParty();
+ else if(a==='rjoin'){if(window.prepRaidAmmo)prepRaidAmmo();joinRaidQ()}else if(a==='rcancel')cancelRaidQ();else if(a==='pleave')leaveParty();
  else if(a==='logout'){if(confirm('登出後會回到登入畫面（進度已存在雲端）')){try{await uploadSave()}catch(e){}setAuth(null);location.reload()}}
  else if(a==='fprof'){const u=await db.get('users/'+id);window.showProfileModal((u&&u.name)||'?',u&&u.stat,{w:(u&&u.w)||0,l:(u&&u.l)||0})}
  else if(a==='pinvite'){if(!PARTY){await db.put('rooms/p_'+AU.uid,{k:'party',m:{[AU.uid]:myName},t:SV});setParty(AU.uid)}
@@ -9176,7 +9178,7 @@ function start(rid,room,rs){
  if(RAID||window.DUEL||typeof SCREEN==='undefined'||SCREEN!=='hub')return false;
  if(!S.eq.main&&!S.eq.side){htoast('請先到「配裝」裝備武器');return false}
  const me=N.auth.uid;let ti=-1,idx=0;room.teams.forEach((t,i)=>t.m.forEach((m,j)=>{if(m.u===me){ti=i;idx=j}}));if(ti<0)return false;
- window.RSEED=rid;if(window.CROWD)CROWD.next=room.md==='crowd';try{startRaid()}finally{window.RSEED=null;if(window.CROWD)CROWD.next=false}if(!running)return false;
+ if(!rs&&window.prepRaidAmmo)try{prepRaidAmmo()}catch(e){}window.RSEED=rid;if(window.CROWD)CROWD.next=room.md==='crowd';try{startRaid()}finally{window.RSEED=null;if(window.CROWD)CROWD.next=false}if(!running)return false;
  const R=RAID=window.RAID={rid,host:room.host,isHost:room.host===me,team:ti,teams:room.teams,av:{},me,seen:new Set(),out:{},fxq:[],seq:0,busy:false,botBusy:false,bots:[],lastHit:{},kc:{},w:[],extractT:{}};
  const sp=spOf(room.teams[ti].sp);P.pos.set(sp[0]+(idx-1)*2.4,0,sp[1]+1.5);P.yaw=Math.PI;P.pitch=0;P.vel.set(0,0,0);P.team=ti;
  // 其他玩家：房主負責模擬 AI，其他人看到的是同樣的遠端角色
@@ -9248,7 +9250,7 @@ function sendFx(ev){const R=RAID;if(!R)return;ev.team=R.team;R.fxq.push(ev)}
 function gunKey(){try{return P.guns[P.cur].k}catch(e){return''}}
 async function tick(){const R=RAID;if(!R||R.dead)return;if(R.busy&&Date.now()-R.busyT<6000)return;R.busy=true;R.busyT=Date.now();memRaid(R);
  try{const st=P.dead?2:0,pl={x:+P.pos.x.toFixed(2),y:+(P.y||0).toFixed(2),z:+P.pos.z.toFixed(2),yaw:+P.yaw.toFixed(3),pit:+P.pitch.toFixed(3),mv:+Math.min(6,P.vel.length()).toFixed(2),cr:P.crouch?1:0,hp:Math.max(0,Math.round(P.hp)),st,k:gunKey(),rv:window.CROWD&&CROWD.revealed()?1:0};
-  const plk=pl.x+','+pl.y+','+pl.z+','+pl.yaw+','+pl.pit+','+pl.mv+','+pl.cr+','+pl.hp+','+pl.st+','+pl.k+','+pl.rv,nowT=Date.now(),ps=[];if(plk!==R._plk||nowT-(R._pls||0)>700){R._plk=plk;R._pls=nowT;ps.push(db.put('rooms/'+R.rid+'/pl/'+R.me,pl))}
+  const plk=pl.x+','+pl.y+','+pl.z+','+pl.yaw+','+pl.pit+','+pl.mv+','+pl.cr+','+pl.hp+','+pl.st+','+pl.k+','+pl.rv,nowT=Date.now(),ps=[];if(plk!==R._plk||nowT-(R._pls||0)>700){R._plk=plk;R._pls=nowT;pl.h=R._hb=((R._hb||0)+1)%1000;ps.push(db.put('rooms/'+R.rid+'/pl/'+R.me,pl))}/* h：心跳序號。Firebase 寫入相同的值不會推送事件，站著不動的玩家在別人畫面上 12 秒後會被當成斷線而消失 */
   const outs=R.out;R.out={};for(const t in outs){if(outs[t].length)ps.push(db.put('rooms/'+R.rid+'/ev/'+t+'/'+R.me+'_'+(++R.seq),outs[t]))}
   if(R.fxq.length){const e=R.fxq.splice(0,12);ps.push(db.put('rooms/'+R.rid+'/fx/'+R.me+'_'+(++R.seq),{f:R.me,e}))}
   await Promise.all(ps)}catch(e){}R.busy=false}
@@ -9943,7 +9945,7 @@ void main(){float h0=H(vUv);float o=0.;
  const _er=window.endRaid;window.endRaid=function(ok){const was=CW.on;const r=_er.apply(this,arguments);if(was){if(ok){S.money+=20000;try{save()}catch(e){}htoast('人群偽裝撤離獎勵 ¥20,000')}off()}return r};
  // ---------- 每幀 ----------
  let hT=0,lt=performance.now();const _pt=window.plTick;window.plTick=function(){const now=performance.now(),dt=Math.min(.1,(now-lt)/1000);lt=now;
-  if(CW.on&&running){hT-=dt;if(hT<=0){hT=.1;const rv=CW.revealed();rvEl.style.display=rv?'block':'none';if(rv)rvEl.textContent='⚠ 位置暴露中 '+Math.ceil(CW.rv-elapsed)+' 秒';
+  if(CW.on&&running){hT-=dt;if(hT<=0){hT=.1;const rv=CW.revealed(),ovl=(typeof invOpen!=='undefined'&&invOpen)||(typeof mapOpen!=='undefined'&&mapOpen);/* 背包／搜箱／地圖開著時不要蓋在面板上 */tag.style.display=ovl?'none':'block';rvEl.style.display=rv&&!ovl?'block':'none';if(rv)rvEl.textContent='⚠ 位置暴露中 '+Math.ceil(CW.rv-elapsed)+' 秒';
     const cp=cam.position;for(const e of EN){const want=!e.dead&&!e.gone&&e.remote&&e.rp&&e.rp.rv;if(!want){if(e._rvm)e._rvm.visible=false;continue}const m=marker(e);m.visible=true;const d=e.g.position.distanceTo(cp);m.scale.setScalar(.5+d*.025)}}}
   return _pt?_pt.apply(this,arguments):undefined};
 })();
