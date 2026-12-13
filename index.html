@@ -5258,7 +5258,7 @@ const POST={on:false,bloom:false,ms:false,ao:false,rays:false,rt:null,b1:null,b2
  'uniform sampler2D tS,tB,tA,tR;uniform float aoOn,rayK;uniform vec2 res,sc;uniform float time,bk,sharp,sat,con,vig,grain,ca,hurt,fx;varying vec2 vUv;vec2 S_(vec2 u){return min(u*sc,sc-.5/res);}vec3 tx(vec2 u){return texture2D(tS,S_(u)).rgb;}'+
  'vec3 fxaa(vec2 u,vec2 px){vec3 a=tx(u+vec2(-1.,-1.)*px),b=tx(u+vec2(1.,-1.)*px),c=tx(u+vec2(-1.,1.)*px),d=tx(u+vec2(1.,1.)*px),m=tx(u);vec3 L=vec3(.299,.587,.114);float la=dot(a,L),lb=dot(b,L),lc=dot(c,L),ld=dot(d,L),lm=dot(m,L);float mn=min(lm,min(min(la,lb),min(lc,ld))),mx=max(lm,max(max(la,lb),max(lc,ld)));if(mx-mn<max('+(touchDev?'.0625,mx*.125':'.03,mx*.1')+'))return m;vec2 dr=vec2(-((la+lb)-(lc+ld)),((la+lc)-(lb+ld)));float re=max((la+lb+lc+ld)*.03125,1./128.);float rc=1./(min(abs(dr.x),abs(dr.y))+re);dr=clamp(dr*rc,-8.,8.)*px;vec3 A=.5*(tx(u+dr*(1./3.-.5))+tx(u+dr*(2./3.-.5)));vec3 B=A*.5+.25*(tx(u-dr*.5)+tx(u+dr*.5));float lB=dot(B,L);return (lB<mn||lB>mx)?A:B;}'+
  'void main(){vec2 u=vUv,px=1./(res*sc),dc=u-.5;float r2=dot(dc,dc);vec3 c;if(fx>0.){c=fxaa(u,px);if(ca>0.){float cr=texture2D(tS,S_(u+dc*ca)).r-texture2D(tS,S_(u)).r,cb=texture2D(tS,S_(u-dc*ca)).b-texture2D(tS,S_(u)).b;c.r+=cr*.6;c.b+=cb*.6;}}else if(ca>0.)c=vec3(texture2D(tS,S_(u+dc*ca)).r,texture2D(tS,S_(u)).g,texture2D(tS,S_(u-dc*ca)).b);else c=tx(u);'+
- 'vec3 n=tx(u+vec2(px.x,0.))+tx(u-vec2(px.x,0.))+tx(u+vec2(0.,px.y))+tx(u-vec2(0.,px.y));c=max(c+(c*4.-n)*sharp,0.);if(aoOn>0.){float ao=texture2D(tA,u).r;c*=mix(1.,ao,aoOn);}c+=texture2D(tB,u).rgb*bk;if(rayK>0.)c+=texture2D(tR,u).r*rayK*vec3(1.,.82,.58);'+
+ 'if(sharp>0.){vec3 n=tx(u+vec2(px.x,0.))+tx(u-vec2(px.x,0.))+tx(u+vec2(0.,px.y))+tx(u-vec2(0.,px.y));c=max(c+(c*4.-n)*sharp,0.);}if(aoOn>0.){float ao=texture2D(tA,u).r;c*=mix(1.,ao,aoOn);}c+=texture2D(tB,u).rgb*bk;if(rayK>0.)c+=texture2D(tR,u).r*rayK*vec3(1.,.82,.58);'+
  'float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,sat);c=clamp((c-.5)*con+.5,0.,1.5);c+=mix(vec3(-.015,-.004,.02),vec3(.03,.014,-.022),smoothstep(.15,.85,l));'+
  'c*=1.-vig*r2*1.5;c=mix(c,c*vec3(1.25,.55,.5),hurt*smoothstep(.05,.45,r2));c+=(fract(sin(dot(u*res+fract(time)*91.7,vec2(12.9898,78.233)))*43758.5453)-.5)*grain;gl_FragColor=vec4(clamp(c,0.,1.),1.);}');
  POST.mAO=M({sc:{value:POST.SC},tD:{value:null},pInv:{value:new THREE.Matrix4()},p11:{value:1},res:{value:new THREE.Vector2(1,1)},rad:{value:.75},k:{value:1.15}},
@@ -5290,7 +5290,7 @@ function drawSV(){const gl=R.getContext(),ez=VMZ.on&&S.set.vmZ!==false&&!(POST.o
   VMZ.cur=[VMZ.k,1];gl.depthRange(VMZ.k,1);R.render(scene,cam);
   VMZ.cur=[0,VMZ.k];gl.depthRange(0,VMZ.k);vmCam.layers.mask=4;R.render(vmScene,vmCam)}finally{VMZ.cur=null;gl.depthRange(0,1);vmCam.layers.mask=L}}
 let _shF=0;function renderRaid(){foliageCull();if(window.plTick)plTick();R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=!touchDev||S.set.shHalf===false||(_shF++%3)===0;if(typeof OLU!=='undefined')OLU.k.value=1.7*2/(Math.max(200,innerHeight)*cam.projectionMatrix.elements[5]);if(!POST.on){R.setRenderTarget(null);R.clear();drawSV();return}
- postSize();{const ds=touchDev?POST.ds:1,vw=Math.round(POST.w*ds),vh=Math.round(POST.h*ds);POST.SC.set(vw/POST.w,vh/POST.h);POST.rt.viewport.set(0,0,vw,vh);POST.rt.scissor.set(0,0,vw,vh);POST.rt.scissorTest=ds<1}R.setRenderTarget(POST.rt);R.clear();drawSV();const C=POST.mComp.uniforms;
+ postSize();{const ds=touchDev?POST.ds*(POST.ub||1):1,vw=Math.round(POST.w*ds),vh=Math.round(POST.h*ds);POST.SC.set(vw/POST.w,vh/POST.h);POST.rt.viewport.set(0,0,vw,vh);POST.rt.scissor.set(0,0,vw,vh);POST.rt.scissorTest=ds<1}R.setRenderTarget(POST.rt);R.clear();drawSV();const C=POST.mComp.uniforms;
  if(POST.bloom){const b=POST.mBlur.uniforms;POST.mBright.uniforms.t.value=POST.rt.texture;postPass(POST.mBright,POST.b1);
   for(let k=0;k<2;k++){b.t.value=POST.b1.texture;b.d.value.set((1+k)/POST.b1.width,0);postPass(POST.mBlur,POST.b2);b.t.value=POST.b2.texture;b.d.value.set(0,(1+k)/POST.b1.height);postPass(POST.mBlur,POST.b1)}C.bk.value=.16}else C.bk.value=0;
  C.aoOn.value=0;C.rayK.value=0;
@@ -5298,7 +5298,7 @@ let _shF=0;function renderRaid(){foliageCull();if(window.plTick)plTick();R.shado
   const b=POST.mBlur.uniforms;b.t.value=POST.a1.texture;b.d.value.set(1/POST.a1.width,0);postPass(POST.mBlur,POST.a2);b.t.value=POST.a2.texture;b.d.value.set(0,1/POST.a1.height);postPass(POST.mBlur,POST.a1);C.tA.value=POST.a1.texture;C.aoOn.value=1}
  if(POST.dtx&&POST.rays){const Rr=POST.mRay.uniforms;_sv.copy(SUNDIR).multiplyScalar(400).add(cam.position).project(cam);const fwd=cam.getWorldDirection(_sf).dot(SUNDIR);
   Rr.vis.value=_sv.z<1&&fwd>0?clamp(fwd*1.4,0,1)*(1-clamp((Math.max(Math.abs(_sv.x),Math.abs(_sv.y))-1)/.6,0,1)):0;if(Rr.vis.value>0){Rr.sun.value.set(_sv.x*.5+.5,_sv.y*.5+.5);Rr.tS.value=POST.rt.texture;Rr.tD.value=POST.rt.depthTexture;postPass(POST.mRay,POST.r1);C.tR.value=POST.r1.texture;C.rayK.value=.35}}
- C.fx.value=(POST.rt.isWebGLMultisampleRenderTarget||R.getPixelRatio()>=1.8)?0:1;C.ca.value=0;C.tS.value=POST.rt.texture;C.tB.value=POST.b1.texture;C.time.value=performance.now()/1000;postPass(POST.mComp,null)}
+ C.fx.value=(POST.rt.isWebGLMultisampleRenderTarget||R.getPixelRatio()*(POST.ub||1)>=1.8)?0:1;C.ca.value=0;C.tS.value=POST.rt.texture;C.tB.value=POST.b1.texture;C.time.value=performance.now()/1000;if(window.upPass&&upPass())return;postPass(POST.mComp,null)}
 function resize(){R.setSize(innerWidth,innerHeight);postSize();cam.aspect=vmCam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();vmCam.updateProjectionMatrix();if(window.hubCam){hubCam.aspect=innerWidth/innerHeight;hubCam.updateProjectionMatrix()}}
 addEventListener('resize',resize);
 
@@ -7502,8 +7502,8 @@ function clearLootMarks(){crates.forEach(c=>{if(c.mk){scene.remove(c.mk);scene.r
 
 // ================= 開局 / 結算 =================
 let QApplied=null,DRS=1,BASEV=75,QS=null,resToast=0;
-function resInfo(){const s=new THREE.Vector2();R.getDrawingBufferSize(s);const dpr=Math.max(devicePixelRatio||1,1);return {w:s.x,h:s.y,p:Math.round(R.getPixelRatio()/dpr*100)}}
-function setPR(){const dpr=Math.max(devicePixelRatio||1,1),f=+S.set.rp||.85;const RH={low:440,mid:520,high:600,ultra:720}[QS||S.set.q]||540,/*MOBILEFILL*/cap=touchDev?RH*(f/.85)/Math.max(300,Math.min(innerWidth,innerHeight)):3;const pr=Math.max(.75,Math.min(dpr*f*DRS,3,cap*DRS));if(Math.abs(R.getPixelRatio()-pr)>.01){R.setPixelRatio(pr);resize()}if(POST.mComp){const k=Math.min(1,pr/dpr);POST.mComp.uniforms.sharp.value=.2+Math.max(0,Math.min(.5,1-k))*.55}const ci=document.getElementById('curRes');if(ci){const r=resInfo();ci.textContent=r.w+'×'+r.h+'（螢幕原生的 '+r.p+'%）'}}
+function resInfo(){const s=new THREE.Vector2();R.getDrawingBufferSize(s);const dpr=Math.max(devicePixelRatio||1,1),u=POST.ub||1;return {w:Math.round(s.x*u),h:Math.round(s.y*u),p:Math.round(R.getPixelRatio()*u/dpr*100)}}
+function setPR(){const dpr=Math.max(devicePixelRatio||1,1),f=+S.set.rp||.85;const RH={low:440,mid:520,high:600,ultra:720}[QS||S.set.q]||540,/*MOBILEFILL*/cap=touchDev?RH*(f/.85)/Math.max(300,Math.min(innerWidth,innerHeight)):3;const pr=Math.max(.75,Math.min(dpr*f*DRS,3,cap*DRS));const opr=window.upPR?upPR(pr,dpr):pr;POST.ub=pr/opr;if(Math.abs(R.getPixelRatio()-opr)>.01){R.setPixelRatio(opr);resize()}if(POST.mComp){const k=Math.min(1,pr/dpr);POST.mComp.uniforms.sharp.value=(.2+Math.max(0,Math.min(.5,1-k))*.55)*(POST.ub<.99?.55:1)}const ci=document.getElementById('curRes');if(ci){const r=resInfo();ci.textContent=r.w+'×'+r.h+'（螢幕原生的 '+r.p+'%）'}}
 function applyQuality(){const q=QS||S.set.q;if(q===QApplied)return;QApplied=q;const dpr=devicePixelRatio||1;DRS=1;setPR();POST.on=q!=='low';POST.bloom=q==='high'||q==='ultra'||(touchDev&&q==='mid');POST.ms=POST.bloom&&(!touchDev||q==='ultra');POST.ao=touchDev?q==='ultra':(q==='high'||q==='ultra');POST.rays=q==='high'||q==='ultra';POST.w=0;
  const sh=q!=='low';R.shadowMap.enabled=sh;sun.castShadow=sh;hubSpot.castShadow=sh;const ms=q==='low'?1024:q==='mid'?(touchDev?1024:2048):(touchDev&&q==='high'?2048:4096);sun.shadow.mapSize.set(ms,ms);const ex=q==='ultra'?48:38;Object.assign(sun.shadow.camera,{left:-ex,right:ex,top:ex,bottom:-ex});sun.shadow.camera.updateProjectionMatrix();if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
  [scene,hubScene,vmScene].forEach(s=>s.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)}));resize()}
@@ -7549,9 +7549,9 @@ function checkRelief(){const has=S.eq.main||S.eq.side||S.stash.items.some(i=>DEF
 // 敵人可見度：只畫鏡頭看得到的（加上身邊 12m 內，讓陰影正常），遠的不投影、不畫描邊、不畫小配件
 const _FR=new THREE.Frustum(),_FM=new THREE.Matrix4(),_FS=new THREE.Sphere();
 function enemyParts(e){if(e._parts)return e._parts;const p={sk:[],ol:[],gear:[]};e.g.traverse(o=>{if(!o.isMesh||o.material===HBM)return;if(o.userData.ol)p.ol.push(o);else if(o.userData.gun)return;else if(o.userData.gear)p.gear.push(o);else if(o.isSkinnedMesh)p.sk.push(o);else p.gear.push(o)});return e._parts=p}
-const _NOPMW=function(){};function cullEnemies(slow){const _g=GN_&&GN_(),CULLD=Math.max(110,_g?Math.min(470,_g.def.fall[0]+30):110);cam.updateMatrixWorld();_FM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_FR.setFromProjectionMatrix(_FM);
+const _NOPMW=function(){};function cullEnemies(slow){const _g=GN_&&GN_(),CULLD=Math.max(touchDev?230:260,_g?Math.min(470,_g.def.fall[0]+30):110);cam.updateMatrixWorld();_FM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_FR.setFromProjectionMatrix(_FM);
  for(const e of EN){const d=Math.hypot(e.g.position.x-P.pos.x,e.g.position.z-P.pos.z);_FS.center.set(e.g.position.x,(e.y0||0)+1,e.g.position.z);_FS.radius=1.6;
-  const v=d<CULLD&&(d<12||_FR.intersectsSphere(_FS));e.g.visible=v;{const rt=e.root;if(rt){if(!v){if(!rt._fz){rt._fz=1;rt.updateMatrixWorld=_NOPMW}}else if(rt._fz){rt._fz=0;delete rt.updateMatrixWorld}}}if(!slow||!v)continue;const p=enemyParts(e),sh=d<(touchDev?20:30),ol=d>4&&d<90,gr=d<(SOLDIER_REAL?120:60),lv=touchDev?(d<12?0:d<30?1:d<60?2:3):(d<20?0:d<42?1:d<78?2:3);if(SLOD&&e._lv!==lv){e._lv=lv;p.sk.forEach(m=>lodSet(m,lv));p.ol.forEach(m=>lodSet(m,lv))}
+  const v=d<CULLD&&(d<12||_FR.intersectsSphere(_FS));e.g.visible=v;{const rt=e.root;if(rt){if(!v){if(!rt._fz){rt._fz=1;rt.updateMatrixWorld=_NOPMW}}else if(rt._fz){rt._fz=0;delete rt.updateMatrixWorld}}}if(!slow||!v)continue;const p=enemyParts(e),sh=d<(touchDev?20:30),ol=d>4&&d<150,gr=d<(SOLDIER_REAL?120:60),lv=touchDev?(d<12?0:d<30?1:d<60?2:3):(d<20?0:d<42?1:d<78?2:3);if(SLOD&&e._lv!==lv){e._lv=lv;p.sk.forEach(m=>lodSet(m,lv));p.ol.forEach(m=>lodSet(m,lv))}
   if(e._sh!==sh){e._sh=sh;p.sk.forEach(m=>m.castShadow=sh)}if(e._ol!==ol){e._ol=ol;p.ol.forEach(m=>m.visible=ol)}if(e._gr!==gr){e._gr=gr;p.gear.forEach(m=>m.visible=gr)}}}
 const inside=(x,z)=>INDOOR.some(b=>x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1);
 function leanFree(x,y,z){for(const b of aCand(x-.2,z-.2,x+.2,z+.2)){if(x>b.x0-.15&&x<b.x1+.15&&z>b.z0-.15&&z<b.z1+.15&&y>(b.y0||0)&&y<b.y1)return false}return true}
@@ -7697,7 +7697,7 @@ function dsTick(dt){if(!touchDev||!POST.on)return;if(S.set.autoRes===false){POST
  // 只有「遊戲邏輯 update」本身超出預算才算 CPU 瓶頸。手機上 renderRaid 的 JS 時間大多是在等 GPU 消化前一幀（GPU 背壓），那時降解析度正好有用；
  // 能讀到 GPU 計時（EXT_disjoint_timer_query）時直接看 GPU 實際時間：GPU 很閒卻掉幀才不降解析度
  const gk=GPUT.ok&&GPUT.avg>0,cpuB=FCPU.ua>T*.55||(gk&&GPUT.avg<T*.55&&f>.08);
- if(cpuB){DS.good=0;if(POST.ds<1)POST.ds=Math.min(1,POST.ds+.02)}else if(f>.08){POST.ds=Math.max(.75,POST.ds-(f>.3?.08:.04));DS.good=0}else if(f<.02){if(++DS.good>=(AUTOFPS?2:3)){POST.ds=Math.min(1,POST.ds+(AUTOFPS?.05:.03));DS.good=1}}else DS.good=0}
+ if(cpuB){DS.good=0;if(POST.ds<1)POST.ds=Math.min(1,POST.ds+.02)}else if(f>.08){POST.ds=Math.max(POST.ub<.99?.7:.75,POST.ds-(f>.3?.08:.04));DS.good=0}else if(f<.02){if(++DS.good>=(AUTOFPS?2:3)){POST.ds=Math.min(1,POST.ds+(AUTOFPS?.05:.03));DS.good=1}}else DS.good=0}
 function paceAuto(dt){dsTick(dt);if(!touchDev||(S.set.fps&&S.set.fps!=='auto'))return;const cap=AUTOFPS||Math.round(1000/PACE.vs),eff=Math.max(1000/cap,PACE.vs);
  PACE.acc+=dt;PACE.n++;if(dt*1000>eff*1.4)PACE.miss++;if(PACE.acc<3)return;const miss=PACE.miss/PACE.n;PACE.acc=0;PACE.n=0;PACE.miss=0;
  PACE.bad=miss>.12?(PACE.bad||0)+1:0;if(PACE.bad>=2&&(!POST.on||POST.ds<=.82||FCPU.ua>eff*.55)){PACE.bad=0;const hz=1000/PACE.vs;let nx=0;for(let d=2;d<5;d++){const r=Math.round(hz/d);if(r<cap-2&&r>=40){nx=r;break}}if(nx){AUTOFPS=nx;if(S.set.perf)console.log('[pace] lock',nx,'miss',miss.toFixed(2))}}}
@@ -8017,7 +8017,7 @@ const SPS=(function(){const N=200,g=new THREE.BufferGeometry(),pos=new Float32Ar
   fragmentShader:'uniform sampler2D map;uniform vec3 fc;uniform float fd;varying float vA;varying vec3 vC;varying float vD;void main(){vec4 t=texture2D(map,gl_PointCoord);float f=exp(-pow(vD*fd,2.));gl_FragColor=vec4(mix(fc,vC,f),t.a*vA*(.35+.65*f));}'});
  const pts=new THREE.Points(g,m);pts.frustumCulled=false;pts.renderOrder=2;scene.add(pts);let n=0;
  return {alloc(k){const i=n;n=Math.min(N,n+k);g.setDrawRange(0,n);return i},set(i,x,y,z,s,a,c){pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;sz[i]=s;al[i]=a;cl[i*3]=c.r;cl[i*3+1]=c.g;cl[i*3+2]=c.b},
-  hide(i){al[i]=0},flush(){g.attributes.position.needsUpdate=g.attributes.sz.needsUpdate=g.attributes.al.needsUpdate=g.attributes.cl.needsUpdate=true;m.uniforms.uS.value=R.domElement.height*.5*cam.projectionMatrix.elements[5];if(scene.fog){m.uniforms.fc.value.copy(scene.fog.color);m.uniforms.fd.value=scene.fog.density}}}})();
+  hide(i){al[i]=0},flush(){g.attributes.position.needsUpdate=g.attributes.sz.needsUpdate=g.attributes.al.needsUpdate=g.attributes.cl.needsUpdate=true;m.uniforms.uS.value=R.domElement.height*(POST.on&&touchDev?POST.ds*(POST.ub||1):1)*.5*cam.projectionMatrix.elements[5];if(scene.fog){m.uniforms.fc.value.copy(scene.fog.color);m.uniforms.fd.value=scene.fog.density}}}})();
 const _SC=new THREE.Color();
 function hTex(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#2b2d2b';g.beginPath();g.arc(128,128,124,0,6.283);g.fill();g.strokeStyle='#e8e2c8';g.lineWidth=10;g.beginPath();g.arc(128,128,104,0,6.283);g.stroke();g.fillStyle='#e8e2c8';g.font='bold 150px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('H',128,136);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
 const EXM={pole:stdM(0x3a3d3a),warn:stdM(0xc9a227),dark:stdM(0x1e2021),panel:stdM(0x4a5348)};
@@ -10925,4 +10925,38 @@ window.UI4={icon:(k,cls)=>`<i class="ui4i${cls?' '+cls:''}" style="--ic:var(--i-
 })();
 </script>
 
+<script>// ================= 遠景清晰（M13.0）：手機高畫質放大、遠方敵人不消失、敵人少吃霧 =================
+(function(){
+ // 1) 手機：場景仍以原本的像素量繪製（不增加 3D 著色成本），但畫布改成接近螢幕原生解析度，
+ //    最後用 Catmull-Rom 雙三次放大（含防光暈夾值）代替瀏覽器的雙線性拉伸，遠處細節與人影不再糊成一片。
+ const UPH={mid:820,high:900,ultra:1000};
+ window.upPR=function(pr,dpr){if(!touchDev||S.set.up===false||typeof SCREEN==='undefined'||SCREEN!=='raid')return pr;
+  const q=QS||S.set.q,H=UPH[q];if(!H)return pr;const md=Math.max(300,Math.min(innerWidth,innerHeight));const o=Math.min(dpr,H/md);return o>pr*1.15?o:pr};
+ const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+ const mUp=new THREE.ShaderMaterial({uniforms:{t:{value:null},sc:{value:POST.SC},ts:{value:new THREE.Vector2(1,1)},sh:{value:.6}},vertexShader:vs,depthTest:false,depthWrite:false,toneMapped:false,
+  fragmentShader:'precision highp float;uniform sampler2D t;uniform vec2 sc,ts;uniform float sh;varying vec2 vUv;vec2 lo,hi;mediump vec3 T(vec2 p){return texture2D(t,clamp(p,lo,hi)).rgb;}'+
+  'void main(){lo=.5/ts;hi=sc-.5/ts;vec2 sp=vUv*sc*ts,tp=floor(sp-.5)+.5,f=sp-tp;'+
+  'vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w12=w1+w2,o12=w2/w12;'+
+  'vec2 t0=(tp-1.)/ts,t3=(tp+2.)/ts,t12=(tp+o12)/ts;'+
+  'mediump vec3 a=T(vec2(t12.x,t0.y)),b=T(vec2(t0.x,t12.y)),c=T(t12),d=T(vec2(t3.x,t12.y)),e=T(vec2(t12.x,t3.y));'+
+  'mediump float wa=w12.x*w0.y,wb=w0.x*w12.y,wc=w12.x*w12.y,wd=w3.x*w12.y,we=w12.x*w3.y;'+
+  'mediump vec3 r=(a*wa+b*wb+c*wc+d*wd+e*we)/(wa+wb+wc+wd+we);r+=(r-(a+b+d+e)*.25)*sh;mediump vec3 mn=min(c,min(min(a,b),min(d,e))),mx=max(c,max(max(a,b),max(d,e)));'+
+  'gl_FragColor=vec4(clamp(r,mn,mx),1.);}'});
+ POST.mUp=mUp;
+ window.upPass=function(){if(!(POST.ub<.99)||!POST.rt)return false;
+  if(!POST.o||POST.o.width!==POST.w||POST.o.height!==POST.h){if(POST.o)POST.o.dispose();POST.o=new THREE.WebGLRenderTarget(POST.w,POST.h,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:false})}
+  const v=POST.rt.viewport;POST.o.viewport.set(0,0,v.z,v.w);POST.o.scissor.set(0,0,v.z,v.w);POST.o.scissorTest=true;
+  postPass(POST.mComp,POST.o);mUp.uniforms.t.value=POST.o.texture;mUp.uniforms.ts.value.set(POST.w,POST.h);postPass(mUp,null);return true};
+ // 銳化分兩段：後製那一步減半（避免白邊光暈），放大這一步再用現成的取樣補一點（不多取樣）
+ // 只在戰局裡放大輸出；大廳維持原解析度，不白白多耗電
+ const _ss=window.showScreen;if(_ss)window.showScreen=function(s){const was=typeof SCREEN!=='undefined'?SCREEN:null;const r=_ss.apply(this,arguments);if((s==='raid')!==(was==='raid')&&touchDev)try{setPR()}catch(e){}return r};
+ // 2) 敵人（士兵、玩家化身、他們的槍與裝備）只吃 4 成的霧：遠方人影保有對比，不會融進背景色
+ THREE.ShaderChunk.fog_fragment=THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix','\t#ifdef LOWFOG\n\tfogFactor*=LOWFOG;\n\t#endif\n\tgl_FragColor.rgb = mix');
+ const mark=g=>{if(!g)return;g.traverse(o=>{const m=o.material;if(!m||!o.isMesh)return;for(const x of Array.isArray(m)?m:[m]){if(!x||!x.fog||x.isShaderMaterial||x._lf)continue;x._lf=1;x.defines=x.defines||{};x.defines.LOWFOG='.4';x.needsUpdate=true}})};
+ window.lowFogMark=mark;let lt=0;
+ const _ms=window.makeSoldier;if(_ms)window.makeSoldier=function(){const r=_ms.apply(this,arguments);try{if(r)mark(r.g)}catch(e){}return r};
+ const _ws=window.warmShaders;if(_ws)window.warmShaders=function(){try{for(const e of EN)mark(e.g)}catch(e){}return _ws.apply(this,arguments)};
+ const _ce=window.cullEnemies;if(_ce)window.cullEnemies=function(slow){const r=_ce.apply(this,arguments);const n=performance.now();if(n-lt>2000){lt=n;try{for(const e of EN)mark(e.g);const RD=window.RAID;if(RD&&RD.av)for(const k in RD.av)mark(RD.av[k]&&RD.av[k].g)}catch(e){}}return r};
+})();
+</script>
 </body></html>
