@@ -8,8 +8,8 @@ a=s.find('/* ===== 真實感軍事介面（v3）')
 if a>=0:
   b=s.find('</style></head>',a);s=s[:a]+s[b:]
 # 2) 字型：加 Rajdhani
-if 'family=Rajdhani' not in s:
-  s=s.replace('family=Barlow+Condensed:wght@500;600;700&','family=Barlow+Condensed:wght@500;600;700&family=Rajdhani:wght@500;600;700&',1)
+if 'family=Oswald' not in s:
+  s=s.replace('family=Barlow+Condensed:wght@500;600;700&','family=Barlow+Condensed:wght@500;600;700&family=Oswald:wght@500;600;700&family=Orbitron:wght@600;700;800&',1)
 # 3) v4 區塊放在檔案最後（蓋過所有動態加入的樣式）
 css=open(os.path.join(here,'ui4.css'),encoding='utf-8').read()
 ic=json.load(open(os.path.join(here,'icons.json')))
