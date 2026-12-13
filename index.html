@@ -10501,11 +10501,18 @@ function alive(R){let a=0,b=0;const add=(team,ok)=>{if(!ok)return;if(team===R.te
 function hud(R,c){let el=document.getElementById('tdmHud');if(!el){el=document.createElement('div');el.id='tdmHud';document.body.appendChild(el)}el.style.display=(typeof invOpen!=='undefined'&&invOpen)?'none':'';
  const n=[0,0];R.teams.forEach((t,i)=>{n[i===R.team?0:1]=t.m.length});const dots=(k,tot,cl)=>Array.from({length:tot},(_,i)=>`<i class="${i<k?cl:''}"></i>`).join('');
  const h=`<span class="tA">我方</span>${dots(c[0],n[0],'a')}<b>${TIERS[TDM.tr].n}</b>${dots(c[1],n[1],'b')}<span class="tB">敵方</span>`;if(el._h!==h){el._h=h;el.innerHTML=h}}
+// 勝方搜索時間：畫面下方常駐倒數（開背包時也看得到），最後 10 秒變紅並嗶聲
+function lootUi(){let el=document.getElementById('tdmLoot');const on=TDM.on&&ST.res==='win'&&!P.dead&&running;
+ if(!on){if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='tdmLoot';el.innerHTML='<b>搜索時間</b><span></span><i><u></u></i>';document.body.appendChild(el)}
+ const t=Math.max(0,Math.ceil(raidT));el.querySelector('span').textContent=t+' 秒';el.querySelector('u').style.width=Math.min(100,raidT/LOOTT*100)+'%';el.classList.toggle('hot',t<=10);
+ if(t!==ST.lastT){ST.lastT=t;if(t<=10&&t>0)try{tone(t<=3?1040:880,.08,'square',.05)}catch(e){}}}
 function mon(){const R=window.RAID;if(!TDM.on||!R||ST.fin)return;for(let i=crates.length-1;i>=fixedCrates;i--)if(!crates[i].tdmPid)crates.splice(i,1);if(W.on){if(walls.length>AR.walls.length)W.walls.push(...walls.splice(AR.walls.length));if(aabbs.length>AR.aabbs.length)W.aabbs.push(...aabbs.splice(AR.aabbs.length))}if(W.on)for(let i=scene.children.length-1;i>=0;i--){const o=scene.children[i];if(o.userData&&o.userData.fs&&o!==W.g&&o!==AR.g){scene.remove(o);W.g.add(o);W.list.push(o)}}const c=alive(R);hud(R,c);
  if(P.dead&&!ST.dgSent){ST.dgSent=true;sendDG(R)}tkScan(R);
  if(!ST.res){if(c[1]===0&&c[0]>0){ST.res='win';tone(660,.25,'sine',.1);tone(990,.35,'sine',.08,.15);
-   if(P.dead)setTimeout(()=>finalEnd(false,'陣亡'),2600);else{raidT=Math.min(raidT,LOOTT);banner('敵方全滅・勝利！',`再給你 ${LOOTT} 秒，把還沒搜的屍體搜完`)}}
-  else if(c[0]===0){ST.res='lose';setTimeout(()=>finalEnd(false,'陣亡'),2600)}}
+   if(P.dead)setTimeout(()=>finalEnd(false,'陣亡'),2600);else{raidT=Math.min(raidT,LOOTT);banner(`勝利！搜索時間 ${LOOTT} 秒`,'敵方全滅・快去搜屍體，時間到自動結算')}}
+  else if(c[0]===0){ST.res='lose';banner('我方全滅・落敗',`敵方獲得 ${LOOTT} 秒搜索時間`);setTimeout(()=>finalEnd(false,'陣亡'),2600)}}
+ lootUi()
  if(ST.spec)specUi(R)}
 function banner(t,s){let el=document.getElementById('tdmBn');if(!el){el=document.createElement('div');el.id='tdmBn';document.body.appendChild(el)}el.innerHTML=`<b>${t}</b><small>${s||''}</small>`;el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
 // 陣亡：留在場上觀戰隊友，直到對局結束（房主陣亡也能繼續替 AI 運算）
@@ -10525,7 +10532,7 @@ function specCam(dt){const s=ST.spec,t=s&&s.t;if(!t)return;const r=t.rp||{},p=t.
 const _V=new THREE.Vector3(),_V2=new THREE.Vector3(),_D=new THREE.Vector3();
 function finalEnd(ok,why){if(ST.fin||!TDM.on)return;ST.fin=true;clearInterval(ST.iv);const R=window.RAID,res=ST.res||(why==='時間到'?'draw':ok?'draw':'lose'),bonus=res==='win'?TIERS[TDM.tr].bonus:0;
  if(bonus){S.money+=bonus}
- const sp=document.getElementById('tdmSpec');if(sp)sp.style.display='none';ST.spec=null;['tdmHud','tdmBn'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()});
+ const sp=document.getElementById('tdmSpec');if(sp)sp.style.display='none';ST.spec=null;['tdmHud','tdmBn','tdmLoot'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()});
  const ord=window.rkDelta,kills=P.kills|0;window.rkDelta=()=>0;try{_er.call(window,ok,why==='時間到'||why==='勝利'?undefined:why)}finally{window.rkDelta=ord}
  const d5=rk5Delta(res,kills,ok),up5=rk5Apply(res,d5);try{save()}catch(e){}
  try{$('rTitle').innerHTML=res==='win'?'<span class="ok">5v5 勝利</span>':res==='lose'?'<span class="no">5v5 落敗</span>':'<span class="ok">5v5 平手</span>';
@@ -10567,6 +10574,7 @@ const _ss=window.showScreen;window.showScreen=function(s){const r=_ss.apply(this
 .lb .tdmT{display:flex;gap:6px;margin:2px 0 4px}.lb .tdmT button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border:1px solid #3a3a32;background:rgba(255,255,255,.04)}
 .lb .tdmT button b{color:var(--tc);font-size:14px}.lb .tdmT button small{font-size:10px;color:#9a9a8c}.lb .tdmT button.on{border-color:var(--tc);background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px var(--tc)}
 .lb .tdmT button.lock{opacity:.55}.lb .tdmT button.lock small:after{content:' 🔒'}.lb .tdmV{font-size:11px;color:#b5b3a6;margin:0 0 6px}
+#tdmLoot{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;pointer-events:none;display:flex;align-items:center;gap:10px;padding:6px 14px 9px;background:rgba(10,12,9,.82);border:1px solid #e2b24a88;border-radius:4px;color:#f3f1e6;font-size:15px;min-width:200px}#tdmLoot b{color:#e2b24a;letter-spacing:2px}#tdmLoot span{font-size:20px;font-weight:700;margin-left:auto;font-variant-numeric:tabular-nums}#tdmLoot i{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff18}#tdmLoot u{display:block;height:100%;background:#e2b24a}#tdmLoot.hot{border-color:#ff6a4d}#tdmLoot.hot span,#tdmLoot.hot b{color:#ff6a4d;animation:tdmhot .5s ease infinite alternate}#tdmLoot.hot u{background:#ff6a4d}@keyframes tdmhot{to{opacity:.55}}
 #tdmHud{position:fixed;left:50%;top:78px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:4px;padding:4px 10px;background:rgba(10,12,9,.72);border:1px solid #ffffff22;border-radius:4px;pointer-events:none;font-size:12px;color:#e8e6da}
 #tdmHud i{width:9px;height:9px;border-radius:50%;background:#ffffff26;display:inline-block}#tdmHud i.a{background:#57d38c}#tdmHud i.b{background:#ff5a4d}#tdmHud b{margin:0 8px;font-size:11px;color:#c2a86b;letter-spacing:1px}#tdmHud .tA{color:#7be08a;margin-right:3px}#tdmHud .tB{color:#ff8a7a;margin-left:3px}
 body.touch #tdmHud{top:70px}
