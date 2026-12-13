@@ -309,9 +309,12 @@ Each model was decimated, texture-atlased and re-skinned onto the soldier.glb Mi
 ## 介面 v4（戰地風格）— art/ui4、內嵌圖示
 
 - 圖示（以 SVG 路徑內嵌在 index.html「介面 v4」區塊）：https://game-icons.net ，CC BY 3.0。作者：Lorc（radar-sweep, uncertainty, cog, trophy, crossed-swords, parachute, medal, battle-gear, padlock, bullets）、Delapouite（barracks, chest-armor, wooden-crate, shop, ribbon-medal, id-card, present, two-coins, locked-box, exit-door, spy, shaking-hands, team-upgrade, sergeant, checklist, files, clockwise-rotation, podium, crosshair, backpack）、sbed（shield）。
-- art/ui4/scratch.jpg：ambientCG Scratches005（CC0），https://ambientcg.com/a/Scratches005
 - art/ui4/md_crowd.jpg：Poly Haven HDRI cobblestone_street_night 裁切（CC0），https://polyhaven.com/a/cobblestone_street_night
 - art/ui4/bg_dusk.jpg：Wikimedia Commons「7 RAR soldiers in Afghanistan during November 2013」，U.S. Department of Defense，公有領域（131106-O-ZZ999-363-AU）。
 - art/ui4/md_std.jpg：Wikimedia Commons「Soldiers with 3rd Battalion, 66th Armored Regiment … conduct night live-fire」，U.S. Army / National Guard 照片，公有領域。
 - art/ui4/md_tdm.jpg：Wikimedia Commons「Tracer fire at MCB Camp Pendleton DM-ST-89-00210」，Cpl. C.T. Doll, USMC，公有領域。
-- 字型：Rajdhani（Indian Type Foundry，SIL OFL，Google Fonts）。
+- 字型：Oswald、Orbitron（SIL OFL，Google Fonts）。
+
+## 介面 v5 UI 套件 — art/ui5
+
+- **UI kit by Lynda Mc Donald (LoudEyes Games)** — "Sci-Fi FPS/Battle Royale UI Asset Pack", https://loudeyes.itch.io/sci-fi-fpsbattle-royale-ui-asset-pack 。授權：可用於個人與商業專案，須署名 Lynda Mc Donald；不得單獨散布或販售素材本身。分頁、按鈕、PLAY 鈕、框、卡片、滑桿、貨幣框、頭像、上線圖示、鈴鐺、加好友圖示皆出自此套件（原始 PNG 未修改，只改檔名）。
