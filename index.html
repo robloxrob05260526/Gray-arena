@@ -5147,7 +5147,10 @@ function rkSkillTxt(sk){return sk<.55?'菜鳥':sk<.75?'普通':sk<.95?'老手':s
 function rkDelta(ok,kills,bv,why){const i=rkIdx(S.rk.p);if(ok)return Math.round(35+kills*8+Math.min(45,bv/4000));return Math.round(kills*6-(why==='失蹤'?32:24)-i*6)}
 function rkApply(d){const i0=rkIdx(S.rk.p);S.rk.p=Math.max(0,Math.round(S.rk.p+d));S.rk.last=d;S.rk.best=Math.max(S.rk.best||0,S.rk.p);
  try{if(window.NET&&NET.auth&&NET.auth.uid)NET.db.put('users/'+NET.auth.uid+'/rk',S.rk.p).catch(()=>{})}catch(e){}return rkIdx(S.rk.p)-i0}
-const save=()=>{if(!KEY||S.owner!==HQUID)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{if(window.cloudSaveHook)window.cloudSaveHook()}catch(e){}};
+// 另一個分頁寫了存檔：這個分頁手上的是舊資料，不再寫入（避免把新進度/兌換獎勵蓋掉），回到大廳時重新載入
+addEventListener('storage',e=>{if(!KEY||e.key!==KEY||e.newValue==null)return;window.__saveStale=1;try{if(!running)location.reload()}catch(_){}});
+addEventListener('visibilitychange',()=>{try{if(!document.hidden&&window.__saveStale&&!running)location.reload()}catch(_){}});
+const save=()=>{if(!KEY||S.owner!==HQUID||window.__saveStale)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{if(window.cloudSaveHook)window.cloudSaveHook()}catch(e){}};
 
 // ================= 音效 =================
 let AC=null,MASTER=null,REVS=null,NB=null,SHAPER=null,REVMUL=1,WIND=null;
@@ -8731,13 +8734,22 @@ function grant(R){const out=[];const r=typeof R==='number'?{money:R}:R;
   if(S.st){S.st.ext=Math.max(S.st.ext||0,t.ext);S.st.kills=Math.max(S.st.kills||0,t.kills)}
   out.push('戰績提升（出擊 '+t.raids+'・撤離 '+t.ext+'・K/D '+(t.pk/Math.max(1,t.deaths)).toFixed(2)+'）')}
  return out}
+const MYTHRE=new RegExp('"k":"('+MYTH.join('|')+')"');
+// 存檔被舊進度蓋掉時，代碼已經用掉（雲端 users/{uid}/rd）但獎勵不見了：自動補發。
+// S.rdg[c]=1 只在實際發獎時寫入；第一次執行（舊存檔沒有 rdg）用存檔內容判斷獎勵是否還在。
+function lostReward(c){if(!(S.rdv>=1))return !(S.codes&&S.codes[c])||(CODES[c].myth&&!MYTHRE.test(JSON.stringify(S)))||(CODES[c].rk&&(S.rk.p|0)<CODES[c].rk);return true}
+function reconcile(rd){if(!rd||typeof rd!=='object')return [];S.rdg=S.rdg||{};S.codes=S.codes||{};const out=[];
+ for(const c in rd){if(!rd[c]||!CODES[c]||S.rdg[c])continue;const lost=lostReward(c);S.rdg[c]=1;S.codes[c]=1;if(lost){try{out.push(...grant(CODES[c]))}catch(e){console.warn('regrant',e)}}}
+ S.rdv=1;save();return out}
+function restoreNote(got){if(!got.length)return;const o=document.createElement('div');o.id='pfM';o.innerHTML=`<div class="box" style="width:min(460px,94vw)"><h3 style="margin:0 0 6px">兌換獎勵已補發</h3><p style="color:#9a9a8c;font-size:13px;line-height:1.5">你的存檔曾被較舊的進度覆蓋，之前用兌換碼拿到的東西不見了。已經自動補回：</p><div style="color:#f2c94c;font-weight:700;line-height:1.6">${got.map(esc).join('<br>')}</div><button>好</button></div>`;o.onclick=e=>{if(e.target===o||e.target.tagName==='BUTTON')o.remove()};document.body.appendChild(o)}
+async function checkRedeems(db,uid){try{const rd=await db.get('users/'+uid+'/rd');const got=reconcile(rd);if(got.length){try{window.cloudSaveHook&&cloudSaveHook()}catch(e){}try{refreshHub(true)}catch(e){}render();restoreNote(got)}}catch(e){console.warn('checkRedeems',e)}}
 async function redeem(inId,msgId){inId=typeof inId==='string'?inId:'rdIn';msgId=msgId||'rdMsg';const M=()=>$(msgId)||{},c=(($(inId)||{}).value||'').trim().toLowerCase(),m=M();if(!c)return;
  if(!(c in CODES)){m.textContent='無效的代碼';return}
  const N=window.NET;if(!N||!N.auth){m.textContent='請先登入';return}
  m.textContent='確認中…';
  try{S.codes=S.codes||{};let used=!!S.codes[c];if(!used){const r=await N.db.get('users/'+N.auth.uid+'/rd/'+c);used=!!r}
-  if(used){m.textContent='這個代碼你已經兌換過了';S.codes[c]=1;save();return}
-  await N.db.put('users/'+N.auth.uid+'/rd/'+c,true);S.codes[c]=1;const got=grant(CODES[c]);save();try{window.cloudSaveHook&&cloudSaveHook()}catch(e){}try{refreshHub(true)}catch(e){}render();
+  if(used){S.rdg=S.rdg||{};if(!S.rdg[c]){const got=reconcile({[c]:true});if(got.length){try{window.cloudSaveHook&&cloudSaveHook()}catch(e){}try{refreshHub(true)}catch(e){}render();M().textContent='之前的獎勵遺失了，已補發：'+got.join('，');return}}m.textContent='這個代碼你已經兌換過了';return}
+  await N.db.put('users/'+N.auth.uid+'/rd/'+c,true);S.codes[c]=1;S.rdg=S.rdg||{};S.rdg[c]=1;S.rdv=1;const got=grant(CODES[c]);save();try{window.cloudSaveHook&&cloudSaveHook()}catch(e){}try{refreshHub(true)}catch(e){}render();
   M().textContent='兌換成功！獲得 '+got.join('，');try{sfx.ui&&sfx.ui()}catch(e){}if($(inId))$(inId).value=''}
  catch(e){m.textContent='兌換失敗，請確認網路後再試'}}
 function initTab(){const tabs=document.querySelector('#hub .tabs');if(!tabs||$('pProfile'))return;
@@ -8753,7 +8765,7 @@ function initGift(){const g=$('gearH');if(!g||$('giftH'))return;const b=document
  b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="9" width="17" height="11.5" rx="1"/><path d="M2.5 9h19M12 9v11.5M12 9c-1.5-3.5-5.5-4.5-6-2s3 2 6 2zM12 9c1.5-3.5 5.5-4.5 6-2s-3 2-6 2z"/></svg>';
  b.style.cssText='margin-left:8px;color:#e8e6dc';g.parentNode.insertBefore(b,g.nextSibling);b.addEventListener('click',()=>{try{sfx.ui()}catch(e){}openRedeem()})}
 window.addEventListener('load',()=>setTimeout(()=>{initTab();initGift()},0));if(document.readyState==='complete')setTimeout(initGift,0);if(document.readyState==='complete')setTimeout(initTab,0);
-window.STATS={ST,html,render,redeem,CODES,grant,initGift};
+window.STATS={ST,html,render,redeem,CODES,grant,initGift,reconcile,checkRedeems};
 })();
 </script>
 <script>// ================= 聯機（M4.0）：Firebase 帳號／雲端存檔／好友／大廳／單挑 =================
@@ -8803,15 +8815,24 @@ function watch(path,cb,raw){const w={path,cb,es:null,val:null,dead:false,timer:0
  w.close=()=>{w.dead=true;clearTimeout(w.timer);if(w.es)w.es.close();WATCHERS.delete(w)};WATCHERS.add(w);w.open();return w}
 function reopenAll(){WATCHERS.forEach(w=>{if(!w.dead)w.open()})}
 // 切到背景再回來：手機瀏覽器常把即時連線悄悄斷掉（不會觸發錯誤），離開超過 4 秒就全部重新連線
-{let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now()}else{const away=hidAt?Date.now()-hidAt:0;hidAt=0;if(away>4000&&AU)reopenAll();try{if(window.RN&&RN.onResume)RN.onResume(away)}catch(e){}}})}
+{let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now()}else{const away=hidAt?Date.now()-hidAt:0;hidAt=0;if(away>4000&&AU)reopenAll();if(AU&&away>2000)syncCheck();try{if(window.RN&&RN.onResume)RN.onResume(away)}catch(e){}}})}
 
 // ---------- 雲端存檔 ----------
 let upT=0,upBusy=false;
 window.cloudSaveHook=function(){if(!AU||!KEY||S.owner!==AU.uid)return;try{LS.setItem('hq_ts_'+AU.uid,Date.now())}catch(e){}clearTimeout(upT);upT=setTimeout(uploadSave,5000)};
-async function uploadSave(){if(!AU||upBusy||!KEY||S.owner!==AU.uid||HQUID!==AU.uid)return;upBusy=true;try{const d=LS.getItem(KEY);if(d){await db.put('saves/'+AU.uid,{ts:+LS.getItem('hq_ts_'+AU.uid)||Date.now(),data:d});if(S.stat)await db.put('users/'+AU.uid+'/stat',S.stat)}}catch(e){console.warn('cloud save',e)}upBusy=false}
+// hq_sync_{uid}：這台裝置最後一次和雲端同步時，雲端存檔的時間戳。雲端的時間戳變了 = 別的裝置寫過 → 不能直接覆蓋
+const SYK=()=>'hq_sync_'+AU.uid;
+function adoptCloud(c){if(window.__saveStale)return;window.__saveStale=1;LS.setItem(KEY,c.data);LS.setItem('hq_ts_'+AU.uid,c.ts||Date.now());LS.setItem(SYK(),String(c.ts||0));try{toast('已同步其他裝置較新的進度')}catch(e){}setTimeout(()=>location.reload(),900)}
+// 開啟遊戲／切回前景時：雲端比本機新就改用雲端（不在對局中才換）
+async function syncCheck(){if(!AU||!KEY||HQUID!==AU.uid||window.__saveStale)return;try{const c=await db.get('saves/'+AU.uid);if(!c||!c.data)return;const lt=+LS.getItem('hq_ts_'+AU.uid)||0,sy=LS.getItem(SYK());
+ const other=sy==null?c.ts>lt:(String(c.ts)!==sy&&(lt<=+sy||c.ts>lt));if(other&&c.data!==LS.getItem(KEY)){if(typeof running!=='undefined'&&running){syncCheck.pend=1;return}adoptCloud(c);return true}LS.setItem(SYK(),String(c.ts))}catch(e){console.warn('sync',e)}}
+async function uploadSave(){if(!AU||upBusy||!KEY||S.owner!==AU.uid||HQUID!==AU.uid||window.__saveStale)return;upBusy=true;try{const d=LS.getItem(KEY);if(d){
+  const ts=+LS.getItem('hq_ts_'+AU.uid)||Date.now(),sy=LS.getItem(SYK());const ct=await db.get('saves/'+AU.uid+'/ts');
+  if(ct!=null&&sy!=null&&String(ct)!==sy){const c=await db.get('saves/'+AU.uid);if(c&&c.data&&c.data!==d){if(!(typeof running!=='undefined'&&running))adoptCloud(c);upBusy=false;return}}
+  await db.put('saves/'+AU.uid,{ts,data:d});LS.setItem(SYK(),String(ts));if(S.stat)await db.put('users/'+AU.uid+'/stat',S.stat)}}catch(e){console.warn('cloud save',e)}upBusy=false}
 addEventListener('visibilitychange',()=>{if(document.hidden&&AU){clearTimeout(upT);uploadSave()}});
 async function pullSave(uid){const c=await db.get('saves/'+uid);const k='grayzone_v3_'+uid,lt=+LS.getItem('hq_ts_'+uid)||0;
- if(c&&c.data&&(c.ts>=lt||!LS.getItem(k))){LS.setItem(k,c.data);LS.setItem('hq_ts_'+uid,c.ts||Date.now());return 'cloud'}return LS.getItem(k)?'local':'new'}
+ if(c&&c.data&&(c.ts>=lt||!LS.getItem(k))){LS.setItem(k,c.data);LS.setItem('hq_ts_'+uid,c.ts||Date.now());LS.setItem('hq_sync_'+uid,String(c.ts||0));return 'cloud'}return LS.getItem(k)?'local':'new'}
 
 // ---------- 畫面：設定／登入 ----------
 const CSS=`#hqA{position:fixed;inset:0;z-index:100000;background:radial-gradient(ellipse at 50% 30%,#1c2118,#0a0b09);display:flex;align-items:center;justify-content:center;font-family:inherit;color:#e8e6dc}
@@ -8896,7 +8917,8 @@ function startSession(){myName=AU.name;initLobby();pingPresence();setInterval(pi
  watch('box/'+AU.uid,v=>{v=v||{};const nf=v.fr?Object.keys(v.fr):[];const ch=nf.join()!==FR.join();FR=nf;REQ=v.req||{};INV=freshInv(v.inv||{});invPop();if(ch)refreshFriends();else renderLobby();
   const m=v.match;if(m&&m.rid&&!window.DUEL&&!window.RAID&&m.t&&Date.now()-m.t+skew<60000)onMatch(m)});
  setInterval(refreshFriends,10000);uploadSave.last=0;
- setTimeout(()=>{if(!LS.getItem('hq_up_'+AU.uid)){LS.setItem('hq_up_'+AU.uid,1);uploadSave()}},4000)}
+ setTimeout(()=>{if(!LS.getItem('hq_up_'+AU.uid)){LS.setItem('hq_up_'+AU.uid,1);uploadSave()}},4000);
+ syncCheck().then(sw=>{if(!sw&&window.STATS&&STATS.checkRedeems)STATS.checkRedeems(db,AU.uid)})}
 let STAT='lobby',MYPTY='';
 // ---- 好友邀請：過期清除、全畫面彈窗（不用開好友頁也看得到）、送出後顯示等待狀態 ----
 const INVSENT={},INVSHOWN=new Set();
