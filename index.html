@@ -5229,7 +5229,12 @@ const ENVK=.75;function envFix(root){if(!touchDev||!window.RAIDPROBE)return;(roo
   for(let y=0;y<H;y+=2){const ry=H-1-y,lat=((ry+.5)/H-.5)*Math.PI,cl=Math.cos(lat),sl=Math.sin(lat);for(let x=0;x<W;x+=2){const k=i+(y*W+x)*4,e=u[k+3],f=e?Math.pow(2,e-136):0,ph=((x+.5)/W-.5)*Math.PI*2;
    dir.set(Math.cos(ph)*cl,sl,Math.sin(ph)*cl);THREE.SphericalHarmonics3.getBasisAt(dir,b);c.set(u[k]*f,u[k+1]*f,u[k+2]*f);tw+=cl;for(let j=0;j<9;j++)sh.coefficients[j].addScaledVector(c,b[j]*cl)}}
   const nrm=4*Math.PI/tw;for(let j=0;j<9;j++)sh.coefficients[j].multiplyScalar(nrm);
-  const pr=new THREE.LightProbe(sh,ENVK);scene.add(pr);window.RAIDPROBE=pr;scene.environment=null;envFix()}}).catch(()=>{})})();
+  const pr=new THREE.LightProbe(sh,ENVK);window.RAIDPROBE=pr;
+  /*M12：手機不再每個像素算 9 項球諧光照探針，改把它的天空／地面亮度併進原本的半球光（每像素少約 1 個週期）*/
+  if(S.set.probe===true)scene.add(pr);else{const ir=(x,y,z)=>sh.getIrradianceAt(new THREE.Vector3(x,y,z),new THREE.Vector3()).multiplyScalar(ENVK/Math.PI),up=ir(0,1,0),hz=ir(1,0,0).add(ir(-1,0,0)).add(ir(0,0,1)).add(ir(0,0,-1)).multiplyScalar(.25),hi=hemi.intensity;
+   // 半球光只能隨法線上下線性變化：對準「朝上」與「水平（牆面）」兩個方向，朝下的地面色由這兩個推出
+   const gd=hz.clone().multiplyScalar(2).sub(up).max(new THREE.Vector3());hemi.color.multiplyScalar(hi).add(new THREE.Color(up.x,up.y,up.z));hemi.groundColor.multiplyScalar(hi).add(new THREE.Color(gd.x,gd.y,gd.z));hemi.intensity=1}
+  scene.environment=null;envFix()}}).catch(()=>{})})();
 vmScene.add(new THREE.HemisphereLight(lin(0xdfe8f0),lin(0x51463a),.55));const vmSun=new THREE.DirectionalLight(lin(0xffe6c4),1.5);vmSun.position.set(.6,1,.4);vmScene.add(vmSun);
 const hemi=new THREE.HemisphereLight(lin(0xc4d6e6),lin(0x5a4c3c),.45);scene.add(hemi);
 const sun=new THREE.DirectionalLight(lin(0xffdcae),3);sun.castShadow=true;
@@ -9590,12 +9595,12 @@ window.RN={start,createRoom,onResume,tryResume,sendFx,get raid(){return RAID},BW
 (function(){
  const V=[muzzleLight].concat(typeof LAMPL!=='undefined'?LAMPL:[]);if(typeof CORE!=='undefined'&&CORE.light)V.push(CORE.light);
  V.forEach(l=>scene.remove(l));
- const RL=[0,1].map(()=>{const l=new THREE.PointLight(0xffffff,0,10,2);l.castShadow=false;scene.add(l);return l});
+ const RL=(touchDev?[]:[0,1]).map(()=>{const l=new THREE.PointLight(0xffffff,0,10,2);l.castShadow=false;scene.add(l);return l});/*M12：手機不放真的點光源（原本每個像素都要算 2 盞，多半亮度是 0）；槍口焰改由槍模自己的燈表現*/
  const pick=[null,null],sc=[0,0];
  window.plTick=function(){pick[0]=pick[1]=null;sc[0]=sc[1]=0;const cp=cam.position;
   for(const l of V){if(!(l.intensity>.001))continue;const s=(l===muzzleLight?1e6:0)+l.intensity*(l.distance||10)/(1+l.position.distanceTo(cp));
    if(s>sc[0]){pick[1]=pick[0];sc[1]=sc[0];pick[0]=l;sc[0]=s}else if(s>sc[1]){pick[1]=l;sc[1]=s}}
-  for(let i=0;i<2;i++){const r=RL[i],v=pick[i];if(!v){r.intensity=0;continue}r.position.copy(v.position);r.color.copy(v.color);r.intensity=v.intensity;r.distance=v.distance;r.decay=v.decay}};
+  for(let i=0;i<RL.length;i++){const r=RL[i],v=pick[i];if(!v){r.intensity=0;continue}r.position.copy(v.position);r.color.copy(v.color);r.intensity=v.intensity;r.distance=v.distance;r.decay=v.decay}};
 })();
 // 2) 矩陣更新：位置／旋轉／縮放沒變的物件不再每幀重算矩陣（場景約 1.1 萬個物件，大多是靜止的）
 (function(){
@@ -9783,6 +9788,15 @@ float bkSun(){vec3 n=bkNrm();float m=max(abs(vBkW.x),abs(vBkW.z));float s=1.;
  s=mix(1.,s,.55);
  #endif
  return mix(1.,s,bkP.w);}
+#ifdef BKTOP
+// 手機平面材質（地面、路面）：太陽陰影直接讀烘焙好的「頂面日照」(AO 圖 B 通道)，只有在屋頂／樹冠底下才退回原本 4 次取樣的陰影比對
+vec2 bkTop(){vec3 n=bkNrm();float m=max(abs(vBkW.x),abs(vBkW.z));vec3 w=vBkW;vec4 t;
+ if(m<bkQ.x){w.xz+=n.xz*.6;vec4 c=bkN0*vec4(w,1.);t=texture2D(bkA0,c.xy);}
+ else{w.xz+=n.xz*1.1;vec4 c=bkN1*vec4(w,1.);if(bkOut(c.xy))return vec2(1.);t=texture2D(bkA1,c.xy);}
+ float dy=vBkW.y-(${HMIN.toFixed(1)}+t.g*${HRNG.toFixed(1)});
+ float ao=mix(t.r,1.,smoothstep(.25,2.4,dy))*mix(1.,bkQ.y,smoothstep(.6,2.6,-dy));
+ float s=dy>-.6?mix(1.,t.b,bkP.w):bkSun();return vec2(ao,s);}
+#endif
 float bkAO(){vec3 n=bkNrm();float m=max(abs(vBkW.x),abs(vBkW.z));vec3 w=vBkW;vec4 t;
  if(m<bkQ.x){w.xz+=n.xz*.6;vec4 c=bkN0*vec4(w,1.);t=texture2D(bkA0,c.xy);}
  else{w.xz+=n.xz*1.1;vec4 c=bkN1*vec4(w,1.);if(bkOut(c.xy))return 1.;t=texture2D(bkA1,c.xy);}
@@ -9790,9 +9804,9 @@ float bkAO(){vec3 n=bkNrm();float m=max(abs(vBkW.x),abs(vBkW.z));vec3 w=vBkW;vec
  return mix(t.r,1.,smoothstep(.25,2.4,dy))*mix(1.,bkQ.y,smoothstep(.6,2.6,-dy));}
 #endif
 `;
- SC.lights_fragment_begin='#ifdef BKS\nfloat bkSunV=bkSun()*mix(1.,bkAO(),.4);\n#endif\n'+SC.lights_fragment_begin.replace('getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );','getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );\n#ifdef BKS\ndirectLight.color*=bkSunV;\n#endif\n');
+ SC.lights_fragment_begin='#ifdef BKS\n#ifdef BKTOP\nvec2 bkTv=bkTop();float bkAOv=bkTv.x;float bkSunV=bkTv.y*mix(1.,bkAOv,.4);\n#else\nfloat bkAOv=bkAO();float bkSunV=bkSun()*mix(1.,bkAOv,.4);\n#endif\n#define BK_AOV\n#endif\n'+SC.lights_fragment_begin.replace('getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );','getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );\n#ifdef BKS\ndirectLight.color*=bkSunV;\n#endif\n');
  SC.dithering_fragment+='\n#if defined(BKS)&&defined(BKDBG)\ngl_FragColor=vec4(vec3(bkAO()),1.);\n#endif\n';
- SC.aomap_fragment+='\n#ifdef BKS\nreflectedLight.indirectDiffuse*=bkAO()*bkQ.z;\n#endif\n';
+ SC.aomap_fragment+='\n#ifdef BKS\n#ifdef BK_AOV\nreflectedLight.indirectDiffuse*=bkAOv*bkQ.z;\n#else\nreflectedLight.indirectDiffuse*=bkAO()*bkQ.z;\n#endif\n#endif\n';
  SC.meshlambert_frag=SC.meshlambert_frag.replace('* getShadowMask();','* getShadowMask()\n#ifdef BKS\n*bkSun()*mix(1.,bkAO(),.4)\n#endif\n;');
 
  // 套到材質：只認標準／物理／Lambert／Phong；保留原本的 onBeforeCompile 與快取鍵
@@ -9813,17 +9827,21 @@ float bkAO(){vec3 n=bkNrm();float m=max(abs(vBkW.x),abs(vBkW.z));vec3 w=vBkW;vec
   c.left=a[0];c.right=a[1];c.bottom=a[2];c.top=a[3];c.near=Math.max(.5,-a[5]-2);c.far=-a[4]+2}}
  const Q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),QS=new THREE.Scene(),QC=new THREE.OrthographicCamera(-1,1,1,-1,0,1);Q.frustumCulled=false;QS.add(Q);
  const VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
- const mAO=new THREE.ShaderMaterial({uniforms:{tH:{value:null},ext:{value:1},ts:{value:1},nr:{value:1},fr:{value:1}},vertexShader:VS,depthTest:false,depthWrite:false,toneMapped:false,
+ const mAO=new THREE.ShaderMaterial({uniforms:{tH:{value:null},ext:{value:1},ts:{value:1},nr:{value:1},fr:{value:1},sS:{value:null},sM:{value:new THREE.Matrix4()},iN:{value:new THREE.Matrix4()},sT:{value:1},sB:{value:0},sNb:{value:0}},vertexShader:VS,depthTest:false,depthWrite:false,toneMapped:false,
   fragmentShader:`#include <packing>
-uniform sampler2D tH;uniform float ext,ts,nr,fr;varying vec2 vUv;
+uniform sampler2D tH,sS;uniform float ext,ts,nr,fr,sT,sB,sNb;uniform mat4 sM,iN;varying vec2 vUv;
 float H(vec2 u){return 100.-(nr+unpackRGBAToDepth(texture2D(tH,u))*(fr-nr));}
+float sCmp(vec2 uv,float z){return step(z,unpackRGBAToDepth(texture2D(sS,uv)));}
+float sVis(float h){vec4 w=iN*vec4(vUv,.5,1.);w/=w.w;vec4 c=sM*vec4(w.x,h+sNb,w.z,1.);if(c.x<0.||c.x>1.||c.y<0.||c.y>1.||c.z>1.)return 1.;
+ vec2 p=c.xy/sT-.5;vec2 f=fract(p);vec2 b=(floor(p)+.5)*sT;float z=c.z-sB;
+ return mix(mix(sCmp(b,z),sCmp(b+vec2(sT,0.),z),f.x),mix(sCmp(b+vec2(0.,sT),z),sCmp(b+vec2(sT),z),f.x),f.y);}
 void main(){float h0=H(vUv);float o=0.;
  for(int i=0;i<28;i++){float fi=float(i);float a=fi*2.39996+.6;float r=mix(.25,7.,pow((fi+.5)/28.,1.35));vec2 d=vec2(cos(a),sin(a))*r/(2.*ext);
   float dh=H(vUv+d)-h0;o+=clamp(dh/(r*.9+.1),0.,1.)*(1.-r/10.)*(1.+1.4*exp(-r*1.6));}
  float ao=clamp(1.-o/28.*1.3,.28,1.);
- gl_FragColor=vec4(ao,clamp((h0-(${HMIN.toFixed(1)}))/${HRNG.toFixed(1)},0.,1.),0.,1.);}`});
+ gl_FragColor=vec4(ao,clamp((h0-(${HMIN.toFixed(1)}))/${HRNG.toFixed(1)},0.,1.),sVis(h0),1.);}`});
  const mBl=new THREE.ShaderMaterial({uniforms:{t:{value:null},d:{value:new THREE.Vector2()}},vertexShader:VS,depthTest:false,depthWrite:false,toneMapped:false,
-  fragmentShader:'uniform sampler2D t;uniform vec2 d;varying vec2 vUv;void main(){vec4 c=texture2D(t,vUv);float g=c.g;float a=c.r*.4;float w=.4;for(int i=1;i<=2;i++){float fi=float(i);vec4 p=texture2D(t,vUv+d*fi),q=texture2D(t,vUv-d*fi);float wp=.3/fi*step(abs(p.g-g),.02),wq=.3/fi*step(abs(q.g-g),.02);a+=p.r*wp+q.r*wq;w+=wp+wq;}gl_FragColor=vec4(a/w,g,0.,1.);}'});
+  fragmentShader:'uniform sampler2D t;uniform vec2 d;varying vec2 vUv;void main(){vec4 c=texture2D(t,vUv);float g=c.g;float a=c.r*.4;float w=.4;for(int i=1;i<=2;i++){float fi=float(i);vec4 p=texture2D(t,vUv+d*fi),q=texture2D(t,vUv-d*fi);float wp=.3/fi*step(abs(p.g-g),.02),wq=.3/fi*step(abs(q.g-g),.02);a+=p.r*wp+q.r*wq;w+=wp+wq;}gl_FragColor=vec4(a/w,g,c.b,1.);}'});
  function pass(mat,rt){Q.material=mat;R.setRenderTarget(rt);R.clear();R.render(QS,QC)}
  function newRT(n){return new THREE.WebGLRenderTarget(n,n,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false,depthBuffer:false})}
 
@@ -9846,6 +9864,7 @@ void main(){float h0=H(vUv);float o=0.;
   SM.enabled=en;SM.autoUpdate=au;hid.forEach(c=>c.visible=false);cs.forEach(q=>q.castShadow=true);if(typeof foliageCull==='function')foliageCull.dirty=1;
   // 高度圖 → AO
   const ao=[];topL.forEach((T,i)=>{const ext=i?WORLD:CORE,n=T.shadow.mapSize.x,c=T.shadow.camera,a=newRT(n),b=newRT(n);
+   {const SL=sunL[i],dzs=1/(SL.shadow.camera.far-SL.shadow.camera.near),U_=mAO.uniforms;U_.sS.value=SL.shadow.map.texture;U_.sM.value.copy(SL.shadow.matrix);U_.iN.value.copy(T.shadow.matrix).invert();U_.sT.value=1/SL.shadow.mapSize.x;U_.sB.value=(i?.35:.06)*dzs;U_.sNb.value=i?.45:.10}
    Object.assign(mAO.uniforms,{});mAO.uniforms.tH.value=T.shadow.map.texture;mAO.uniforms.ext.value=ext;mAO.uniforms.nr.value=c.near;mAO.uniforms.fr.value=c.far;pass(mAO,a);
    mBl.uniforms.t.value=a.texture;mBl.uniforms.d.value.set(1/n,0);pass(mBl,b);mBl.uniforms.t.value=b.texture;mBl.uniforms.d.value.set(0,1/n);pass(mBl,a);
    b.dispose();T.shadow.map.dispose();ao.push(a)});
@@ -10867,4 +10886,38 @@ new MutationObserver(()=>{if(document.head.lastElementChild!==st&&[...document.h
 window.UI4={icon:(k,cls)=>`<i class="ui4i${cls?' '+cls:''}" style="--ic:var(--i-${k})"></i>`};
 })();
 </script>
+<script>// ================= 手機半精度著色（M12.0）=================
+// Mali（Pixel 7 的 G710）跑 16 位元浮點的算術速度是 32 位元的兩倍，原本所有材質都是 highp（Arm 離線編譯器量到 16 位元用量 0%，樹葉著色器還暫存器溢出）。
+// 手機上把一般材質的片段著色器預設精度改成 mediump；會出問題的部分保留 highp：
+//  世界座標／貼圖座標／視角座標的 varying、矩陣與相機位置 uniform、陰影深度解碼與烘焙陰影函式、法線貼圖的導數。
+// 頂點著色器不動。萬一某個程式連結失敗，自動退回原本的 highp 版本。網址加 ?hp=1 或 S.set.hp=true 可關掉。
+(function(){
+ if(!touchDev||/[?&]hp=1/.test(location.search)||(window.S&&S.set&&S.set.hp===true))return;
+ const gl=R.getContext();const HV=new Set(['vUv','vUv2','vViewPosition','vBkW','vIW','vWorldPosition','vD','vWP','vW']);
+ const MATS=/#define SHADER_NAME (MeshStandardMaterial|MeshPhysicalMaterial|MeshLambertMaterial|MeshPhongMaterial|MeshBasicMaterial)\b/;
+ const ORIG=new WeakMap();let lastVS='';const ST={n:0,fb:0};window.MP16=ST;
+ const uniNames=src=>{const o=new Map();const re=/uniform\s+(?:(?:highp|mediump|lowp)\s+)?(\w+)\s+([^;]+);/g;let m;while((m=re.exec(src))){m[2].split(',').forEach(x=>{const n=x.trim().replace(/\[.*$/,'').trim();if(n)o.set(n,m[1])})}return o};
+ function conv(fs){
+  if(!MATS.test(fs)||fs.indexOf('precision highp float;')<0)return null;
+  const a=fs.indexOf('vec3 packNormalToRGB('),b=fs.indexOf('#ifdef DITHERING',a);if(a<0||b<0)return null;
+  const vu=uniNames(lastVS);
+  // 頂點也有宣告、且是結構型別的 uniform（例如燈光結構）：精度無法對齊，這個程式維持 highp
+  const STR=new Set();for(const [n,t] of uniNames(fs))if(vu.has(n)&&!/^(float|int|bool|vec[234]|ivec[234]|bvec[234]|mat[234]|sampler\w*)$/.test(t))STR.add(t);
+  let x=fs.slice(0,a)+'precision highp float;\n'+fs.slice(a,b)+'precision mediump float;\n'+fs.slice(b);
+  x=x.replace('precision highp float;','precision mediump float;');// 檔頭預設
+  x=x.replace(/varying\s+(vec[234]|float)\s+(\w+)\s*;/g,(m,t,n)=>HV.has(n)?`varying highp ${t} ${n};`:m);
+  x=x.replace(/uniform\s+(float|int|vec[234]|ivec[234]|mat[234])\s+([^;]+);/g,(m,t,list)=>{const ns=list.split(',').map(v=>v.trim().replace(/\[.*$/,'').trim());return (/^mat/.test(t)||ns.some(n=>vu.has(n)))?`uniform highp ${t} ${list};`:m});
+  x=x.replace('vec3 perturbNormal2Arb( vec3 eye_pos,','vec3 perturbNormal2Arb( highp vec3 eye_pos,');
+  // 頂點也有的結構型別 uniform（多半是陰影結構）：結構成員一律 highp，兩邊精度才對得上
+  for(const t of STR){let k=0,f=false;x=x.replace(new RegExp('struct\\s+'+t+'\\s*\\{([^}]*)\\}','g'),(m,body)=>{f=true;return 'struct '+t+' {'+body.replace(/(^|;|\{)\s*(float|int|vec[234]|ivec[234]|mat[234])\s/g,'$1 highp $2 ')+'}'});if(!f)return null}
+  return x}
+ // 平面材質（地面、路面、草地、林地、水泥地）：烘焙陰影改讀「頂面日照」貼圖（1 次取樣取代 4 次陰影比對）
+ [ground.material].concat(['road','pad','grass','forest'].map(k=>typeof MAT!=='undefined'&&MAT[k])).forEach(m=>{if(m&&m.isMaterial){m.defines=Object.assign(m.defines||{},{BKTOP:''});m.needsUpdate=true}});
+ const ss=gl.shaderSource.bind(gl);
+ gl.shaderSource=function(sh,src){try{if(gl.getShaderParameter(sh,gl.SHADER_TYPE)===gl.VERTEX_SHADER)lastVS=src;else{const c=conv(src);if(c){ORIG.set(sh,src);ST.n++;return ss(sh,c)}}}catch(e){}return ss(sh,src)};
+ const lp=gl.linkProgram.bind(gl);
+ gl.linkProgram=function(pr){lp(pr);try{if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){let fix=false;for(const sh of gl.getAttachedShaders(pr)||[]){const o=ORIG.get(sh);if(o){ss(sh,o);gl.compileShader(sh);ORIG.delete(sh);fix=true}}if(fix){ST.fb++;lp(pr)}}}catch(e){}};
+})();
+</script>
+
 </body></html>
