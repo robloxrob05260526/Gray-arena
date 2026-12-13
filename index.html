@@ -8759,7 +8759,7 @@ window.showProfileModal=function(name,t,wl){const o=document.createElement('div'
 function render(){const pg=$('pProfile');if(!pg||pg.classList.contains('hidden'))return;const N=window.NET,nm=N&&N.auth?N.auth.name:'玩家';
  pg.innerHTML=`<div class="pfw"><section class="panel">${html(nm,ST(),N&&N.stats)}</section><section class="panel" style="max-width:300px"><h3 style="margin:0 0 6px">兌換碼</h3><input id="rdIn" placeholder="輸入代碼" autocapitalize="off" autocomplete="off"><button class="pbtn" id="rdGo">兌換</button><div class="pmsg" id="rdMsg"></div><small style="color:#9a9a8c">每個代碼每個帳號只能兌換一次。</small></section></div>`;
  $('rdGo').onclick=()=>redeem()}
-const CODES={gray:{money:200000},grayblock:{money:600000,myth:3,stat:{raids:10,ext:7,kd:2}}};
+const CODES={gray:{money:200000},grayblock:{money:600000,myth:3,stat:{raids:10,ext:7,kd:2}},graygray:{rk:1500}};
 const MYTH=['crown','fegg','gmaya','buddha','opaint'];
 // 兌換獎勵：金錢、隨機神話收藏品（不重複）、戰績提升到指定數值（只升不降）
 function grant(R){const out=[];const r=typeof R==='number'?{money:R}:R;
@@ -8767,6 +8767,7 @@ function grant(R){const out=[];const r=typeof R==='number'?{money:R}:R;
  if(r.myth){const pool=MYTH.filter(k=>typeof DEF!=='undefined'&&DEF[k]),got=[];
   for(let i=0;i<r.myth&&pool.length;i++){const k=pool.splice(Math.floor(Math.random()*pool.length),1)[0];const it=mkIt(k);got.push(it)}
   try{stashOverflow(got)}catch(e){console.warn('redeem items',e)}out.push(got.map(it=>DEF[it.k].n||it.k).join('、'))}
+ if(r.rk){const last=S.rk.last;rkApply(r.rk);S.rk.last=last;out.push('排位積分 +'+fmtn(r.rk)+'（目前 '+fmtn(S.rk.p)+' 分・'+rkOf(S.rk.p).n+'）')}
  if(r.stat){const t=ST(),q=r.stat;t.raids=Math.max(t.raids,q.raids);t.ext=Math.max(t.ext,q.ext);t.deaths=Math.max(t.deaths,t.raids-t.ext);
   t.pk=Math.max(t.pk,Math.ceil(q.kd*t.deaths));t.kills=Math.max(t.kills,t.pk);
   S.raids=Math.max(S.raids||0,t.raids);S.ext=Math.max(S.ext||0,t.ext);S.kills=Math.max(S.kills||0,t.kills);
