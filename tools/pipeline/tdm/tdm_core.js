@@ -18,7 +18,13 @@ TDM.botGear=(sk,ri)=>{const cap=RKCAP[Math.min(ri,7)],m=.9+ri*.62+((sk||.7)-.7)*
 TDM.applyGear=(e,g)=>{if(!g)return;e.al=g.al|0;e.hl=g.hl|0;e.amL=Math.max(1,g.am|0);e.apMax=e.al?DEF['a'+e.al].dur:0;e.ap=e.apMax;e.hdMax=e.hl?DEF['h'+e.hl].dur:0;e.hd=e.hdMax;if(e.bot&&e.bot.W)e.cal=GUNCAL[e.bot.W.k]||e.cal};
 // ---------- 大廳：門檻 ----------
 TDM.loadout=()=>{try{return eqValue()}catch(e){return 0}};
-TDM.tierHTML=dis=>{const v=TDM.loadout();return `<div class="tdmT">${TIERS.map((t,i)=>{const ok=v>=t.min;return `<button data-a="tier" data-id="${i}" class="${TDM.tier===i?'on':''}${ok?'':' lock'}" ${dis?'disabled':''} style="--tc:${t.c}"><b>${t.n}</b><small>${t.min?'配置 ≥ ¥'+fmt(t.min):'不限配置'}</small></button>`}).join('')}</div>
+// ---------- 5v5 排位：和撤離共用同一個段位（S.rk），5v5 只另外記勝敗場數 ----------
+function wl(){if(!S.tdmWL)S.tdmWL={w:0,l:0,d:0};if(S.rk5){S.tdmWL.w=S.tdmWL.w||S.rk5.w|0;S.tdmWL.l=S.tdmWL.l||S.rk5.l|0;S.tdmWL.d=S.tdmWL.d||S.rk5.d|0;delete S.rk5}return S.tdmWL}
+function rk5Delta(res,k,alive){const i=rkIdx(S.rk.p),kk=Math.min(k|0,6);if(res==='win')return Math.round(28+kk*5+(alive?6:0)-i*1.5);if(res==='lose')return Math.round(kk*4-20-i*4);return Math.round(kk*3-3)}
+function rk5Apply(res,d){const w=wl();if(res==='win')w.w++;else if(res==='lose')w.l++;else w.d++;return rkApply(d)}
+TDM.rkHTML=()=>{const p=S.rk.p,w=wl(),i=rkIdx(p),R0=RANKS[i],nx=RANKS[i+1],pc=nx?Math.round((p-R0.p)/(nx.p-R0.p)*100):100,ls=S.rk.last;
+ return `<div class="tdmRk"><span>段位</span><b style="color:${R0.c}">${R0.n}</b><em>${fmt(p)} 分${nx?'・下一段 '+fmt(nx.p):''}</em><i>5v5 ${w.w|0} 勝 ${w.l|0} 敗${w.d?' '+w.d+' 平':''}${ls?`・上場 ${ls>0?'+':''}${ls}`:''}</i><u style="--p:${pc}%"></u></div>`};
+TDM.tierHTML=dis=>{const v=TDM.loadout();return TDM.rkHTML()+`<div class="tdmT">${TIERS.map((t,i)=>{const ok=v>=t.min;return `<button data-a="tier" data-id="${i}" class="${TDM.tier===i?'on':''}${ok?'':' lock'}" ${dis?'disabled':''} style="--tc:${t.c}"><b>${t.n}</b><small>${t.min?'配置 ≥ ¥'+fmt(t.min):'不限配置'}</small></button>`}).join('')}</div>
  <div class="tdmV">目前配置總價值 <b style="color:${v>=TIERS[TDM.tier].min?'#9fdc8a':'#ff8a6a'}">¥${fmt(v)}</b>（身上武器、防具、背包與背包內物品）</div>`};
 TDM.pubVal=(PARTY,db,AU)=>{try{if(!PARTY||!PARTY.lid)return;const v=TDM.loadout();if(TDM._pv===v&&TDM._pl===PARTY.lid)return;TDM._pv=v;TDM._pl=PARTY.lid;db.patch('rooms/p_'+PARTY.lid+'/v',{[AU.uid]:v}).catch(()=>{})}catch(e){}};
 TDM.canEnter=(PARTY,AU)=>{const t=TIERS[TDM.tier],v=TDM.loadout();if(v<t.min){htoast(`${t.n}場需要配置總價值 ¥${fmt(t.min)} 以上（你目前 ¥${fmt(v)}）：到交易行買裝、到配裝穿上`);return false}
@@ -118,9 +124,10 @@ const _V=new THREE.Vector3(),_V2=new THREE.Vector3(),_D=new THREE.Vector3();
 function finalEnd(ok,why){if(ST.fin||!TDM.on)return;ST.fin=true;clearInterval(ST.iv);const R=window.RAID,res=ST.res||(why==='時間到'?'draw':ok?'draw':'lose'),bonus=res==='win'?TIERS[TDM.tr].bonus:0;
  if(bonus){S.money+=bonus}
  const sp=document.getElementById('tdmSpec');if(sp)sp.style.display='none';ST.spec=null;['tdmHud','tdmBn'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()});
- _er.call(window,ok,why==='時間到'||why==='勝利'?undefined:why);
+ const ord=window.rkDelta,kills=P.kills|0;window.rkDelta=()=>0;try{_er.call(window,ok,why==='時間到'||why==='勝利'?undefined:why)}finally{window.rkDelta=ord}
+ const d5=rk5Delta(res,kills,ok),up5=rk5Apply(res,d5);try{save()}catch(e){}
  try{$('rTitle').innerHTML=res==='win'?'<span class="ok">5v5 勝利</span>':res==='lose'?'<span class="no">5v5 落敗</span>':'<span class="ok">5v5 平手</span>';
-  $('rSub').textContent=(ok?'你活到了最後，身上與背包的裝備全部帶回（含搜到的）。':'你在這場倒下了，身上裝備與背包遺失'+(S.safe.items.length?'，安全箱保留。':'。'))+(bonus?` 勝利獎金 ¥${fmt(bonus)}（${TIERS[TDM.tr].n}場）。`:'')+(S.rk&&S.rk.last?` 段位分 ${S.rk.last>0?'+':''}${S.rk.last}。`:'')}catch(e){}
+  $('rSub').textContent=(ok?'你活到了最後，身上與背包的裝備全部帶回（含搜到的）。':'你在這場倒下了，身上裝備與背包遺失'+(S.safe.items.length?'，安全箱保留。':'。'))+(bonus?` 勝利獎金 ¥${fmt(bonus)}（${TIERS[TDM.tr].n}場）。`:'')+` 段位分 ${d5>0?'+':''}${d5}（${fmt(S.rk.p)} 分）。`+(up5>0?` 段位晉升為「${rkOf(S.rk.p).n}」！`:up5<0?` 段位降為「${rkOf(S.rk.p).n}」。`:'')}catch(e){}
  TDM.on=false;document.body.classList.remove('tdm');setTimeout(()=>{try{swapOut()}catch(e){console.warn('tdm swapOut',e)}},60)}
 TDM.finalEnd=finalEnd;TDM.st=ST;
 
@@ -152,6 +159,7 @@ const _ss=window.showScreen;window.showScreen=function(s){const r=_ss.apply(this
 // 樣式
 {const st=document.createElement('style');st.textContent=`
 .lb .mdSel{flex-wrap:wrap}.lb .mdSel button{min-width:30%}
+.lb .tdmRk{position:relative;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;padding:6px 8px 8px;margin:2px 0 6px;border:1px solid #3a3a32;background:rgba(255,255,255,.03);font-size:12px}.lb .tdmRk span{color:#9a9d8c;letter-spacing:.1em}.lb .tdmRk b{font-size:15px}.lb .tdmRk em{font-style:normal;color:#c9ccd2}.lb .tdmRk i{font-style:normal;color:#9a9d8c;margin-left:auto}.lb .tdmRk u{position:absolute;left:0;bottom:0;height:2px;width:var(--p);background:#8fbf6a;text-decoration:none}
 .lb .tdmT{display:flex;gap:6px;margin:2px 0 4px}.lb .tdmT button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border:1px solid #3a3a32;background:rgba(255,255,255,.04)}
 .lb .tdmT button b{color:var(--tc);font-size:14px}.lb .tdmT button small{font-size:10px;color:#9a9a8c}.lb .tdmT button.on{border-color:var(--tc);background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px var(--tc)}
 .lb .tdmT button.lock{opacity:.55}.lb .tdmT button.lock small:after{content:' 🔒'}.lb .tdmV{font-size:11px;color:#b5b3a6;margin:0 0 6px}
