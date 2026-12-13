@@ -284,3 +284,11 @@ snd/m_*.mp3（換彈、拉栓）沿用專案既有素材。
 | 855244 | Distant Gunfire 3 | qubodup | https://freesound.org/people/qubodup/sounds/855244/ |
 | 855248 | Real Bullet Flyby Sound | qubodup | https://freesound.org/people/qubodup/sounds/855248/ |
 | 883872 | Industrial Hall Drone | Qvantor | https://freesound.org/people/Qvantor/sounds/883872/ |
+
+## 5v5 地圖「舊城後巷」— Poly Haven (CC0)
+
+All from https://polyhaven.com (CC0, no attribution required; listed for reference). Processed with tools/pipeline/tdm (norm.mjs).
+
+Models (art/m5/*.glb): covered_car, metal_trash_can, exterior_aircon_unit, fire_hydrant, rollershutter_door, rollershutter_window_01, wooden_crate_01, street_lamp_01, security_light, Barrel_01, barrel_stove, concrete_road_barrier, old_tyre, trashbag, utility_box_01, cement_bag, modular_fire_escape.
+
+Textures (art/m5/t/*.jpg): painted_worn_brick, large_red_bricks, painted_plaster_wall, concrete_wall_008, asphalt_02, concrete_pavers_02, cobblestone_floor_08, painted_metal_shutter, corrugated_iron_02.
