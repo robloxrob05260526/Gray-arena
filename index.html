@@ -5332,8 +5332,17 @@ function postSize(){if(!POST.on)return;const s=new THREE.Vector2();R.getDrawingB
  const bw=Math.max(1,w>>2),bh=Math.max(1,h>>2);POST.b1=new THREE.WebGLRenderTarget(bw,bh,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});POST.b2=POST.b1.clone();POST.mComp.uniforms.res.value.set(w,h)}
 function postPass(m,dst){POST.q.material=m;R.setRenderTarget(dst);R.render(POST.qs,POST.qc)}
 const _sv=new THREE.Vector3(),_sf=new THREE.Vector3();
-let _shF=0;function renderRaid(){foliageCull();if(window.plTick)plTick();R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=!touchDev||S.set.shHalf===false||(_shF++%3)===0;if(typeof OLU!=='undefined')OLU.k.value=1.7*2/(Math.max(200,innerHeight)*cam.projectionMatrix.elements[5]);if(!POST.on){R.setRenderTarget(null);R.clear();R.render(scene,cam);R.clearDepth();R.render(vmScene,vmCam);return}
- postSize();{const ds=touchDev?POST.ds:1,vw=Math.round(POST.w*ds),vh=Math.round(POST.h*ds);POST.SC.set(vw/POST.w,vh/POST.h);POST.rt.viewport.set(0,0,vw,vh);POST.rt.scissor.set(0,0,vw,vh);POST.rt.scissorTest=ds<1}R.setRenderTarget(POST.rt);R.clear();R.render(scene,cam);R.clearDepth();R.render(vmScene,vmCam);const C=POST.mComp.uniforms;
+// 槍模先畫（M11.0）：手上的槍和手先寫入最前面一小段深度，之後畫世界時被槍擋住的像素直接被深度測試丟掉，不再白白著色（手機約省 1～2 成槍下方的著色）
+const VMZ={k:.004,on:true};vmCam.layers.mask=7;/*槍模物件會被分到第 1/2 層，平常槍模相機三層都看*/{const sm=R.shadowMap,o=sm.render.bind(sm);sm.render=function(){const gl=R.getContext(),c=VMZ.cur;if(c)gl.depthRange(0,1);try{return o.apply(null,arguments)}finally{if(c)gl.depthRange(c[0],c[1])}}}
+function drawSV(){const gl=R.getContext(),ez=VMZ.on&&S.set.vmZ!==false&&!(POST.on&&POST.dtx&&POST.ao);
+ if(!ez){R.render(scene,cam);R.clearDepth();R.render(vmScene,vmCam);return}
+ // 不透明（會寫深度）＝第 1 層；透明／不寫深度（槍口焰、鏡片）＝第 2 層，最後才畫；燈光兩層都要
+ vmScene.traverse(o=>{if(o.isLight){o.layers.mask=6;return}const m=o.material;if(!m){o.layers.mask=6;return}let late=false;if(Array.isArray(m)){for(const x of m)if(x.transparent||!x.depthWrite||!x.depthTest){late=true;break}}else late=m.transparent||!m.depthWrite||!m.depthTest;o.layers.mask=late?4:2});
+ const L=7;try{VMZ.cur=[0,VMZ.k];gl.depthRange(0,VMZ.k);vmCam.layers.mask=2;R.render(vmScene,vmCam);
+  VMZ.cur=[VMZ.k,1];gl.depthRange(VMZ.k,1);R.render(scene,cam);
+  VMZ.cur=[0,VMZ.k];gl.depthRange(0,VMZ.k);vmCam.layers.mask=4;R.render(vmScene,vmCam)}finally{VMZ.cur=null;gl.depthRange(0,1);vmCam.layers.mask=L}}
+let _shF=0;function renderRaid(){foliageCull();if(window.plTick)plTick();R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=!touchDev||S.set.shHalf===false||(_shF++%3)===0;if(typeof OLU!=='undefined')OLU.k.value=1.7*2/(Math.max(200,innerHeight)*cam.projectionMatrix.elements[5]);if(!POST.on){R.setRenderTarget(null);R.clear();drawSV();return}
+ postSize();{const ds=touchDev?POST.ds:1,vw=Math.round(POST.w*ds),vh=Math.round(POST.h*ds);POST.SC.set(vw/POST.w,vh/POST.h);POST.rt.viewport.set(0,0,vw,vh);POST.rt.scissor.set(0,0,vw,vh);POST.rt.scissorTest=ds<1}R.setRenderTarget(POST.rt);R.clear();drawSV();const C=POST.mComp.uniforms;
  if(POST.bloom){const b=POST.mBlur.uniforms;POST.mBright.uniforms.t.value=POST.rt.texture;postPass(POST.mBright,POST.b1);
   for(let k=0;k<2;k++){b.t.value=POST.b1.texture;b.d.value.set((1+k)/POST.b1.width,0);postPass(POST.mBlur,POST.b2);b.t.value=POST.b2.texture;b.d.value.set(0,(1+k)/POST.b1.height);postPass(POST.mBlur,POST.b1)}C.bk.value=.16}else C.bk.value=0;
  C.aoOn.value=0;C.rayK.value=0;
@@ -7547,7 +7556,7 @@ function clearLootMarks(){crates.forEach(c=>{if(c.mk){scene.remove(c.mk);scene.r
 let QApplied=null,DRS=1,BASEV=75,QS=null,resToast=0;
 function resInfo(){const s=new THREE.Vector2();R.getDrawingBufferSize(s);const dpr=Math.max(devicePixelRatio||1,1);return {w:s.x,h:s.y,p:Math.round(R.getPixelRatio()/dpr*100)}}
 function setPR(){const dpr=Math.max(devicePixelRatio||1,1),f=+S.set.rp||.85;const RH={low:440,mid:520,high:600,ultra:720}[QS||S.set.q]||540,/*MOBILEFILL*/cap=touchDev?RH*(f/.85)/Math.max(300,Math.min(innerWidth,innerHeight)):3;const pr=Math.max(.75,Math.min(dpr*f*DRS,3,cap*DRS));if(Math.abs(R.getPixelRatio()-pr)>.01){R.setPixelRatio(pr);resize()}if(POST.mComp){const k=Math.min(1,pr/dpr);POST.mComp.uniforms.sharp.value=.2+Math.max(0,Math.min(.5,1-k))*.55}const ci=document.getElementById('curRes');if(ci){const r=resInfo();ci.textContent=r.w+'×'+r.h+'（螢幕原生的 '+r.p+'%）'}}
-function applyQuality(){const q=QS||S.set.q;if(q===QApplied)return;QApplied=q;const dpr=devicePixelRatio||1;DRS=1;setPR();POST.on=q!=='low';POST.bloom=q==='high'||q==='ultra';POST.ms=POST.bloom&&(!touchDev||q==='ultra');POST.ao=touchDev?q==='ultra':(q==='high'||q==='ultra');POST.rays=q==='high'||q==='ultra';POST.w=0;
+function applyQuality(){const q=QS||S.set.q;if(q===QApplied)return;QApplied=q;const dpr=devicePixelRatio||1;DRS=1;setPR();POST.on=q!=='low';POST.bloom=q==='high'||q==='ultra'||(touchDev&&q==='mid');POST.ms=POST.bloom&&(!touchDev||q==='ultra');POST.ao=touchDev?q==='ultra':(q==='high'||q==='ultra');POST.rays=q==='high'||q==='ultra';POST.w=0;
  const sh=q!=='low';R.shadowMap.enabled=sh;sun.castShadow=sh;hubSpot.castShadow=sh;const ms=q==='low'?1024:q==='mid'?(touchDev?1024:2048):(touchDev&&q==='high'?2048:4096);sun.shadow.mapSize.set(ms,ms);const ex=q==='ultra'?48:38;Object.assign(sun.shadow.camera,{left:-ex,right:ex,top:ex,bottom:-ex});sun.shadow.camera.updateProjectionMatrix();if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
  [scene,hubScene,vmScene].forEach(s=>s.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)}));resize()}
 function showScreen(s){SCREEN=s;$('hub').classList.toggle('hidden',s!=='hub');$('game').classList.toggle('hidden',s!=='raid');$('result').classList.toggle('hidden',s!=='result');setWind(s==='raid')}
@@ -7700,8 +7709,8 @@ function update(dt){
  const cdN=!nc&&typeof coreDoorNear==='function'?coreDoorNear():null;const showUse=(!!nc||!!cdN)&&!invOpen&&!busy();$('useB').classList.toggle('hidden',!showUse);if(showUse)$('useB').lastChild.textContent=cdN?'刷卡':nc.kind==='body'?'搜屍':'搜索';$('grenB').classList.toggle('hidden',!grenCount()&&false);
  const pm=$('prompt');if(showUse){pm.textContent=cdN?cdN:nc.kind==='body'?'F 搜索屍體':'F 搜索'+nc.name;pm.classList.remove('hidden')}else pm.classList.add('hidden');
  const spx=hipSpread(w)*(hs>1.5?1.6:1)*(P.crouch?.8:1)*(P.ground?1:2.5)+Math.min(P.shots,10)*.0012,gap=6+spx*420+P.camKick*40;
- const cr=$('cross');cr.children[0].style.top=(-gap-8)+'px';cr.children[1].style.top=gap+'px';cr.children[2].style.left=(-gap-8)+'px';cr.children[3].style.left=gap+'px';cr.classList.toggle('sprint',P.sprint);cr.style.opacity=adsE>.4?0:1;
- $('sprintTag').style.opacity=P.sprint?1:0;
+ const cr=$('cross'),gq=Math.round(gap*2)/2,cop=adsE>.4?0:1;/*M11：準心只在數值改變時才寫 DOM（原本每幀 6 次樣式寫入）*/if(cr._g!==gq){cr._g=gq;cr.children[0].style.top=(-gq-8)+'px';cr.children[1].style.top=gq+'px';cr.children[2].style.left=(-gq-8)+'px';cr.children[3].style.left=gq+'px'}if(cr._s!==P.sprint){cr._s=P.sprint;cr.classList.toggle('sprint',P.sprint)}if(cr._o!==cop){cr._o=cop;cr.style.opacity=cop}
+ {const st_=$('sprintTag'),v_=P.sprint?1:0;if(st_._o!==v_){st_._o=v_;st_.style.opacity=v_}}
  hudT-=dt;if(hudT<=0){hudT=.1;const m=Math.floor(raidT/60),s=Math.floor(raidT%60);$('clock').textContent=`${m}:${String(s).padStart(2,'0')}`;$('clock').classList.toggle('low',raidT<90);
   $('exinfo').textContent=(EX.filter(e=>!e.open&&isFinite(e.openAt)).map(e=>{const r=Math.max(0,e.openAt-elapsed);return `${e.name} ${Math.floor(r/60)}:${String(Math.floor(r%60)).padStart(2,'0')} 後開放`}).concat(EX.filter(e=>e.cond==='power').map(e=>`${e.name}：先啟動${e.sw.name}`),EX.filter(e=>e.cond==='heli'&&!e.heliT).map(e=>`${e.name}：到停機坪呼叫`),EX.filter(e=>e.heliT>0).map(e=>`直升機 ${Math.ceil(e.heliT)} 秒後抵達`),EX.filter(e=>e.closeAt).map(e=>`直升機 ${Math.max(0,Math.ceil(e.closeAt-elapsed))} 秒後離開`)).join('　'))||'所有撤離點已開放';
   $('hpTxt').textContent=`生命 ${Math.ceil(P.hp)}`;const ar=P.armor,hm=P.helm;$('arTxt').textContent=(ar?`甲 ${Math.ceil(ar.dur)}`:'')+(hm?`　盔 ${Math.ceil(hm.dur)}`:'');
@@ -10622,6 +10631,27 @@ body.tdm #exinfo{display:none!important}
 #tdmSpec{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100000;background:rgba(12,14,11,.86);border:1px solid #ffffff2a;border-radius:6px;padding:10px 16px;text-align:center;color:#eae8dc;min-width:260px}
 #tdmSpec .sh{font-size:12px;color:#ff8a7a;letter-spacing:2px}#tdmSpec .sn{font-size:16px;margin:2px 0 8px}#tdmSpec .sb{display:flex;gap:8px;justify-content:center}#tdmSpec button{min-height:40px;min-width:48px;padding:0 14px;border:1px solid #ffffff33;background:#2a2c27;color:#eee;border-radius:4px;font-weight:700}
 #tdmSpec button.lv{background:#5a2a22;border-color:#a3473a}#tdmSpec small{display:block;margin-top:6px;color:#9a9a8c;font-size:11px}`;document.head.appendChild(st)}
+})();
+</script>
+
+<script>// ================= 畫質與手感（M11.0）：槍模光照跟著環境走、槍口焰照亮自己的槍與手、手機省掉看不出來的貼圖取樣 =================
+(function(){
+ // ---- 槍模光照：原本是固定方向、固定亮度（室外比世界暗一半、室內又太亮）。改成：太陽方向跟著視角換算、室內外自動調整亮度 ----
+ const hemiV=vmScene.children.find(o=>o.isHemisphereLight),KEY=new THREE.Vector3(.6,1,.4).normalize(),_d=new THREE.Vector3(),_w=new THREE.Vector3();
+ const VL={ind:0,t:0};window.VL=VL;
+ // 槍口焰點光源（只在槍模場景裡，常駐但平常亮度 0，不會因為燈光數量改變而重新編譯著色器）
+ const fl=new THREE.PointLight(lin(0xffb860),0,.9,2);vmScene.add(fl);VL.fl=fl;
+ function vmLight(dt){if(!vmSun||!hemiV)return;VL.t-=dt;if(VL.t<=0){VL.t=.2;VL.tgt=(typeof inside==='function'&&inside(P.pos.x,P.pos.z))?1:0}
+  VL.ind+=((VL.tgt||0)-VL.ind)*Math.min(1,dt*4);const ind=VL.ind;
+  _d.copy(SUNDIR).transformDirection(cam.matrixWorldInverse);// 太陽在相機座標裡的方向
+  _d.lerp(KEY,.4+ind*.45).normalize();vmSun.position.copy(_d);
+  vmSun.intensity=lerp(2.35,.7,ind);hemiV.intensity=lerp(.78,.5,ind);
+  // 槍口焰：跟世界裡的槍口光同步亮滅
+  if(typeof flashG!=='undefined'&&flashG.parent&&flashG.visible&&muzzleLight.intensity>0){flashG.getWorldPosition(_w);fl.position.copy(_w);fl.position.z+=.06;fl.color.copy(muzzleLight.color);fl.intensity=Math.min(6,muzzleLight.intensity*1.1)}else fl.intensity=0}
+ let lt=performance.now();const rr=window.renderRaid;window.renderRaid=function(){const n=performance.now(),dt=Math.min(.1,(n-lt)/1000);lt=n;try{vmLight(dt)}catch(e){}return rr.apply(this,arguments)};
+ // ---- 手機：法線／粗糙度／AO 貼圖的各向異性過濾 8→2（斜看遠處時的凹凸細節在 520p 畫面上看不出差別，但每個像素少很多次取樣）----
+ if(touchDev){const done=new WeakSet();const trim=late=>{scene.traverse(o=>{if(!o.material)return;for(const m of [].concat(o.material))for(const k of ['normalMap','roughnessMap','aoMap','metalnessMap']){const t=m[k];if(t&&!done.has(t)){done.add(t);if(t.anisotropy>2){const up=!!R.properties.get(t).__webglTexture;if(late&&up)continue;/*局中不重傳已上傳的貼圖，避免卡頓*/t.anisotropy=2;if(up)t.needsUpdate=true}}}})};
+  const sr=window.startRaid;window.startRaid=function(){const r=sr.apply(this,arguments);try{trim(0);setTimeout(()=>trim(1),4000)}catch(e){}return r}}
 })();
 </script>
 
