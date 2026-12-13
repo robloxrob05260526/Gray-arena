@@ -8973,7 +8973,7 @@ function renderLobby(){const me=$('lbMe'),fr=$('lbFr');if(!me||!fr||!lobbyPg||lo
  const mem=PARTY?Object.entries(PARTY.m||{}):[[AU.uid,myName]];const lead=myPartyLeader();const slots=[0,1,2].map(i=>{const m=mem[i];return m?`<span class="slot on">${esc(m[1])}${PARTY&&PARTY.lid===m[0]?'<i>隊長</i>':''}</span>`:'<span class="slot">空位</span>'}).join('');
  const qq=QR||(PARTY&&PARTY.q);
  setH(me,`<h3>出擊配對</h3><div class="slots">${slots}</div>
-  <div class="mdSel">${[['std','標準行動','正常搜刮撤離'],['crowd','人群偽裝','人人長一樣・誤殺路人會暴露・撤離 +¥20,000']].map(([k,n,d])=>`<button data-a="md" data-id="${k}" class="${RMD===k?'on':''}" ${QR||!lead?'disabled':''}><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+  <div class="mdSel">${[['std','標準行動','正常搜刮撤離'],['crowd','人群偽裝','人人長一樣・誤殺路人會暴露・撤離最多 +¥20,000']].map(([k,n,d])=>`<button data-a="md" data-id="${k}" class="${RMD===k?'on':''}" ${QR||!lead?'disabled':''}><b>${n}</b><small>${d}</small></button>`).join('')}</div>
   <label class="chk"><input type="checkbox" data-a="nofill" ${NOFILL?'checked':''} ${QR?'disabled':''}> 不補齊隊友（單人進入）</label>
   ${lead?`<button class="big pri" data-a="${QR?'rcancel':'rjoin'}">${QR?'取消配對':'開始配對'}</button>`:`<div class="qs" style="min-height:64px;line-height:64px">${qq?'隊長正在配對…':'等待隊長開始配對'}</div>`}
   <div class="qs" id="qs">${QR?'配對中…':''}</div>
@@ -9226,12 +9226,14 @@ function onResume(away){const R=RAID;if(!R||R.dead)return;R.resT=performance.now
 function setRp(e,d){if(!e||!d)return;const r=e.rp;if(d.ln&&d.ln!==r.lnSeen&&d.ll){r.lnSeen=d.ln;d.ll.forEach(i=>aiLootApply(crates[i]))}Object.assign(r,d);r.got=1;r.t=performance.now();if(d.fi)r.fire=performance.now();if(e.isBot===false&&d.hp!==undefined)e.hpNet=d.hp}
 function onRoom(path,data){const R=RAID;if(!R)return;const ps=path.split('/').filter(Boolean);
  if(!ps.length){if(data){if(data.pl)for(const u in data.pl)if(u!==R.me)setRp(R.av[u],data.pl[u]);if(data.bots&&!R.isHost)for(const b in data.bots)setRp(R.av[b],data.bots[b]);
-   if(data.ev&&data.ev[R.me])for(const k in data.ev[R.me])doEv(k,data.ev[R.me][k]);if(data.fx)for(const k in data.fx)R.seen.add(k)}return}
+   if(data.ev&&data.ev[R.me])for(const k in data.ev[R.me])doEv(k,data.ev[R.me][k]);if(data.fx)for(const k in data.fx)R.seen.add(k);
+   if(window.CROWD&&CROWD.net){if(data.cwk)CROWD.net(['cwk'],data.cwk);if(data.cw)CROWD.net(['cw'],data.cw)}}return}
  const a=ps[0];
  if(a==='pl'){if(ps.length===1){if(data)for(const u in data)if(u!==R.me)setRp(R.av[u],data[u])}else if(ps[1]!==R.me)setRp(R.av[ps[1]],data)}
  else if(a==='bots'&&!R.isHost){if(ps.length===1){if(data)for(const b in data)setRp(R.av[b],data[b])}else setRp(R.av[ps[1]],data)}
  else if(a==='ev'&&ps[1]===R.me){if(ps.length===3)doEv(ps[2],data);else if(ps.length===2&&data)for(const k in data)doEv(k,data[k])}
- else if(a==='fx'){if(ps.length===2)doFx(ps[1],data);else if(ps.length===1&&data)for(const k in data)doFx(k,data[k])}}
+ else if(a==='fx'){if(ps.length===2)doFx(ps[1],data);else if(ps.length===1&&data)for(const k in data)doFx(k,data[k])}
+ else if((a==='cw'||a==='cwk')&&window.CROWD&&CROWD.net)CROWD.net(ps,data)}
 function doEv(key,arr){const R=RAID;if(!R||R.seen.has(key)||!arr)return;R.seen.add(key);(Array.isArray(arr)?arr:Object.values(arr)).forEach(ev=>{
  if(ev.t==='h'){if(!P.dead){const g=avGroup(ev.f);hurtPlayer(ev.d,{g:g||{position:P.pos},amL:ev.am},!!ev.head,{who:ev.f||'未知玩家',w:ev.w||'',head:!!ev.head,ds:g?Math.round(Math.hypot(g.position.x-P.pos.x,g.position.z-P.pos.z)):0});if(P.dead)sendKC(ev.f,R.me,!!ev.head)}}
  else if(ev.t==='kc'){const e=R.av[ev.tgt];if(e)creditKill(e,!!ev.head)}
@@ -9880,14 +9882,14 @@ void main(){float h0=H(vUv);float o=0.;
 // NPC 變成「路人」：不會開槍，像玩家一樣跑點、搜箱子、蹲下、四處張望，聽到槍聲會逃。
 // 你得從「行為」認出真人；誤殺路人 → 你的位置在所有人畫面上標記 20 秒。AI 玩家也得先認出你才會開火。
 (function(){
- const CW=window.CROWD={on:false,next:false,rv:-99,RV:20};
+ const CW=window.CROWD={on:false,next:false,rv:-99,RV:20,list:[],base:0};
  const isCrowd=CW.isCrowd=e=>!!(e&&e.crowd&&!e.pid&&!e.remote&&!e.bot);
  const rnd=(a,b)=>a+Math.random()*(b-a);
  const clear=(x,z)=>{const c=ci(x,z);return c>=0&&!blocked[c]&&Math.abs(x)<WH-6&&Math.abs(z)<WH-6};
  // ---------- 生成：所有 NPC 改成玩家外觀 ----------
  const _se=window.spawnEnemy;window.spawnEnemy=function(x,z,o){if(!CW.on)return _se.apply(this,arguments);
   o=Object.assign({},o||{},{kind:'player',armored:false,elite:false});const st=!!o.sniper;delete o.sniper;if(o.wpn==='erifle')o.wpn='rifle';
-  const r=_se.call(this,x,z,o);const e=EN[EN.length-1];if(e){e.crowd=true;e.name='路人';e.stat=false;e.st='patrol';e.cwb=null;e.hx=x;e.hz=z;if(st)e.wpn='dmr'}return r};
+  const r=_se.call(this,x,z,o);const e=EN[EN.length-1];if(e){e.crowd=true;e.name='路人';e.stat=false;e.st='patrol';e.cwb=null;e.hx=x;e.hz=z;if(st)e.wpn='dmr';e.cwi=CW.list.length;CW.list.push(e)}return r};
  // ---------- 路人行為 ----------
  function near(e,R){const p=e.g.position,out=[];for(let i=0;i<crates.length&&out.length<40;i++){const c=crates[i];if(!c||c.kind==='body')continue;const d=Math.abs(c.x-e.hx)+Math.abs(c.z-e.hz);if(d<R)out.push(c)}return out}
  function speedPick(e,c){const r=Math.random();if(r<.5){c.spd=6.6;e.cr=0}else if(r<.88){c.spd=4.4;e.cr=0}else{c.spd=2.3;e.cr=1}}
@@ -9896,7 +9898,7 @@ void main(){float h0=H(vUv);float o=0.;
   if(tx===null){for(let i=0;i<12;i++){const a=Math.random()*6.283,r=rnd(10,40),x=(e.hx*.4+p.x*.6)+Math.cos(a)*r,z=(e.hz*.4+p.z*.6)+Math.sin(a)*r;if(clear(x,z)){tx=x;tz=z;break}}}
   if(tx===null){tx=p.x;tz=p.z}c.dx=tx;c.dz=tz;c.st='move';c.t=rnd(2.5,6);c.stk=0;c.lx=p.x;c.lz=p.z;speedPick(e,c);c.aim=false}
  function initC(e){const c={st:'idle',t:rnd(0,3),dx:0,dz:0,spd:4.4,aim:false,look:Math.random()*6.28};return c}
- CW.panic=function(x,z,r){if(!CW.on)return;for(const e of EN){if(!isCrowd(e)||e.dead)continue;const p=e.g.position,d=Math.hypot(p.x-x,p.z-z);if(d>(r||38)||Math.random()<.25)continue;
+ CW.panic=function(x,z,r){if(!CW.on||following())return;for(const e of EN){if(!isCrowd(e)||e.dead)continue;const p=e.g.position,d=Math.hypot(p.x-x,p.z-z);if(d>(r||38)||Math.random()<.25)continue;
   const c=e.cwb||(e.cwb=initC(e));const ax=(p.x-x)/(d||1),az=(p.z-z)/(d||1);let tx=p.x+ax*rnd(12,22),tz=p.z+az*rnd(12,22);
   if(!clear(tx,tz)){for(let i=0;i<10;i++){const a=Math.atan2(az,ax)+rnd(-1.4,1.4),rr=rnd(8,18);tx=p.x+Math.cos(a)*rr;tz=p.z+Math.sin(a)*rr;if(clear(tx,tz))break}}
   c.st='panic';c.dx=tx;c.dz=tz;c.spd=6.6;e.cr=0;c.t=rnd(3,6);c.aim=Math.random()<.4;c.crate=null}};
@@ -9907,7 +9909,7 @@ void main(){float h0=H(vUv);float o=0.;
    if(d<1.1||(c.st==='panic'&&c.t<=0)){if(c.crate&&c.st==='move'){c.st='loot';c.t=rnd(3,9);e.cr=Math.random()<.35?1:0;e.face=Math.atan2(c.crate.x-p.x,c.crate.z-p.z)}
     else{c.st='idle';c.t=rnd(.8,4);c.look=e.face;c.aim=Math.random()<.35;if(c.st==='panic')e.cr=1}}}
   else if(c.st==='loot'){if(c.crate)e.face=Math.atan2(c.crate.x-p.x,c.crate.z-p.z);if(c.t<=0){if(Math.random()<.4){c.st='idle';c.t=rnd(.5,2.5);c.look=e.face;c.aim=Math.random()<.5}else next(e,c)}}
-  else{e.face=c.look+Math.sin(elapsed*.9+p.x)*.9;if(c.t<=0)next(e,c)}}
+  else{e.face=c.look+Math.sin(elapsed*.9+e.hx)*.9;if(c.t<=0)next(e,c)}}
  function tail(e,dt){const p=P.pos,dist=Math.hypot(p.x-e.g.position.x,p.z-e.g.position.z),c=e.cwb;
   e.g.rotation.y+=angD(e.g.rotation.y,e.face)*Math.min(1,dt*8);e.aimPitch=c&&c.aim?-.04:0;
   if(e.flinch>.4&&e.hitDir){e.g.position.addScaledVector(e.hitDir,dt*1.4*e.flinch);collide(e.g.position,.35)}e.flinch=Math.max(0,e.flinch-dt*4);e.ping=Math.max(0,(e.ping||0)-dt);
@@ -9915,13 +9917,42 @@ void main(){float h0=H(vUv);float o=0.;
   if(e.A){const cb=!!(c&&c.aim),near=dist<30,step=near?(touchDev&&dist>=12?.033:0):dist<70?.1:.25;e.animT+=dt;const j=1+(e.animJ||(e.animJ=.05+Math.random()*.4));
    if(!e.g.visible){if(e.animT>1.5*j&&animOK(false)){animSoldier(e,e.animT,e.moving,cb,e.aimPitch,!!e.cr,false);e.animT=0}}
    else if(e.animT>=step*j&&animOK(near)){animSoldier(e,e.animT,e.moving,cb,e.aimPitch,!!e.cr,near);e.animT=0}}}
- const _eu=window.eUpdate;window.eUpdate=function(e,dt){if(CW.on&&isCrowd(e)&&!e.dead){const q=e.g.position;if(Math.abs(q.x-P.pos.x)+Math.abs(q.z-P.pos.z)>170){e._fa=(e._fa||0)+dt;if(e._fa<.4)return;dt=e._fa;e._fa=0}else if(e._fa){dt+=e._fa;e._fa=0}brain(e,Math.min(dt,.6));tail(e,Math.min(dt,.6));return}return _eu.apply(this,arguments)};
+ const _eu=window.eUpdate;window.eUpdate=function(e,dt){if(CW.on&&isCrowd(e)&&!e.dead){const q=e.g.position;if(Math.abs(q.x-P.pos.x)+Math.abs(q.z-P.pos.z)>170){e._fa=(e._fa||0)+dt;if(e._fa<.4)return;dt=e._fa;e._fa=0}else if(e._fa){dt+=e._fa;e._fa=0}const d6=Math.min(dt,.6);if(e.cwb&&e.cwb.net&&following())follow(e,d6);else brain(e,d6);tail(e,d6);return}return _eu.apply(this,arguments)};
  // 槍聲 → 附近路人逃跑
  const _gs=window.gunSnd;window.gunSnd=function(){const o=arguments[6];try{if(CW.on&&running&&o&&!o.amb){if(o.own)CW.panic(P.pos.x,P.pos.z,40);else if(o.x!==undefined)CW.panic(o.x,o.z,38)}}catch(e){}return _gs.apply(this,arguments)};
  // ---------- 誤殺路人 → 暴露 ----------
- const _he=window.hitEnemy;window.hitEnemy=function(e){const cr=CW.on&&isCrowd(e)&&!e.dead;const r=_he.apply(this,arguments);
-  if(cr){if(e.dead&&!e._cd){e._cd=1;CW.rv=elapsed+CW.RV;try{sfx.hit&&tone(220,.25,'sawtooth',.07)}catch(_){}htoast('你誤殺了路人！位置暴露 '+CW.RV+' 秒')}else if(!e.dead)CW.panic(e.g.position.x,e.g.position.z,12)}
-  return r};
+ const _he=window.hitEnemy;window.hitEnemy=function(e){const cr=CW.on&&isCrowd(e)&&!e.dead;if(cr)CW.civ=1;try{const r=_he.apply(this,arguments);
+  if(cr){if(e.dead&&!e._cd){e._cd=1;if(!CW.silent){P.kills=Math.max(0,P.kills-1);netKill(e)}if(CW.silent)return r;CW.rv=elapsed+CW.RV;try{sfx.hit&&tone(220,.25,'sawtooth',.07)}catch(_){}htoast('你誤殺了路人！位置暴露 '+CW.RV+' 秒')}else if(!e.dead)CW.panic(e.g.position.x,e.g.position.z,12)}
+  return r}finally{CW.civ=0}};
+ // 誤殺路人不算擊殺（任務／成就不計）
+ const _me=window.metaEv;if(_me)window.metaEv=function(ev){if(CW.civ&&ev==='kill')return;return _me.apply(this,arguments)};
+ // ---------- 連線同步：路人由房主統一模擬，其他玩家照房主的路線走 ----------
+ // 原本每台手機各自隨機模擬路人，幾秒後兩邊看到的人群就完全不同（你以為躲在人群裡，對手畫面上你是一個人）。
+ const RR=()=>window.RN&&RN.raid,ST={idle:0,move:1,panic:2,loot:3},STN=['idle','move','panic','loot'];
+ const humans=()=>{const R=RR();if(!R)return false;for(const e of EN)if(e.pid&&e.isBot===false&&!e.gone)return true;return false};
+ const following=()=>{const R=RR();return !!(CW.on&&R&&!R.isHost&&performance.now()-(CW.lastNet||-1e9)<8000)};
+ function netKill(e){const R=RR();if(!R||!humans()||e.cwi===undefined||e.cwi>=CW.base)return;try{NET.db.put('rooms/'+R.rid+'/cwk/'+e.cwi,1)}catch(_){}}
+ function silentKill(e){if(!e||e.dead)return;const sv={k:P.kills,d:P.dmgDealt,kb:window.killBanner,hm:window.hitMark,sk:sfx.kill,dn:window.dmgNum};
+  CW.silent=1;window.killBanner=()=>{};window.hitMark=()=>{};sfx.kill=()=>{};window.dmgNum=()=>{};
+  try{_he.call(window,e,1e5,'body',e.g.position.clone().setY((e.y0||0)+1),true)}catch(_){}finally{CW.silent=0;P.kills=sv.k;P.dmgDealt=sv.d;window.killBanner=sv.kb;window.hitMark=sv.hm;sfx.kill=sv.sk;window.dmgNum=sv.dn}}
+ const r1=v=>Math.round(v*10)/10;
+ function pack(e){const c=e.cwb||(e.cwb=initC(e)),p=e.g.position;return [e.cwi,r1(p.x),r1(p.z),ST[c.st]||0,r1(c.dx),r1(c.dz),Math.round(c.spd*10),e.cr?1:0,Math.round((c.st==='loot'?e.face:c.look)*100)/100,c.aim?1:0]}
+ let seq=0,lastFull=0;const sent=[];
+ function hostSend(){const R=RR();if(!CW.on||!running||!R||!R.isHost||R.dead||!humans())return;const now=performance.now(),full=now-lastFull>2500,a=[];
+  for(let i=0;i<CW.base;i++){const e=CW.list[i];if(!e||e.dead)continue;const q=pack(e),sig=q.slice(3).join(',');if(full||sent[i]!==sig){sent[i]=sig;a.push(q)}}
+  if(full)lastFull=now;if(!a.length)return;try{NET.db.put('rooms/'+R.rid+'/cw',{s:++seq,f:full?1:0,n:CW.base,a})}catch(_){}}
+ CW.net=function(ps,data){const R=RR();if(!CW.on||!R||!data)return;
+  if(ps[0]==='cwk'){if(ps.length>1){const e=CW.list[+ps[1]];if(+ps[1]<CW.base&&e&&!e.dead)silentKill(e)}else for(const k in data){const e=CW.list[+k];if(+k<CW.base&&e&&!e.dead)silentKill(e)}return}
+  if(R.isHost||!Array.isArray(data.a))return;CW.lastNet=performance.now();const alive=data.f?new Set():null;
+  for(const q of data.a){const i=q[0];if(alive)alive.add(i);if(i>=CW.base)continue;const e=CW.list[i];if(!e||e.dead)continue;const c=e.cwb||(e.cwb=initC(e)),p=e.g.position;
+   c.net=1;c.st=STN[q[3]]||'idle';c.dx=q[4];c.dz=q[5];c.spd=q[6]/10;e.cr=q[7];c.look=q[8];c.aim=!!q[9];if(c.st==='loot')e.face=q[8];
+   const ex=q[1]-p.x,ez=q[2]-p.z,d=Math.hypot(ex,ez);if(d>4){p.x=q[1];p.z=q[2];collide(p,.35);c.cx=0;c.cz=0}else{c.cx=ex;c.cz=ez}}
+  if(alive)for(let i=0;i<CW.base;i++){const e=CW.list[i];if(e&&!e.dead&&!alive.has(i)&&Math.min(data.n||0,CW.base)>i)silentKill(e)}};
+ function follow(e,dt){const c=e.cwb,p=e.g.position;e.moving=0;
+  if(c.cx||c.cz){const k=Math.min(1,dt*2.5);p.x+=c.cx*k;p.z+=c.cz*k;c.cx*=1-k;c.cz*=1-k;if(Math.abs(c.cx)+Math.abs(c.cz)<.05)c.cx=c.cz=0}
+  if(c.st==='move'||c.st==='panic'){if(Math.hypot(c.dx-p.x,c.dz-p.z)>1.1)go(e,c.dx,c.dz,c.spd,dt)}
+  else if(c.st==='idle')e.face=c.look+Math.sin(elapsed*.9+e.hx)*.9}
+ setInterval(()=>{try{hostSend()}catch(_){}},500);
  CW.revealed=()=>CW.on&&elapsed<CW.rv;
  // AI 玩家：要先「認出」你才會開火（你開槍、被暴露、或貼太近露出破綻）；認出後記住 15 秒
  CW.botVis=(b,t,me)=>{if(!CW.on)return 1;if(t.kind==='npc')return 0;const id=b.idm||(b.idm={}),k=t.kind==='me'?'me':(t.e&&t.e.pid)||'?';
@@ -9938,11 +9969,12 @@ void main(){float h0=H(vUv);float o=0.;
 #cwRv{position:fixed;left:50%;top:110px;transform:translateX(-50%);z-index:31;pointer-events:none;font:800 15px sans-serif;color:#fff;background:rgba(200,30,20,.82);padding:6px 14px;border-radius:6px;display:none;box-shadow:0 0 18px rgba(255,40,30,.6)}`;document.head.appendChild(st);
  const tag=document.createElement('div');tag.id='cwTag';tag.textContent='人群偽裝';document.body.appendChild(tag);
  const rvEl=document.createElement('div');rvEl.id='cwRv';document.body.appendChild(rvEl);
- function on(){CW.on=true;CW.rv=-99;tag.style.display='block'}
+ function on(){CW.on=true;CW.rv=-99;CW.list=[];CW.base=0;CW.lastNet=0;seq=0;lastFull=0;sent.length=0;tag.style.display='block'}
  function off(){CW.on=false;CW.rv=-99;tag.style.display='none';rvEl.style.display='none';EN.forEach(e=>{if(e._rvm)e._rvm.visible=false})}
- const _sr=window.startRaid;window.startRaid=function(){const c=!!CW.next;if(CW.on)off();if(c)on();const r=_sr.apply(this,arguments);
+ const _sr=window.startRaid;window.startRaid=function(){const c=!!CW.next;if(CW.on)off();if(c)on();const r=_sr.apply(this,arguments);if(c)CW.base=CW.list.length;
   if(c&&!running)off();else if(c){toast('人群偽裝：所有人看起來都一樣');setTimeout(()=>{if(CW.on)htoast('路人不會開槍。看行為找出真人，誤殺路人會暴露位置')},1600)}return r};
- const _er=window.endRaid;window.endRaid=function(ok){const was=CW.on;const r=_er.apply(this,arguments);if(was){if(ok){S.money+=20000;try{save()}catch(e){}htoast('人群偽裝撤離獎勵 ¥20,000')}off()}return r};
+ // 撤離獎勵依待的時間計算（滿 8 分鐘拿全額 ¥20,000），避免空手進場馬上撤離刷錢
+ const _er=window.endRaid;window.endRaid=function(ok){const was=CW.on,el=elapsed||0;const r=_er.apply(this,arguments);if(was){if(ok){const b=Math.round(20000*Math.min(1,el/480)/1000)*1000;if(b>0){S.money+=b;try{save()}catch(e){}htoast('人群偽裝撤離獎勵 ¥'+b.toLocaleString()+(b<20000?'（待滿 8 分鐘可拿 ¥20,000）':''))}else htoast('人群偽裝：待滿 8 分鐘撤離可拿 ¥20,000')}off()}return r};
  // ---------- 每幀 ----------
  let hT=0,lt=performance.now();const _pt=window.plTick;window.plTick=function(){const now=performance.now(),dt=Math.min(.1,(now-lt)/1000);lt=now;
   if(CW.on&&running){hT-=dt;if(hT<=0){hT=.1;const rv=CW.revealed(),ovl=(typeof invOpen!=='undefined'&&invOpen)||(typeof mapOpen!=='undefined'&&mapOpen);/* 背包／搜箱／地圖開著時不要蓋在面板上 */tag.style.display=ovl?'none':'block';rvEl.style.display=rv&&!ovl?'block':'none';if(rv)rvEl.textContent='⚠ 位置暴露中 '+Math.ceil(CW.rv-elapsed)+' 秒';
