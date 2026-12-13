@@ -99,7 +99,7 @@ function alive(R){let a=0,b=0;const add=(team,ok)=>{if(!ok)return;if(team===R.te
 function hud(R,c){let el=document.getElementById('tdmHud');if(!el){el=document.createElement('div');el.id='tdmHud';document.body.appendChild(el)}el.style.display=(typeof invOpen!=='undefined'&&invOpen)?'none':'';
  const n=[0,0];R.teams.forEach((t,i)=>{n[i===R.team?0:1]=t.m.length});const dots=(k,tot,cl)=>Array.from({length:tot},(_,i)=>`<i class="${i<k?cl:''}"></i>`).join('');
  const h=`<span class="tA">我方</span>${dots(c[0],n[0],'a')}<b>${TIERS[TDM.tr].n}</b>${dots(c[1],n[1],'b')}<span class="tB">敵方</span>`;if(el._h!==h){el._h=h;el.innerHTML=h}}
-function mon(){const R=window.RAID;if(!TDM.on||!R||ST.fin)return;if(W.on){if(walls.length>AR.walls.length)W.walls.push(...walls.splice(AR.walls.length));if(aabbs.length>AR.aabbs.length)W.aabbs.push(...aabbs.splice(AR.aabbs.length))}if(W.on)for(let i=scene.children.length-1;i>=0;i--){const o=scene.children[i];if(o.userData&&o.userData.fs&&o!==W.g&&o!==AR.g){scene.remove(o);W.g.add(o);W.list.push(o)}}const c=alive(R);hud(R,c);
+function mon(){const R=window.RAID;if(!TDM.on||!R||ST.fin)return;for(let i=crates.length-1;i>=fixedCrates;i--)if(!crates[i].tdmPid)crates.splice(i,1);if(W.on){if(walls.length>AR.walls.length)W.walls.push(...walls.splice(AR.walls.length));if(aabbs.length>AR.aabbs.length)W.aabbs.push(...aabbs.splice(AR.aabbs.length))}if(W.on)for(let i=scene.children.length-1;i>=0;i--){const o=scene.children[i];if(o.userData&&o.userData.fs&&o!==W.g&&o!==AR.g){scene.remove(o);W.g.add(o);W.list.push(o)}}const c=alive(R);hud(R,c);
  if(P.dead&&!ST.dgSent){ST.dgSent=true;sendDG(R)}tkScan(R);
  if(!ST.res){if(c[1]===0&&c[0]>0){ST.res='win';tone(660,.25,'sine',.1);tone(990,.35,'sine',.08,.15);
    if(P.dead)setTimeout(()=>finalEnd(false,'陣亡'),2600);else{raidT=Math.min(raidT,LOOTT);banner('敵方全滅・勝利！',`再給你 ${LOOTT} 秒，把還沒搜的屍體搜完`)}}
@@ -148,6 +148,8 @@ const _sr=window.startRaid;window.startRaid=function(){const nx=TDM.next;TDM.nex
 // 自己（房主）親手打倒 AI：原版會生成隨機物資屍體，換成 5v5 的真實裝備屍體（戰鬥中隨時可搜）
 const _he=window.hitEnemy;window.hitEnemy=function(e){const was=e&&e.dead,r=_he.apply(this,arguments);
  if(TDM.on&&e&&!was&&e.dead&&e.pid&&window.RAID){for(let i=crates.length-1;i>=fixedCrates;i--){const c=crates[i];if(c.e===e&&!c.tdmPid)crates.splice(i,1)}TDM.body(e,window.RAID)}return r};
+// 5v5 局內不能有任何 NPC：只允許真人／AI 玩家（kind:'player'）
+const _se=window.spawnEnemy;window.spawnEnemy=function(x,z,o){if(TDM.on&&!(o&&o.kind==='player'))return;return _se.apply(this,arguments)};
 const _up=window.update;window.update=function(dt){const r=_up.apply(this,arguments);if(TDM.on&&ST.spec&&P.dead)specCam(dt);return r};
 const _ra=window.regionAt;window.regionAt=function(x,z){return TDM.on?TDM.REG:_ra.apply(this,arguments)};
 if(typeof window.coreDoorNear==='function'){const _cd=window.coreDoorNear;window.coreDoorNear=function(){return TDM.on?null:_cd.apply(this,arguments)}}
