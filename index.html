@@ -8931,7 +8931,7 @@ function renderLobby(){const me=$('lbMe'),fr=$('lbFr');if(!me||!fr||!lobbyPg||lo
   ${RMD==='tdm'?'':`<label class="chk"><input type="checkbox" data-a="nofill" ${NOFILL?'checked':''} ${QR?'disabled':''}> 不補齊隊友（單人進入）</label>`}
   ${lead?`<button class="big pri" data-a="${QR?'rcancel':'rjoin'}">${QR?'取消配對':'開始配對'}</button>`:`<div class="qs" style="min-height:64px;line-height:64px">${qq?'隊長正在配對…':'等待隊長開始配對'}</div>`}
   <div class="qs" id="qs">${QR?'配對中…':''}</div>
-  <small>${RMD==='tdm'?'5v5：兩隊各 5 人（可和好友組隊），缺的位置由 AI 補滿，AI 強度看段位。不能搜物資、只用自己帶的裝備；只有一條命，打倒的敵人戰鬥中隨時可以搜他身上的裝備，消滅對方全隊獲勝。三種場只差進場要帶多少錢的總配置。每場都算段位（和撤離共用同一個段位）：贏了加分（擊殺、活到最後再多加），輸了扣分。':'每局六支隊伍（出生點彼此分散），每隊最多 3 人，缺的位置由 AI 補滿。可以和好友組隊（右邊按「組隊」）。'}</small>
+  <small>${RMD==='tdm'?'5v5：兩隊各 5 人（可和好友組隊），缺的位置由 AI 補滿，AI 強度看段位。不能搜物資、只用自己帶的裝備；只有一條命，打倒的敵人戰鬥中隨時可以搜他身上的裝備（局內沒有物資箱和 NPC），消滅對方全隊獲勝，勝方另有 30 秒搜刮戰利品。三種場只差進場要帶多少錢的總配置。每場都算段位（和撤離共用同一個段位）：贏了加分（擊殺、活到最後再多加），輸了扣分。':'每局六支隊伍（出生點彼此分散），每隊最多 3 人，缺的位置由 AI 補滿。可以和好友組隊（右邊按「組隊」）。'}</small>
   <div class="row" style="border:0;gap:6px">${PARTY&&mem.length>1?'<button data-a="pleave">離開隊伍</button>':''}<button data-a="${inQueue?'qcancel':'qjoin'}">${inQueue?'取消隨機配對':'隨機單挑'}</button><button data-a="logout">登出</button></div>
   <div class="row" style="border:0"><b>${esc(myName)}</b><span style="color:#9a9a8c">單挑 勝 ${stats.w}・敗 ${stats.l}</span><button onclick="window.openProfile&&openProfile()">我的資料／兌換碼</button></div>`);
  if(PARTY&&window.TDM)TDM.pubVal(PARTY,db,AU);const reqs=Object.keys(REQ),invs=Object.keys(INV);
@@ -10233,7 +10233,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('#hub .tab');if(t
 (function(){
 const TDM=window.TDM={on:false,next:null};
 const TIERS=TDM.TIERS=[{n:'普通',min:0,c:'#b9c1a8',bonus:3000},{n:'菁英',min:15000,c:'#e2b24a',bonus:8000},{n:'瘋狂',min:50000,c:'#ff6a4d',bonus:20000}];
-const MATCH=480,LOOTT=45;
+const MATCH=480,LOOTT=30;
 // ---------- 地圖「舊城後巷」：約 128×80 公尺的老城區街巷，三條路線（北巷、中央廣場、南街）＋ 4 棟可進入的建築 ----------
 // 座標：x 往東、z 往南。A 隊在西（x<-50），B 隊在東（x>50）；整張圖以中心點對稱，兩邊完全公平。
 const AR=TDM.AR={g:null,walls:[],aabbs:[],indoor:[],blk:null,los:null,props:0,ready:false};
@@ -10313,7 +10313,7 @@ function buildArena(){amats();AR.dec=[];
   // 隔間：與門錯開，室內有櫃台
   const pz=sg>0?-20.5:20.5,pa=sg>0?[-22.6,-15]:[15,22.6];wall(pa[0],pa[1],pz,'x',4.4,.25,'plaster',[[sg>0?-19:19,1.6,0,2.4]]);
   const [cx,cz]=T(-11,-16.5);bx(cx,.55,cz,4,1.1,.8,'wood');const [sx2,sz2]=T(-21.8,-25);bx(sx2,1,sz2,.6,2,3,'shelf');const [sx3,sz3]=T(-8,-26.8);bx(sx3,1,sz3,3,2,.6,'shelf');
-  AR.pp.push(['crate',...T(-19,-24),0],['crate',...T(-19.6,-23.2),1.2],['barrel',...T(-7.4,-14.4),0],['bag',...T(-12.6,-27),0])};
+  AR.pp.push(['barrel',...T(-19,-24),0],['barrel',...T(-19.6,-23.2),1.2],['barrel',...T(-7.4,-14.4),0],['bag',...T(-12.6,-27),0])};
  AR.pp=[];shop(1);shop(-1);
  // 兩層樓車庫（東北二／西南二）：一樓大鐵捲門口、樓梯上二樓，二樓窗戶俯瞰廣場與大道
  const gar=(sg)=>{const T=(x,z)=>sg>0?[x,z]:[-x,-z];const [ax0,az0]=T(6,-28),[ax1,az1]=T(23,-13),x0=Math.min(ax0,ax1),x1=Math.max(ax0,ax1),z0=Math.min(az0,az1),z1=Math.max(az0,az1),t=.4,F=4.5,TOP=8.6;
@@ -10344,7 +10344,7 @@ function buildArena(){amats();AR.dec=[];
   bx(X(-50),3,-10.5,1,6,5,'cwall');bx(X(-50),3,10.5,1,6,5,'cwall');
   block(Math.min(X(-58),X(-53)),-5,Math.max(X(-58),X(-53)),5,3.6,'cwall',[s<0?'e':'w','n','s'],51);
   bx(X(-54.5),.5,-9,3,1,1,'trim');bx(X(-54.5),.5,9,3,1,1,'trim');
-  AR.pp.push(['barrier',X(-52),-22,Math.PI/2],['barrier',X(-52),22,Math.PI/2],['crate',X(-62),-30,.3],['crate',X(-62.3),-29.2,0,1,.35],['barrel',X(-62.5),31,0],['barrel',X(-61.9),31.6,0],['ubox',X(-63.6),-16,s<0?Math.PI/2:-Math.PI/2],['lamp',X(-60),-37,0],['lamp',X(-60),37,Math.PI]);
+  AR.pp.push(['barrier',X(-52),-22,Math.PI/2],['barrier',X(-52),22,Math.PI/2],['barrel',X(-62),-30,.3],['barrel',X(-62.5),31,0],['barrel',X(-61.9),31.6,0],['ubox',X(-63.6),-16,s<0?Math.PI/2:-Math.PI/2],['lamp',X(-60),-37,0],['lamp',X(-60),37,Math.PI]);
  }
  // ===== 中央廣場 =====
  bx(0,.3,0,7,.6,7,'cwall');bx(0,.9,0,5.6,.6,5.6,'trim');bx(0,3,0,1.8,4.2,1.8,'cwall');bx(0,5.4,0,2.4,.5,2.4,'trim');   // 紀念碑
@@ -10356,10 +10356,10 @@ function buildArena(){amats();AR.dec=[];
   // 中路街道：車、路障、垃圾桶
   AR.pp.push(['car',...P(-38,-8.5),Math.PI/2],['car',...P(-26,8.2),Math.PI/2+.08],['barrier',...P(-44,2.5),0],['barrier',...P(-43.2,1.2),.4],['barrier',...P(-20,-2),Math.PI/2],
    ['trash',...P(-31,-12.2),0],['trash',...P(-30.1,-12.2),0],['bag',...P(-32,-11.8),0],['hydrant',...P(-35,12.5),Math.PI],['lamp',...P(-18,-12.4),0],['lamp',...P(-40,12.6),Math.PI],['lamp',...P(-8,12.6),Math.PI],
-   ['crate',...P(-15.5,10),0],['crate',...P(-15.5,10.9),.2],['crate',...P(-15.3,10.4),0,1,.35],['cement',...P(-10,9),.3],['cement',...P(-10.2,9.2),1.1,1,.18]);
+   ['barrel',...P(-15.5,10),0],['barrel',...P(-15.5,10.9),.2],['cement',...P(-10,9),.3],['cement',...P(-10.2,9.2),1.1,1,.18]);
   // 北巷（對稱側＝南街）：車、路障、木箱堆、垃圾、冷氣
   AR.pp.push(['car',...P(-36,-31),Math.PI/2],['barrier',...P(-16,-36.6),0],['barrier',...P(-14.4,-36.6),0],['barrier',...P(-22,-29.4),0],['trash',...P(-44.5,-38.6),0],['trash',...P(-43.6,-38.6),0],['bag',...P(-42.8,-38.3),.5],['bag',...P(-45.3,-38.2),1],
-   ['crate',...P(20,-37.6),0],['crate',...P(20.9,-37.6),.1],['crate',...P(20.4,-37.6),0,1,.35],['stove',...P(26,-38.4),0],['tyre',...P(-28,-38.8),0],['lamp',...P(-30,-38.6),0],['lamp',...P(12,-38.6),0],['lamp',...P(40,-38.6),0],['hydrant',...P(8,-29.2),0],
+   ['barrel',...P(20,-37.6),0],['barrel',...P(20.9,-37.6),.1],['stove',...P(26,-38.4),0],['tyre',...P(-28,-38.8),0],['lamp',...P(-30,-38.6),0],['lamp',...P(12,-38.6),0],['lamp',...P(40,-38.6),0],['hydrant',...P(8,-29.2),0],
    ['ubox',...P(-48,-37.8),0],['ubox',...P(34,-37.8),0]);
   // 大垃圾箱（鐵皮）
   {const [x,z]=P(25,-30.5);bx(x,.75,z,2.6,1.5,1.4,'corr');bx(x,1.55,z,2.7,.1,1.5,'frame',false)}
@@ -10501,7 +10501,7 @@ function alive(R){let a=0,b=0;const add=(team,ok)=>{if(!ok)return;if(team===R.te
 function hud(R,c){let el=document.getElementById('tdmHud');if(!el){el=document.createElement('div');el.id='tdmHud';document.body.appendChild(el)}el.style.display=(typeof invOpen!=='undefined'&&invOpen)?'none':'';
  const n=[0,0];R.teams.forEach((t,i)=>{n[i===R.team?0:1]=t.m.length});const dots=(k,tot,cl)=>Array.from({length:tot},(_,i)=>`<i class="${i<k?cl:''}"></i>`).join('');
  const h=`<span class="tA">我方</span>${dots(c[0],n[0],'a')}<b>${TIERS[TDM.tr].n}</b>${dots(c[1],n[1],'b')}<span class="tB">敵方</span>`;if(el._h!==h){el._h=h;el.innerHTML=h}}
-function mon(){const R=window.RAID;if(!TDM.on||!R||ST.fin)return;if(W.on){if(walls.length>AR.walls.length)W.walls.push(...walls.splice(AR.walls.length));if(aabbs.length>AR.aabbs.length)W.aabbs.push(...aabbs.splice(AR.aabbs.length))}if(W.on)for(let i=scene.children.length-1;i>=0;i--){const o=scene.children[i];if(o.userData&&o.userData.fs&&o!==W.g&&o!==AR.g){scene.remove(o);W.g.add(o);W.list.push(o)}}const c=alive(R);hud(R,c);
+function mon(){const R=window.RAID;if(!TDM.on||!R||ST.fin)return;for(let i=crates.length-1;i>=fixedCrates;i--)if(!crates[i].tdmPid)crates.splice(i,1);if(W.on){if(walls.length>AR.walls.length)W.walls.push(...walls.splice(AR.walls.length));if(aabbs.length>AR.aabbs.length)W.aabbs.push(...aabbs.splice(AR.aabbs.length))}if(W.on)for(let i=scene.children.length-1;i>=0;i--){const o=scene.children[i];if(o.userData&&o.userData.fs&&o!==W.g&&o!==AR.g){scene.remove(o);W.g.add(o);W.list.push(o)}}const c=alive(R);hud(R,c);
  if(P.dead&&!ST.dgSent){ST.dgSent=true;sendDG(R)}tkScan(R);
  if(!ST.res){if(c[1]===0&&c[0]>0){ST.res='win';tone(660,.25,'sine',.1);tone(990,.35,'sine',.08,.15);
    if(P.dead)setTimeout(()=>finalEnd(false,'陣亡'),2600);else{raidT=Math.min(raidT,LOOTT);banner('敵方全滅・勝利！',`再給你 ${LOOTT} 秒，把還沒搜的屍體搜完`)}}
@@ -10550,6 +10550,8 @@ const _sr=window.startRaid;window.startRaid=function(){const nx=TDM.next;TDM.nex
 // 自己（房主）親手打倒 AI：原版會生成隨機物資屍體，換成 5v5 的真實裝備屍體（戰鬥中隨時可搜）
 const _he=window.hitEnemy;window.hitEnemy=function(e){const was=e&&e.dead,r=_he.apply(this,arguments);
  if(TDM.on&&e&&!was&&e.dead&&e.pid&&window.RAID){for(let i=crates.length-1;i>=fixedCrates;i--){const c=crates[i];if(c.e===e&&!c.tdmPid)crates.splice(i,1)}TDM.body(e,window.RAID)}return r};
+// 5v5 局內不能有任何 NPC：只允許真人／AI 玩家（kind:'player'）
+const _se=window.spawnEnemy;window.spawnEnemy=function(x,z,o){if(TDM.on&&!(o&&o.kind==='player'))return;return _se.apply(this,arguments)};
 const _up=window.update;window.update=function(dt){const r=_up.apply(this,arguments);if(TDM.on&&ST.spec&&P.dead)specCam(dt);return r};
 const _ra=window.regionAt;window.regionAt=function(x,z){return TDM.on?TDM.REG:_ra.apply(this,arguments)};
 if(typeof window.coreDoorNear==='function'){const _cd=window.coreDoorNear;window.coreDoorNear=function(){return TDM.on?null:_cd.apply(this,arguments)}}
