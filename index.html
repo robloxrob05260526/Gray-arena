@@ -8978,7 +8978,7 @@ function renderLobby(){const me=$('lbMe'),fr=$('lbFr');if(!me||!fr||!lobbyPg||lo
   ${RMD==='tdm'?'':`<label class="chk"><input type="checkbox" data-a="nofill" ${NOFILL?'checked':''} ${QR?'disabled':''}> 不補齊隊友（單人進入）</label>`}
   ${lead?`<button class="big pri" data-a="${QR?'rcancel':'rjoin'}">${QR?'取消配對':'開始配對'}</button>`:`<div class="qs" style="min-height:64px;line-height:64px">${qq?'隊長正在配對…':'等待隊長開始配對'}</div>`}
   <div class="qs" id="qs">${QR?'配對中…':''}</div>
-  <small>${RMD==='tdm'?'5v5：兩隊各 5 人（可和好友組隊），缺的位置由 AI 補滿，AI 強度看段位。不能搜物資、只用自己帶的裝備；只有一條命，打倒的敵人可以搜他身上的裝備，消滅對方全隊獲勝。三種場只差進場要帶多少錢的總配置。':'每局六支隊伍（出生點彼此分散），每隊最多 3 人，缺的位置由 AI 補滿。可以和好友組隊（右邊按「組隊」）。'}</small>
+  <small>${RMD==='tdm'?'5v5：兩隊各 5 人（可和好友組隊），缺的位置由 AI 補滿，AI 強度看段位。不能搜物資、只用自己帶的裝備；只有一條命，打倒的敵人戰鬥中隨時可以搜他身上的裝備，消滅對方全隊獲勝。三種場只差進場要帶多少錢的總配置。':'每局六支隊伍（出生點彼此分散），每隊最多 3 人，缺的位置由 AI 補滿。可以和好友組隊（右邊按「組隊」）。'}</small>
   <div class="row" style="border:0;gap:6px">${PARTY&&mem.length>1?'<button data-a="pleave">離開隊伍</button>':''}<button data-a="${inQueue?'qcancel':'qjoin'}">${inQueue?'取消隨機配對':'隨機單挑'}</button><button data-a="logout">登出</button></div>
   <div class="row" style="border:0"><b>${esc(myName)}</b><span style="color:#9a9a8c">單挑 勝 ${stats.w}・敗 ${stats.l}</span><button onclick="window.openProfile&&openProfile()">我的資料／兌換碼</button></div>`);
  if(PARTY&&window.TDM)TDM.pubVal(PARTY,db,AU);const reqs=Object.keys(REQ),invs=Object.keys(INV);
@@ -10539,13 +10539,13 @@ function sendDG(R){const its=[];for(const k in S.eq)if(S.eq[k])its.push(S.eq[k])
 // ---------- 對局流程 ----------
 const ST={iv:0,spec:null,res:null,fin:false,dgSent:false,endT:0};
 function alive(R){let a=0,b=0;const add=(team,ok)=>{if(!ok)return;if(team===R.team)a++;else b++};add(R.team,running&&!P.dead);for(const k in R.av){const e=R.av[k];add(e.team,!e.dead&&!e.gone)}return [a,b]}
-function hud(R,c){let el=document.getElementById('tdmHud');if(!el){el=document.createElement('div');el.id='tdmHud';document.body.appendChild(el)}
+function hud(R,c){let el=document.getElementById('tdmHud');if(!el){el=document.createElement('div');el.id='tdmHud';document.body.appendChild(el)}el.style.display=(typeof invOpen!=='undefined'&&invOpen)?'none':'';
  const n=[0,0];R.teams.forEach((t,i)=>{n[i===R.team?0:1]=t.m.length});const dots=(k,tot,cl)=>Array.from({length:tot},(_,i)=>`<i class="${i<k?cl:''}"></i>`).join('');
  const h=`<span class="tA">我方</span>${dots(c[0],n[0],'a')}<b>${TIERS[TDM.tr].n}</b>${dots(c[1],n[1],'b')}<span class="tB">敵方</span>`;if(el._h!==h){el._h=h;el.innerHTML=h}}
 function mon(){const R=window.RAID;if(!TDM.on||!R||ST.fin)return;if(W.on){if(walls.length>AR.walls.length)W.walls.push(...walls.splice(AR.walls.length));if(aabbs.length>AR.aabbs.length)W.aabbs.push(...aabbs.splice(AR.aabbs.length))}if(W.on)for(let i=scene.children.length-1;i>=0;i--){const o=scene.children[i];if(o.userData&&o.userData.fs&&o!==W.g&&o!==AR.g){scene.remove(o);W.g.add(o);W.list.push(o)}}const c=alive(R);hud(R,c);
  if(P.dead&&!ST.dgSent){ST.dgSent=true;sendDG(R)}tkScan(R);
  if(!ST.res){if(c[1]===0&&c[0]>0){ST.res='win';tone(660,.25,'sine',.1);tone(990,.35,'sine',.08,.15);
-   if(P.dead)setTimeout(()=>finalEnd(false,'陣亡'),2600);else{raidT=Math.min(raidT,LOOTT);banner('敵方全滅・勝利！',`${LOOTT} 秒搜刮時間：去搜敵人身上的裝備`)}}
+   if(P.dead)setTimeout(()=>finalEnd(false,'陣亡'),2600);else{raidT=Math.min(raidT,LOOTT);banner('敵方全滅・勝利！',`再給你 ${LOOTT} 秒，把還沒搜的屍體搜完`)}}
   else if(c[0]===0){ST.res='lose';setTimeout(()=>finalEnd(false,'陣亡'),2600)}}
  if(ST.spec)specUi(R)}
 function banner(t,s){let el=document.getElementById('tdmBn');if(!el){el=document.createElement('div');el.id='tdmBn';document.body.appendChild(el)}el.innerHTML=`<b>${t}</b><small>${s||''}</small>`;el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
@@ -10585,8 +10585,11 @@ const _sr=window.startRaid;window.startRaid=function(){const nx=TDM.next;TDM.nex
  try{if(window.BK&&BK.bake)BK.bake()}catch(e){console.warn('tdm bake',e)}
  try{R.compile(scene,cam)}catch(e){}
  clearInterval(ST.iv);ST.iv=setInterval(mon,250);
- setTimeout(()=>{if(TDM.on)banner('5v5・'+TIERS[TDM.tr].n+'場',`舊城後巷：消滅對方全隊。只有一條命，打倒的敵人可以搜裝備`)},400);
+ setTimeout(()=>{if(TDM.on)banner('5v5・'+TIERS[TDM.tr].n+'場',`舊城後巷：消滅對方全隊。只有一條命，打倒的敵人隨時可以搜（按 F／搜索）`)},400);
  return r};
+// 自己（房主）親手打倒 AI：原版會生成隨機物資屍體，換成 5v5 的真實裝備屍體（戰鬥中隨時可搜）
+const _he=window.hitEnemy;window.hitEnemy=function(e){const was=e&&e.dead,r=_he.apply(this,arguments);
+ if(TDM.on&&e&&!was&&e.dead&&e.pid&&window.RAID){for(let i=crates.length-1;i>=fixedCrates;i--){const c=crates[i];if(c.e===e&&!c.tdmPid)crates.splice(i,1)}TDM.body(e,window.RAID)}return r};
 const _up=window.update;window.update=function(dt){const r=_up.apply(this,arguments);if(TDM.on&&ST.spec&&P.dead)specCam(dt);return r};
 const _ra=window.regionAt;window.regionAt=function(x,z){return TDM.on?TDM.REG:_ra.apply(this,arguments)};
 if(typeof window.coreDoorNear==='function'){const _cd=window.coreDoorNear;window.coreDoorNear=function(){return TDM.on?null:_cd.apply(this,arguments)}}

@@ -20,7 +20,7 @@ rep("""${QR||!lead?'disabled':''}><b>${n}</b><small>${d}</small></button>`).join
 rep("<label class=\"chk\"><input type=\"checkbox\" data-a=\"nofill\" ${NOFILL?'checked':''} ${QR?'disabled':''}> 不補齊隊友（單人進入）</label>",
     "${RMD==='tdm'?'':`<label class=\"chk\"><input type=\"checkbox\" data-a=\"nofill\" ${NOFILL?'checked':''} ${QR?'disabled':''}> 不補齊隊友（單人進入）</label>`}")
 rep("<small>每局六支隊伍（出生點彼此分散），每隊最多 3 人，缺的位置由 AI 補滿。可以和好友組隊（右邊按「組隊」）。</small>",
-    "<small>${RMD==='tdm'?'5v5：兩隊各 5 人（可和好友組隊），缺的位置由 AI 補滿，AI 強度看段位。不能搜物資、只用自己帶的裝備；只有一條命，打倒的敵人可以搜他身上的裝備，消滅對方全隊獲勝。三種場只差進場要帶多少錢的總配置。':'每局六支隊伍（出生點彼此分散），每隊最多 3 人，缺的位置由 AI 補滿。可以和好友組隊（右邊按「組隊」）。'}</small>")
+    "<small>${RMD==='tdm'?'5v5：兩隊各 5 人（可和好友組隊），缺的位置由 AI 補滿，AI 強度看段位。不能搜物資、只用自己帶的裝備；只有一條命，打倒的敵人戰鬥中隨時可以搜他身上的裝備，消滅對方全隊獲勝。三種場只差進場要帶多少錢的總配置。':'每局六支隊伍（出生點彼此分散），每隊最多 3 人，缺的位置由 AI 補滿。可以和好友組隊（右邊按「組隊」）。'}</small>")
 rep("const reqs=Object.keys(REQ),invs=Object.keys(INV);",
     "if(PARTY&&window.TDM)TDM.pubVal(PARTY,db,AU);const reqs=Object.keys(REQ),invs=Object.keys(INV);")
 rep("async function joinRaidQ(){if(!hasWeapon()||QR||inQueue)return;if(!myPartyLeader()){toastN('只有隊長能開始配對');return}",
