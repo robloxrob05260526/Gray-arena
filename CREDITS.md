@@ -313,8 +313,6 @@ Each model was decimated, texture-atlased and re-skinned onto the soldier.glb Mi
 - art/ui4/bg_dusk.jpg：Wikimedia Commons「7 RAR soldiers in Afghanistan during November 2013」，U.S. Department of Defense，公有領域（131106-O-ZZ999-363-AU）。
 - art/ui4/md_std.jpg：Wikimedia Commons「Soldiers with 3rd Battalion, 66th Armored Regiment … conduct night live-fire」，U.S. Army / National Guard 照片，公有領域。
 - art/ui4/md_tdm.jpg：Wikimedia Commons「Tracer fire at MCB Camp Pendleton DM-ST-89-00210」，Cpl. C.T. Doll, USMC，公有領域。
-- 字型：Oswald、Orbitron（SIL OFL，Google Fonts）。
+- 字型：Noto Sans TC、Barlow（SIL OFL，Google Fonts）。
+- 介面 v6 版面參考三角洲行動大廳／交易行的設計語言（配色、排版），全部以自寫 CSS 實作，未使用該遊戲任何圖檔、字型或標誌。
 
-## 介面 v5 UI 套件 — art/ui5
-
-- **UI kit by Lynda Mc Donald (LoudEyes Games)** — "Sci-Fi FPS/Battle Royale UI Asset Pack", https://loudeyes.itch.io/sci-fi-fpsbattle-royale-ui-asset-pack 。授權：可用於個人與商業專案，須署名 Lynda Mc Donald；不得單獨散布或販售素材本身。分頁、按鈕、PLAY 鈕、框、卡片、滑桿、貨幣框、頭像、上線圖示、鈴鐺、加好友圖示皆出自此套件（原始 PNG 未修改，只改檔名）。
