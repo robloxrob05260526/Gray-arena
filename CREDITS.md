@@ -292,3 +292,16 @@ All from https://polyhaven.com (CC0, no attribution required; listed for referen
 Models (art/m5/*.glb): covered_car, metal_trash_can, exterior_aircon_unit, fire_hydrant, rollershutter_door, rollershutter_window_01, wooden_crate_01, street_lamp_01, security_light, Barrel_01, barrel_stove, concrete_road_barrier, old_tyre, trashbag, utility_box_01, cement_bag, modular_fire_escape.
 
 Textures (art/m5/t/*.jpg): painted_worn_brick, large_red_bricks, painted_plaster_wall, concrete_wall_008, asphalt_02, concrete_pavers_02, cobblestone_floor_08, painted_metal_shutter, corrugated_iron_02.
+
+## 幹員模型（art/op/*.glb）— Sketchfab, CC BY 4.0
+
+Each model was decimated, texture-atlased and re-skinned onto the soldier.glb Mixamo skeleton with tools/pipeline/operators (build_op.py + post.mjs). Portraits (art/op/*_p.webp) are in-game renders of these models.
+
+| 幹員 | Model | Author | Source |
+|---|---|---|---|
+| 鐵砧 anvil | Sci-Fi Soldier / Futuristic Combat Trooper | evgenytvidov | https://sketchfab.com/3d-models/de876bfdce1c47a4aa67670faee7208e |
+| 玄甲 bastion | Heavy Soldier | casci.soft | https://sketchfab.com/3d-models/efc4288d13eb40b6a8244eb1d5dfb9d7 |
+| 獵隼 falcon | Drone Controller Soldier In Black | ufrestudio | https://sketchfab.com/3d-models/36e8a8aa53344c3fa241416e71d447e2 |
+| 白鷺 egret | Cyberpunk/Scifi Female Protagonist | yronthal | https://sketchfab.com/3d-models/01da2468f177498daa9d24f31455c64c |
+| 信鴿 dove | Elite Hazmat Operator | SKP_GAMES | https://sketchfab.com/3d-models/4d722398711c474cbbc393b117d4e668 |
+| 扳手 wrench | Hazard Unit (Free model) | legitbanana | https://sketchfab.com/3d-models/daeecbd492f34f619944f5a3004cae11 |
