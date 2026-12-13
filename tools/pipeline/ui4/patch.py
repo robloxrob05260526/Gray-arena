@@ -7,9 +7,13 @@ p=os.path.join(root,'index.html');s=open(p,encoding='utf-8').read()
 a=s.find('/* ===== 真實感軍事介面（v3）')
 if a>=0:
   b=s.find('</style></head>',a);s=s[:a]+s[b:]
-# 2) 字型：加 Rajdhani
-if 'family=Oswald' not in s:
-  s=s.replace('family=Barlow+Condensed:wght@500;600;700&','family=Barlow+Condensed:wght@500;600;700&family=Oswald:wght@500;600;700&family=Orbitron:wght@600;700;800&',1)
+# 2) 字型：Barlow（數字）＋ Noto Sans TC 900（標題），拿掉 v5 的 Oswald/Orbitron
+s=s.replace('family=Oswald:wght@500;600;700&family=Orbitron:wght@600;700;800&','',1)
+if 'family=Barlow:' not in s:
+  s=s.replace('family=Barlow+Condensed:wght@500;600;700&','family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@500;600;700&',1)
+s=s.replace('family=Noto+Sans+TC:wght@400;500;700&','family=Noto+Sans+TC:wght@400;500;700;900&',1)
+# 2b) 拿掉 v5 套件署名（素材已不使用）
+s=s.replace('介面素材：Lynda Mc Donald（LoudEyes Games）。','')
 # 3) v4 區塊放在檔案最後（蓋過所有動態加入的樣式）
 css=open(os.path.join(here,'ui4.css'),encoding='utf-8').read()
 ic=json.load(open(os.path.join(here,'icons.json')))
