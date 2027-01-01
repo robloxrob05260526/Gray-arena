@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>灰區 原生版下載</title>
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:28px;box-sizing:border-box;background:#10171b;color:#e9eef0;font:17px/1.7 "Noto Sans TC",sans-serif}h1{margin:0;font-size:34px}p{margin:8px 0;color:#b4bfc4}button{width:100%;max-width:420px;margin:24px 0 12px;padding:18px;border:0;border-radius:3px;background:#23b877;color:#06130d;font:700 21px "Noto Sans TC",sans-serif}button:disabled{opacity:.55}progress{width:100%;max-width:420px;height:10px;accent-color:#2fd38a}#s{min-height:3.4em}</style>
+<h1>灰區 原生版</h1><p id="v"></p><button id="b">下載 APK</button><progress id="p" max="1" value="0"></progress><p id="s">請用 Chrome 開啟，並保持這個畫面直到完成。</p>
+<script>
+// The APK is stored in parts (GitHub's 100 MB file limit); this page joins them and saves one file.
+const $=i=>document.getElementById(i);let url;
+fetch('latest.json',{cache:'no-store'}).then(r=>r.json()).then(m=>{
+  const mb=n=>Math.round(n/1e6);$('v').textContent=`版本 ${m.version}・${mb(m.size)} MB・Android（arm64）`;
+  async function part(i,done){
+    for(let t=0;;t++)try{
+      const r=await fetch(m.base+String(i).padStart(2,'0'));if(!r.ok)throw Error(r.status);
+      const rd=r.body.getReader(),c=[];let n=0;
+      for(;;){const{done:d,value:v}=await rd.read();if(d)break;c.push(v);n+=v.length;$('p').value=(done+n)/m.size;$('s').textContent=`下載中 ${mb(done+n)} / ${mb(m.size)} MB，請保持這個畫面。`}
+      if(n!==m.parts[i])throw Error('size');return new Blob(c)
+    }catch(e){if(t>=4)throw e;$('s').textContent='連線中斷，重試中…';await new Promise(r=>setTimeout(r,1500*(t+1)))}
+  }
+  function save(){const a=document.createElement('a');a.href=url;a.download=m.file;document.body.append(a);a.click();a.remove()}
+  $('b').onclick=async()=>{
+    if(url)return save();
+    $('b').disabled=true;let lock;try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+    try{
+      const ps=[];let done=0;for(let i=0;i<m.parts.length;i++){ps.push(await part(i,done));done+=m.parts[i]}
+      url=URL.createObjectURL(new Blob(ps,{type:'application/vnd.android.package-archive'}));save();
+      $('s').textContent='完成。從下載通知打開檔案，允許「安裝不明應用程式」後安裝。';$('b').textContent='重新儲存'
+    }catch(e){$('s').textContent='下載失敗（'+e.message+'）。請確認網路後再按一次。'}
+    $('b').disabled=false;if(lock)lock.release()
+  }
+}).catch(()=>{$('s').textContent='讀不到版本資訊，請重新整理。'});
+</script></html>
