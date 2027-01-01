@@ -316,3 +316,35 @@ Each model was decimated, texture-atlased and re-skinned onto the soldier.glb Mi
 - 字型：Noto Sans TC、Barlow（SIL OFL，Google Fonts）。
 - 介面 v6 版面參考三角洲行動大廳／交易行的設計語言（配色、排版），全部以自寫 CSS 實作，未使用該遊戲任何圖檔、字型或標誌。
 
+
+## 原生版（native/，Godot 4）
+引擎：Godot Engine 4.7.1（MIT，https://godotengine.org/license）。
+
+槍枝、手臂、動畫（貼圖縮到 2048、另加槍皮用 UV2；槍皮圖樣為本專案原創，tools/pipeline/native/skins.py 產生）：
+- 「AK-74m 第一人稱手臂＋動畫」 https://sketchfab.com/3d-models/94be8385c402474cacd39bc096c6ca14 ，作者 ccransh（https://sketchfab.com/ccransh），CC BY 4.0
+- 「步槍第一人稱手臂＋動畫」 https://sketchfab.com/3d-models/5f2d0ed780a94724b36ab505f7564057 ，作者 ccransh（https://sketchfab.com/ccransh），CC BY 4.0
+- 「狙擊槍第一人稱手臂＋動畫」 https://sketchfab.com/3d-models/c15ae8393d824f5b929e3f69691cdd31 ，作者 ccransh（https://sketchfab.com/ccransh），CC BY 4.0
+- 「衝鋒槍第一人稱手臂＋動畫」 https://sketchfab.com/3d-models/ca37ea9148dc4fcc9cc632175d311b23 ，作者 ccransh（https://sketchfab.com/ccransh），CC BY 4.0
+- 「手槍第一人稱手臂＋動畫」 https://sketchfab.com/3d-models/0d7a343dcb6f401197a73c91aee93f6d ，作者 ccransh（https://sketchfab.com/ccransh），CC BY 4.0
+- 「Saiga 第一人稱手臂＋動畫」 https://sketchfab.com/3d-models/8c911e4dbe9145dfaf7b269bb351f6b4 ，作者 ccransh（https://sketchfab.com/ccransh），CC BY 4.0
+
+士兵（改成持槍靜止姿勢、重新綁定動作）：
+- 「S.W.A.T. Operator」 https://sketchfab.com/3d-models/9e82fabf26194896b5ad4a364d864eab ，作者 jeandiz，CC BY 4.0
+- 「FSB Operator」 https://sketchfab.com/3d-models/43a561e941704eefb1ab0614be4f0049 ，作者 jeandiz，CC BY 4.0
+- 動作：Quaternius Universal Animation Library（CC0），重定向後加上持槍 IK
+
+建築與道具（減面、貼圖縮小；貨櫃上的商標已塗掉）：
+- 「磚造建築」 https://sketchfab.com/3d-models/4bb58f7548c7464ebdf41a51958f712a ，作者 adiko1889，CC BY 4.0
+- 「車庫」 https://sketchfab.com/3d-models/a1959927a98e4752bdb01b6e1f7f7d26 ，作者 olegolegperepelica，CC BY 4.0
+- 「貨櫃」 https://sketchfab.com/3d-models/2b787d1a02174d0bbca9eac34eb3a486 ，作者 sousinho，CC BY 4.0
+- 「堆高機」 https://sketchfab.com/3d-models/94e21059f00c4e989c6403ada034516e ，作者 absologixemployee，CC BY 4.0
+- 「沙包」 https://sketchfab.com/3d-models/aff19e0501834ccaaf2c178a0f23751e ，作者 mark-peters，CC BY 4.0
+- 車輛：沿用 art/m/v_*（見上方車輛段落）
+
+Poly Haven（CC0，https://polyhaven.com/a/<名稱>）：
+- 材質：concrete_floor_worn_001、asphalt_02、gravel_concrete_03、factory_wall、concrete_wall_003、box_profile_metal_sheet、corrugated_iron_02、metal_plate、rusty_metal_02、brick_wall_001、brown_mud_leaves_01
+- 天空：kloofendal_48d_partly_cloudy_puresky
+- 道具：barrel_03、concrete_road_barrier_02、metal_trash_can、old_tyre、portable_generator、wooden_military_crate、old_military_crate、propane_tank、utility_box_02、modular_industrial_pipes_01、cardboard_box_01、plastic_crate_02、small_lpg_tank、ammo_box、metal_toolbox、medical_box
+
+字型：Noto Sans TC、Barlow Condensed（SIL OFL 1.1，已裁切成遊戲用到的字）。
+音效：沿用 snd/（見上方音效段落）。

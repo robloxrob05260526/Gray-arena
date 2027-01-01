@@ -1,0 +1,6 @@
+{"swat":{"drop":["patch","eyes_outer"],"gun":["part_2_low"],"ratio":{"*":0.5,"uniform":1,"helmet":0.45,"boots":0.35,"pouch":0.3,"gloves":1,"face":0.5,"mask":0.8,"night_vis_goggles":0.35},"gunratio":0.16,
+"tiles":{"uniform":[0,0,2048],"helmet":[2048,0,1024],"boots":[3072,0,1024],"face":[2048,1024,1024],"gloves":[3072,1024,1024],"pouch":[0,2048,1024],"mask":[1024,2048,1024],"night_vis_goggles":[2048,2048,1024],"lambert1.003":[3072,2048,1024],"eyes":[0,3072,512]},
+"guntiles":{"lambert1.003":[0,0,1024],"material":[1024,0,1024],"material_11":[0,1024,1024],"material_12":[1024,1024,512],"material_13":[1536,1024,512]}},
+"fsb":{"drop":["fsb_patch","Null.001"],"gun":["Gun_99","Magazine_97","Stock_98"],"ratio":{"*":0.5,"uniform":1,"helmet":0.45,"boots":0.35,"pouch.002":0.3,"gloves":1,"face":0.5,"mask":0.8,"night_vis_goggles":0.35,"Magazine":0.15},"gunratio":0.14,
+"tiles":{"uniform":[0,0,2048],"helmet":[2048,0,1024],"boots":[3072,0,1024],"face":[2048,1024,1024],"gloves":[3072,1024,1024],"pouch.002":[0,2048,1024],"mask":[1024,2048,1024],"night_vis_goggles":[2048,2048,1024],"Magazine":[3072,2048,1024],"eyes":[0,3072,512]},
+"guntiles":{"Krinkov":[0,0,1024],"Magazine":[1024,0,1024]}}}

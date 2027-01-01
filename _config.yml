@@ -1,0 +1,2 @@
+# GitHub Pages serves the web game only; the native (Godot) project stays out of the site
+exclude: [native, tools]
